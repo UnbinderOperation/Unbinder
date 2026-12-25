@@ -27,8 +27,8 @@ public sealed class UnrealArchiveService : IDisposable
         var provider = new DefaultFileProvider(
             gameDirectory,
             System.IO.SearchOption.AllDirectories,
-            new VersionContainer(engineVersion),
-            StringComparer.OrdinalIgnoreCase);
+            true,
+            new VersionContainer(engineVersion));
 
         try
         {
