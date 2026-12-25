@@ -59,11 +59,42 @@ public sealed class UnrealArchiveService : IDisposable
             .Select(export => $"{export.Name} — {export.ExportType}")
             .ToArray();
 
+        var exportTypes = package.GetExports()
+            .Select(export => export.ExportType.ToString())
+            .ToArray();
+
+        var assetKinds = DetectAssetKinds(exportTypes);
         return new PackageInspectionResult(
             package.Name,
             package.ArchiveName,
             package.CanDeserialize,
+            assetKinds,
             exports);
+    }
+
+    private static IReadOnlyList<string> DetectAssetKinds(IEnumerable<string> exportTypes)
+    {
+        var types = string.Join(" ", exportTypes);
+        var kinds = new List<string>();
+
+        AddIfPresent(types, "Texture", ["Texture2D", "TextureCube", "TextureRenderTarget2D"], kinds);
+        AddIfPresent(types, "Static mesh", ["StaticMesh"], kinds);
+        AddIfPresent(types, "Skeletal mesh", ["SkeletalMesh"], kinds);
+        AddIfPresent(types, "Animation", ["AnimSequence", "AnimMontage", "AnimBlueprint"], kinds);
+        AddIfPresent(types, "Material", ["MaterialInstance", "Material"], kinds);
+        AddIfPresent(types, "Blueprint", ["BlueprintGeneratedClass", "Blueprint"], kinds);
+        AddIfPresent(types, "Sound", ["SoundWave", "SoundCue"], kinds);
+
+        if (kinds.Count == 0)
+            kinds.Add("Other / unclassified");
+
+        return kinds;
+    }
+
+    private static void AddIfPresent(string source, string label, IEnumerable<string> classNames, ICollection<string> output)
+    {
+        if (classNames.Any(className => source.Contains(className, StringComparison.OrdinalIgnoreCase)))
+            output.Add(label);
     }
 
     private void DisposeProvider()
