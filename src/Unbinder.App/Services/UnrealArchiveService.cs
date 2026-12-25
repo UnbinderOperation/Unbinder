@@ -13,6 +13,7 @@ namespace Unbinder.Services;
 public sealed class UnrealArchiveService : IDisposable
 {
     private DefaultFileProvider? _provider;
+    private string? _previewDirectory;
 
     public IReadOnlyList<AssetFileEntry> Files { get; private set; } = Array.Empty<AssetFileEntry>();
     public string? GameDirectory { get; private set; }
@@ -102,6 +103,33 @@ public sealed class UnrealArchiveService : IDisposable
         return successful;
     }
 
+    public async Task<string?> PreviewFirstTextureAsync(string virtualPath)
+    {
+        if (_provider is null)
+            throw new InvalidOperationException("Scan a game directory before previewing textures.");
+
+        if (_previewDirectory is not null && System.IO.Directory.Exists(_previewDirectory))
+            System.IO.Directory.Delete(_previewDirectory, recursive: true);
+
+        var package = _provider.LoadPackage(virtualPath);
+        var texture = package.GetExports().OfType<UTexture>().FirstOrDefault();
+        if (texture is null)
+            return null;
+
+        _previewDirectory = Path.Combine(Path.GetTempPath(), "Unbinder", "Preview", Guid.NewGuid().ToString("N"));
+        System.IO.Directory.CreateDirectory(_previewDirectory);
+
+        var session = new ExportSession();
+        session.Add(texture);
+        var options = new ExportOptions(
+            texturePlatform: new VersionContainer(EngineVersion).Platform,
+            textureFormat: ETextureFormat.Png);
+        var results = await session.RunAsync(_previewDirectory, options);
+        var result = results.FirstOrDefault(item => item.Success);
+        var outputPath = result?.DiskFilePaths?.FirstOrDefault(System.IO.File.Exists);
+        return outputPath ?? System.IO.Directory.EnumerateFiles(_previewDirectory, "*.png", SearchOption.AllDirectories).FirstOrDefault();
+    }
+
     private static IReadOnlyList<string> DetectAssetKinds(IEnumerable<string> exportTypes)
     {
         var types = string.Join(" ", exportTypes);
@@ -137,6 +165,12 @@ public sealed class UnrealArchiveService : IDisposable
     public void Dispose()
     {
         DisposeProvider();
+        if (_previewDirectory is not null && System.IO.Directory.Exists(_previewDirectory))
+        {
+            try { System.IO.Directory.Delete(_previewDirectory, recursive: true); }
+            catch (IOException) { }
+            catch (UnauthorizedAccessException) { }
+        }
         GC.SuppressFinalize(this);
     }
 }
