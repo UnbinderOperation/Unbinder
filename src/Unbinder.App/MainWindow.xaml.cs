@@ -153,7 +153,7 @@ public partial class MainWindow : Window
         catch (Exception ex)
         {
             StatusText.Text = "Texture export failed.";
-            MessageBox.Show(this, $"Could not export textures.\\n{ex.Message}", "Unbinder - Texture export error",
+            MessageBox.Show(this, $"Could not export textures.\n{ex.Message}", "Unbinder - Texture export error",
                 MessageBoxButton.OK, MessageBoxImage.Error);
         }
         finally
