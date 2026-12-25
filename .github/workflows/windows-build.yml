@@ -42,26 +42,77 @@ jobs:
           }
       - name: Publish Windows x64 application
         run: dotnet publish src/Unbinder.App/Unbinder.App.csproj --configuration Release --runtime win-x64 --self-contained true -p:PublishSingleFile=false -p:IncludeNativeLibrariesForSelfExtract=false --output artifacts/Unbinder-win-x64
-      - name: Organize third-party native libraries
+      - name: Organize application dependencies
         shell: pwsh
         run: |
           $publishDirectory = "artifacts/Unbinder-win-x64"
           $nativeDirectory = Join-Path $publishDirectory "dlls"
+          $managedDirectory = Join-Path $publishDirectory "libs"
           New-Item -ItemType Directory -Path $nativeDirectory -Force | Out-Null
+          New-Item -ItemType Directory -Path $managedDirectory -Force | Out-Null
 
-          # Keep .NET runtime DLLs and managed assemblies in the application root.
-          # These are the third-party native runtime assets identified in Unbinder.deps.json.
-          $nativeLibraries = @("assimp.dll", "libSkiaSharp.dll")
-          foreach ($library in $nativeLibraries) {
-            $source = Join-Path $publishDirectory $library
-            if (-not (Test-Path $source)) {
-              throw "Expected native library was not produced: $source"
-            }
-            Move-Item -LiteralPath $source -Destination (Join-Path $nativeDirectory $library)
+          $depsPath = Join-Path $publishDirectory "Unbinder.deps.json"
+          if (-not (Test-Path $depsPath)) {
+            throw "Dependency manifest not found: $depsPath"
           }
 
+          $deps = Get-Content -LiteralPath $depsPath -Raw | ConvertFrom-Json
+          $targetName = $deps.runtimeTarget.name
+          $target = $deps.targets.$targetName
+          $managedMoved = 0
+          $nativeMoved = 0
+
+          foreach ($libraryProperty in $target.PSObject.Properties) {
+            $libraryName = $libraryProperty.Name
+            $library = $libraryProperty.Value
+
+            # Framework/runtime-pack assemblies must remain beside the app host.
+            if ($libraryName -like "runtimepack.*" -or $libraryName -like "Unbinder/*") {
+              continue
+            }
+
+            foreach ($assetGroup in @("runtime", "native")) {
+              $assets = $library.$assetGroup
+              if ($null -eq $assets) { continue }
+
+              foreach ($asset in $assets.PSObject.Properties.Name) {
+                $fileName = [System.IO.Path]::GetFileName($asset)
+                if ([string]::IsNullOrWhiteSpace($fileName)) { continue }
+
+                $source = Join-Path $publishDirectory $fileName
+                if (-not (Test-Path -LiteralPath $source -PathType Leaf)) { continue }
+
+                if ($assetGroup -eq "native") {
+                  $destinationDirectory = $nativeDirectory
+                  $nativeMoved++
+                }
+                else {
+                  $destinationDirectory = $managedDirectory
+                  $managedMoved++
+                }
+
+                $destination = Join-Path $destinationDirectory $fileName
+                if (Test-Path -LiteralPath $destination) {
+                  throw "Duplicate dependency filename while organizing: $fileName"
+                }
+
+                Move-Item -LiteralPath $source -Destination $destination
+              }
+            }
+          }
+
+          Write-Host "Moved $managedMoved third-party managed assemblies into libs/."
+          Write-Host "Moved $nativeMoved third-party native libraries into dlls/."
+          Write-Host "Kept self-contained .NET runtime files in the application root."
+          if ($nativeMoved -eq 0 -or $managedMoved -eq 0) {
+            throw "Dependency organization did not move the expected managed and native libraries."
+          }
+
+          Get-ChildItem -LiteralPath $managedDirectory -File | ForEach-Object {
+            Write-Host "Managed dependency: $($_.Name)"
+          }
           Get-ChildItem -LiteralPath $nativeDirectory -File | ForEach-Object {
-            Write-Host "Packaged native library: $($_.Name)"
+            Write-Host "Native dependency: $($_.Name)"
           }
       - name: Upload Windows build
         uses: actions/upload-artifact@v4
