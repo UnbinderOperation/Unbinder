@@ -1,0 +1,47 @@
+# Unbinder
+
+**A Windows desktop Unreal Engine archive and package explorer.**
+
+Unbinder is a public, open-source application built with C#/.NET and [CUE4Parse](https://github.com/FabianFG/CUE4Parse). The first milestone focuses on reading supported Unreal archive containers and browsing their virtual file paths.
+
+## Current status
+
+Early development. The initial application shell and CUE4Parse provider integration are being established. This is not yet a production-ready extractor.
+
+### Initial capabilities
+- Select a local Unreal game directory.
+- Choose an Unreal Engine version profile.
+- Initialize CUE4Parse against the selected directory.
+- Browse and search the virtual file paths discovered by the provider.
+- Surface parser errors instead of silently reporting a successful scan.
+
+### Planned
+- PAK and IoStore directory browsing and archive diagnostics.
+- Package inspection and asset type classification.
+- Texture decoding and preview.
+- Static and skeletal mesh preview/export.
+- Blender-friendly export workflows.
+
+## Requirements
+- Windows 10/11 x64
+- .NET 10 SDK (for development)
+- Visual Studio 2026 or another .NET 10-compatible IDE
+
+## Build
+```powershell
+dotnet restore Unbinder.sln
+dotnet build Unbinder.sln -c Release
+dotnet run --project src/Unbinder.App/Unbinder.App.csproj
+```
+
+## Important notes
+- Unbinder only reads files in directories the user explicitly selects.
+- Some game archives are encrypted. The application does not obtain or distribute encryption keys. If a game requires a key, users must provide one they are authorized to use in a future supported workflow.
+- Package compatibility depends on the selected Unreal Engine version and CUE4Parse support.
+- Do not redistribute proprietary game assets. Respect the game's terms and applicable law.
+
+## Third-party software
+Unbinder uses [CUE4Parse](https://github.com/FabianFG/CUE4Parse), licensed under Apache-2.0. See its repository for dependency notices and license details.
+
+## License
+The Unbinder source code is licensed under the MIT License. Third-party dependencies retain their own licenses.
