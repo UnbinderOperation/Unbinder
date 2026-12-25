@@ -114,9 +114,10 @@
                     </DataGrid>
                     <Border DockPanel.Dock="Bottom" Background="#111722" CornerRadius="6" Padding="10" Margin="0,10,0,0">
                         <DockPanel>
-                            <Button x:Name="SaveExportsButton" DockPanel.Dock="Top" Content="Export package report..." 
-                                    HorizontalAlignment="Right" Margin="0,0,0,8" IsEnabled="False"
-                                    Click="SaveExports_Click"/>
+                            <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,0,0,8">
+                                <Button x:Name="ExportTexturesButton" Content="Export textures..." Margin="0,0,8,0" IsEnabled="False" Click="ExportTextures_Click"/>
+                                <Button x:Name="SaveExportsButton" Content="Export package report..." IsEnabled="False" Click="SaveExports_Click"/>
+                            </StackPanel>
                             <ScrollViewer MaxHeight="160" VerticalScrollBarVisibility="Auto">
                                 <TextBlock x:Name="PackageDetailsText" Text="Select a .uasset or .umap file to inspect its package exports."
                                            Foreground="{StaticResource MutedText}" TextWrapping="Wrap" FontSize="12"/>
