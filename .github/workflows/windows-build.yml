@@ -114,7 +114,59 @@ jobs:
           Get-ChildItem -LiteralPath $nativeDirectory -File | ForEach-Object {
             Write-Host "Native dependency: $($_.Name)"
           }
-      - name: Upload Windows build
+      - name: Create portable ZIP and SHA-256 checksum
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Path artifacts/release -Force | Out-Null
+          $portableZip = "artifacts/release/Unbinder-win-x64-portable.zip"
+          Compress-Archive -Path "artifacts/Unbinder-win-x64/*" -DestinationPath $portableZip -CompressionLevel Optimal
+          $hash = (Get-FileHash -LiteralPath $portableZip -Algorithm SHA256).Hash.ToLowerInvariant()
+          Set-Content -LiteralPath "$portableZip.sha256" -Value "$hash  Unbinder-win-x64-portable.zip" -Encoding ascii
+
+      - name: Install Inno Setup
+        shell: pwsh
+        run: |
+          choco install innosetup --yes --no-progress
+          if ($LASTEXITCODE -ne 0) { throw "Inno Setup installation failed." }
+
+      - name: Build Windows installer
+        shell: pwsh
+        run: |
+          $compiler = Join-Path ${env:ProgramFiles(x86)} "Inno Setup 6/ISCC.exe"
+          if (-not (Test-Path -LiteralPath $compiler)) {
+            throw "Inno Setup compiler not found: $compiler"
+          }
+          & $compiler "installer/Unbinder.iss"
+          if ($LASTEXITCODE -ne 0) { throw "Inno Setup compilation failed." }
+
+          $setup = "artifacts/release/Unbinder-Setup.exe"
+          if (-not (Test-Path -LiteralPath $setup)) {
+            throw "Installer output was not created."
+          }
+          $hash = (Get-FileHash -LiteralPath $setup -Algorithm SHA256).Hash.ToLowerInvariant()
+          Set-Content -LiteralPath "$setup.sha256" -Value "$hash  Unbinder-Setup.exe" -Encoding ascii
+
+      - name: Upload portable ZIP
+        uses: actions/upload-artifact@v4
+        with:
+          name: Unbinder-win-x64-portable
+          path: |
+            artifacts/release/Unbinder-win-x64-portable.zip
+            artifacts/release/Unbinder-win-x64-portable.zip.sha256
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Upload Windows installer
+        uses: actions/upload-artifact@v4
+        with:
+          name: Unbinder-Windows-Installer
+          path: |
+            artifacts/release/Unbinder-Setup.exe
+            artifacts/release/Unbinder-Setup.exe.sha256
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Upload unpacked Windows build
         uses: actions/upload-artifact@v4
         with:
           name: Unbinder-win-x64
