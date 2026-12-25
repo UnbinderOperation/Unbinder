@@ -252,7 +252,8 @@ public partial class MainWindow : Window
                 throw new InvalidOperationException("CUE4Parse did not produce a GLB mesh preview.");
 
             StatusText.Text = $"Opening 3D preview: {meshName}";
-            var previewWindow = new MeshPreviewWindow(preview, meshName) { Owner = this };
+            var previewWindow = new MeshPreviewWindow(
+                preview, meshName, selected.VirtualPath, _archiveService) { Owner = this };
             previewWindow.ShowDialog();
             StatusText.Text = $"Closed 3D preview: {meshName}";
         }
