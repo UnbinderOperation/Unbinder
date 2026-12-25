@@ -1,11 +1,14 @@
 using System;
+using System.Collections.Generic;
 using System.Collections.ObjectModel;
+using System.Diagnostics;
 using System.Linq;
 using System.Threading.Tasks;
 using System.IO;
 using System.Windows.Media.Imaging;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Threading;
 using CUE4Parse.UE4.Versions;
 using Microsoft.Win32;
 using Unbinder.Models;
@@ -22,7 +25,13 @@ public partial class MainWindow : Window
     private int _inspectionRequestId;
     private int _previewRequestId;
     private bool _openWhenInspectionCompletes;
+    private bool _inspectionInProgress;
     private bool _isClosing;
+    private readonly Dictionary<string, TimeSpan> _knownOperationDurations = new(StringComparer.OrdinalIgnoreCase);
+    private readonly DispatcherTimer _operationTimer = new() { Interval = TimeSpan.FromSeconds(1) };
+    private Stopwatch? _operationStopwatch;
+    private string? _operationKey;
+    private string? _operationLabel;
 
     public MainWindow()
     {
@@ -30,6 +39,7 @@ public partial class MainWindow : Window
         InitializeComponent();
         LanguageCombo.SelectedValue = LocalizationManager.CurrentLanguage;
         FilesGrid.ItemsSource = _visibleFiles;
+        _operationTimer.Tick += (_, _) => UpdateOperationStatus();
     }
 
     private void LanguageCombo_SelectionChanged(object sender, SelectionChangedEventArgs e)
@@ -77,6 +87,8 @@ public partial class MainWindow : Window
         }
 
         SetBusy(true, "Initializing CUE4Parse and scanning supported archives...");
+        var operationKey = $"scan:{directory}";
+        StartOperationTimer(operationKey, "Scanning archives");
         try
         {
             var files = await Task.Run(() => _archiveService.Initialize(directory, engineVersion));
@@ -101,7 +113,12 @@ public partial class MainWindow : Window
         }
         finally
         {
-            if (!_isClosing) SetBusy(false, StatusText.Text);
+            if (!_isClosing)
+            {
+                var finalStatus = StatusText.Text;
+                StopOperationTimer(operationKey, $"{finalStatus} Total time: {FormatDuration(_operationStopwatch?.Elapsed ?? TimeSpan.Zero)}.");
+                SetBusy(false, StatusText.Text);
+            }
         }
     }
 
@@ -109,6 +126,7 @@ public partial class MainWindow : Window
     {
         var requestId = ++_inspectionRequestId;
         _openWhenInspectionCompletes = false;
+        _inspectionInProgress = false;
         ++_previewRequestId;
         _lastInspection = null;
         if (FilesGrid.SelectedItem is not AssetFileEntry selected)
@@ -129,6 +147,7 @@ public partial class MainWindow : Window
         if (selected.Extension is not ("UASSET" or "UMAP"))
         {
             _lastInspection = null;
+            _inspectionInProgress = false;
             OpenAssetButton.IsEnabled = false;
             SaveExportsButton.IsEnabled = false;
             ExportTexturesButton.IsEnabled = false;
@@ -143,6 +162,10 @@ public partial class MainWindow : Window
             return;
         }
 
+        _inspectionInProgress = true;
+        OpenAssetButton.IsEnabled = true;
+        var operationKey = $"inspect:{selected.VirtualPath}";
+        StartOperationTimer(operationKey, $"Inspecting {selected.Name}");
         SaveExportsButton.IsEnabled = false;
         ExportTexturesButton.IsEnabled = false;
         PreviewMeshButton.IsEnabled = false;
@@ -158,6 +181,7 @@ public partial class MainWindow : Window
             var result = await Task.Run(() => _archiveService.InspectPackage(selected.VirtualPath));
             if (requestId != _inspectionRequestId || FilesGrid.SelectedItem is not AssetFileEntry current || current.VirtualPath != selected.VirtualPath) return;
             _lastInspection = result;
+            _inspectionInProgress = false;
             OpenAssetButton.IsEnabled = true;
             SaveExportsButton.IsEnabled = true;
             ExportTexturesButton.IsEnabled = result.TextureCount > 0;
@@ -219,6 +243,17 @@ public partial class MainWindow : Window
             TexturePreviewStatus.Text = "Preview unavailable for this package.";
             PackageDetailsText.Text = $"Could not inspect {selected.Name}.\n{ex.Message}";
         }
+        finally
+        {
+            if (requestId == _inspectionRequestId)
+            {
+                _inspectionInProgress = false;
+                var finalStatus = _lastInspection is null
+                    ? $"Inspection failed for {selected.Name}."
+                    : $"Inspection completed for {selected.Name}.";
+                StopOperationTimer(operationKey, $"{finalStatus} Total time: {FormatDuration(_operationStopwatch?.Elapsed ?? TimeSpan.Zero)}.");
+            }
+        }
     }
 
 
@@ -231,10 +266,8 @@ public partial class MainWindow : Window
     {
         if (FilesGrid.SelectedItem is AssetFileEntry selected &&
             (selected.Extension is "UASSET" or "UMAP") &&
-            _lastInspection is null)
+            _lastInspection is null && _inspectionInProgress)
         {
-            // A double-click can arrive while the selection-triggered inspection is
-            // still running. Queue the open instead of making the user double-click again.
             _openWhenInspectionCompletes = true;
             StatusText.Text = $"Opening {selected.Name} when package inspection finishes...";
             return;
@@ -258,8 +291,17 @@ public partial class MainWindow : Window
 
         if (_lastInspection is null)
         {
-            _openWhenInspectionCompletes = true;
-            StatusText.Text = $"Opening {selected.Name} when package inspection finishes...";
+            if (_inspectionInProgress)
+            {
+                _openWhenInspectionCompletes = true;
+                StatusText.Text = $"Opening {selected.Name} when package inspection finishes...";
+            }
+            else
+            {
+                MessageBox.Show(this,
+                    "This package could not be inspected, so the Asset Viewer cannot open it yet. Check the package details for the inspection error.",
+                    "Unbinder - Inspection unavailable", MessageBoxButton.OK, MessageBoxImage.Warning);
+            }
             return;
         }
 
@@ -477,6 +519,57 @@ public partial class MainWindow : Window
         FileCountText.Text = results.Length == _allFiles.Count
             ? $"{_allFiles.Count:N0} files"
             : $"{results.Length:N0} matches";
+    }
+
+    private void StartOperationTimer(string key, string label)
+    {
+        _operationTimer.Stop();
+        _operationKey = key;
+        _operationLabel = label;
+        _operationStopwatch = Stopwatch.StartNew();
+        UpdateOperationStatus();
+        _operationTimer.Start();
+    }
+
+    private void UpdateOperationStatus()
+    {
+        if (_operationStopwatch is null || string.IsNullOrWhiteSpace(_operationLabel))
+            return;
+
+        var elapsed = _operationStopwatch.Elapsed;
+        if (_knownOperationDurations.TryGetValue(_operationKey ?? string.Empty, out var previous) && previous > TimeSpan.Zero)
+        {
+            var remaining = previous - elapsed;
+            if (remaining < TimeSpan.Zero) remaining = TimeSpan.Zero;
+            StatusText.Text = $"{_operationLabel} • Elapsed: {FormatDuration(elapsed)} • EST remaining: {FormatDuration(remaining)} (based on the previous run)";
+        }
+        else
+        {
+            StatusText.Text = $"{_operationLabel} • Elapsed: {FormatDuration(elapsed)} • EST: calculating first-run baseline";
+        }
+    }
+
+    private void StopOperationTimer(string key, string finalStatus)
+    {
+        if (!string.Equals(_operationKey, key, StringComparison.OrdinalIgnoreCase))
+            return;
+
+        _operationTimer.Stop();
+        var elapsed = _operationStopwatch?.Elapsed ?? TimeSpan.Zero;
+        if (elapsed > TimeSpan.Zero)
+            _knownOperationDurations[key] = elapsed;
+        _operationStopwatch?.Stop();
+        StatusText.Text = finalStatus;
+        _operationStopwatch = null;
+        _operationKey = null;
+        _operationLabel = null;
+    }
+
+    private static string FormatDuration(TimeSpan duration)
+    {
+        if (duration.TotalHours >= 1)
+            return $"{(int)duration.TotalHours:00}:{duration.Minutes:00}:{duration.Seconds:00}";
+        return $"{(int)duration.TotalMinutes:00}:{duration.Seconds:00}";
     }
 
     private void SetBusy(bool busy, string message)
