@@ -245,13 +245,14 @@ public partial class MainWindow : Window
         {
             // Package loading and export setup can be CPU-heavy. Keep that work off
             // the WPF dispatcher so the window remains responsive while preparing a mesh.
-            var previewPath = await Task.Run(() =>
+            var preview = await Task.Run(() =>
                 _archiveService.ExportStaticMeshPreviewAsync(selected.VirtualPath, meshName));
-            if (string.IsNullOrWhiteSpace(previewPath) || !File.Exists(previewPath))
+            if (preview is null || string.IsNullOrWhiteSpace(preview.ModelPath) ||
+                !File.Exists(preview.ModelPath))
                 throw new InvalidOperationException("CUE4Parse did not produce a GLB mesh preview.");
 
             StatusText.Text = $"Opening 3D preview: {meshName}";
-            var previewWindow = new MeshPreviewWindow(previewPath, meshName) { Owner = this };
+            var previewWindow = new MeshPreviewWindow(preview, meshName) { Owner = this };
             previewWindow.ShowDialog();
             StatusText.Text = $"Closed 3D preview: {meshName}";
         }
