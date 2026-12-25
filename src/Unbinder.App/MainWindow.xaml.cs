@@ -29,6 +29,12 @@ public partial class MainWindow : Window
         FilesGrid.ItemsSource = _visibleFiles;
     }
 
+    private void TryDemo_Click(object sender, RoutedEventArgs e)
+    {
+        var demo = new DemoModeWindow { Owner = this };
+        demo.ShowDialog();
+    }
+
     private void Browse_Click(object sender, RoutedEventArgs e)
     {
         var dialog = new OpenFolderDialog
