@@ -106,6 +106,7 @@ public partial class MainWindow : Window
                 $"PACKAGE: {result.PackageName}\n" +
                 $"ARCHIVE: {result.ArchiveName ?? "Loose file / unknown"}\n" +
                 $"DESERIALIZABLE: {(result.CanDeserialize ? "Yes" : "No")}\n" +
+                $"ASSET TYPES: {string.Join(", ", result.AssetKinds)}\n" +
                 $"EXPORTS: {result.Exports.Count:N0}\n\n" +
                 exportText + moreText;
         }
