@@ -243,8 +243,10 @@ public partial class MainWindow : Window
         SetBusy(true, $"Preparing 3D preview for {meshName}...");
         try
         {
-            var previewPath = await _archiveService.ExportStaticMeshPreviewAsync(
-                selected.VirtualPath, meshName);
+            // Package loading and export setup can be CPU-heavy. Keep that work off
+            // the WPF dispatcher so the window remains responsive while preparing a mesh.
+            var previewPath = await Task.Run(() =>
+                _archiveService.ExportStaticMeshPreviewAsync(selected.VirtualPath, meshName));
             if (string.IsNullOrWhiteSpace(previewPath) || !File.Exists(previewPath))
                 throw new InvalidOperationException("CUE4Parse did not produce a GLB mesh preview.");
 
