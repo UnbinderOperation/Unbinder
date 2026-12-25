@@ -80,7 +80,23 @@
                             <TextBlock Text="VIRTUAL FILE INDEX" FontWeight="Bold" FontSize="13" VerticalAlignment="Center"/>
                             <TextBlock x:Name="FileCountText" Text="0 files" Foreground="{StaticResource MutedText}" HorizontalAlignment="Right" VerticalAlignment="Center"/>
                         </DockPanel>
-                        <TextBox x:Name="SearchTextBox" ToolTip="Search virtual paths" Margin="0,0,0,10" TextChanged="SearchTextBox_TextChanged"/>
+                        <Grid Margin="0,0,0,10">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="150"/>
+                            </Grid.ColumnDefinitions>
+                            <TextBox x:Name="SearchTextBox" Grid.Column="0" ToolTip="Search virtual paths"
+                                     Margin="0,0,8,0" TextChanged="SearchTextBox_TextChanged"/>
+                            <ComboBox x:Name="CategoryFilterCombo" Grid.Column="1" SelectedIndex="0"
+                                      SelectionChanged="CategoryFilterCombo_SelectionChanged">
+                                <ComboBoxItem Content="All file types"/>
+                                <ComboBoxItem Content="Packages"/>
+                                <ComboBoxItem Content="Export data"/>
+                                <ComboBoxItem Content="Bulk data"/>
+                                <ComboBoxItem Content="Containers"/>
+                                <ComboBoxItem Content="Other"/>
+                            </ComboBox>
+                        </Grid>
                     </StackPanel>
                     <DataGrid x:Name="FilesGrid" AutoGenerateColumns="False" IsReadOnly="True"
                               Background="#111722" Foreground="#E8ECF4" RowBackground="#151C28"
