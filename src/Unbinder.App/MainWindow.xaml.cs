@@ -25,8 +25,16 @@ public partial class MainWindow : Window
 
     public MainWindow()
     {
+        LocalizationManager.Initialize(Application.Current.Resources);
         InitializeComponent();
+        LanguageCombo.SelectedValue = LocalizationManager.CurrentLanguage;
         FilesGrid.ItemsSource = _visibleFiles;
+    }
+
+    private void LanguageCombo_SelectionChanged(object sender, SelectionChangedEventArgs e)
+    {
+        if (IsLoaded && LanguageCombo.SelectedItem is ComboBoxItem item && item.Tag is string code)
+            LocalizationManager.SetLanguage(code);
     }
 
     private void TryDemo_Click(object sender, RoutedEventArgs e)
@@ -424,7 +432,7 @@ public partial class MainWindow : Window
     private void ApplyFilter()
     {
         var query = SearchTextBox?.Text?.Trim();
-        var selectedCategory = (CategoryFilterCombo?.SelectedItem as ComboBoxItem)?.Content?.ToString();
+        var selectedCategory = (CategoryFilterCombo?.SelectedItem as ComboBoxItem)?.Tag?.ToString();
         var category = selectedCategory switch
         {
             "Packages" => "Package",
