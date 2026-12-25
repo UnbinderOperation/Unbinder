@@ -30,8 +30,8 @@ public sealed class UnrealArchiveService : IDisposable
         var provider = new DefaultFileProvider(
             gameDirectory,
             System.IO.SearchOption.AllDirectories,
-            true,
-            new VersionContainer(engineVersion));
+            new VersionContainer(engineVersion),
+            StringComparer.OrdinalIgnoreCase);
 
         try
         {
@@ -92,11 +92,9 @@ public sealed class UnrealArchiveService : IDisposable
         foreach (var texture in textures)
             session.Add(texture);
 
-        var options = new ExportOptions
-        {
-            TextureFormat = ETextureFormat.Png,
-            Platform = new VersionContainer(EngineVersion).Platform
-        };
+        var options = new ExportOptions(
+            texturePlatform: new VersionContainer(EngineVersion).Platform,
+            textureFormat: ETextureFormat.Png);
         var results = await session.RunAsync(outputDirectory, options);
         var successful = results.Count(result => result.Success);
         if (successful == 0)
