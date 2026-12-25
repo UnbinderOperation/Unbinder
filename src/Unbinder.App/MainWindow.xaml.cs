@@ -126,6 +126,8 @@ public partial class MainWindow : Window
         SaveExportsButton.IsEnabled = false;
         ExportTexturesButton.IsEnabled = false;
         PreviewMeshButton.IsEnabled = false;
+        StaticMeshSelectorCombo.ItemsSource = null;
+        StaticMeshSelectorCombo.IsEnabled = false;
         TexturePreviewImage.Source = null;
         TextureSelectorCombo.ItemsSource = null;
         TextureSelectorCombo.IsEnabled = false;
