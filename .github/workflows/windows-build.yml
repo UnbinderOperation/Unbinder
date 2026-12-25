@@ -22,6 +22,9 @@ jobs:
       - name: Restore
         id: restore
         run: dotnet restore Unbinder.sln
+      - name: Generate Windows application icon
+        shell: pwsh
+        run: ./scripts/Create-WindowsIcon.ps1
       - name: Build
         run: dotnet build Unbinder.sln --configuration Release --no-restore
       - name: Audit NuGet dependencies
