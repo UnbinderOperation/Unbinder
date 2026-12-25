@@ -58,9 +58,6 @@
                         </ComboBox>
                     </Grid>
                 </StackPanel>
-                <DataGrid x:Name="FilesGrid" AutoGenerateColumns="False" IsReadOnly="True" Background="#111722" Foreground="#E8ECF4" RowBackground="#151C28" AlternatingRowBackground="#1B2432" GridLinesVisibility="Horizontal" HorizontalGridLinesBrush="#30394A" BorderBrush="#30394A" HeadersVisibility="Column" CanUserAddRows="False" CanUserResizeRows="False" CanUserSortColumns="True" SelectionMode="Single" SelectionUnit="FullRow" SelectionChanged="FilesGrid_SelectionChanged" MouseDoubleClick="FilesGrid_MouseDoubleClick">
-                    <DataGrid.Columns><DataGridTextColumn Header="{DynamicResource VirtualPath}" Binding="{Binding VirtualPath}" Width="*"/><DataGridTextColumn Header="{DynamicResource Type}" Binding="{Binding Category}" Width="120"/><DataGridTextColumn Header="{DynamicResource Extension}" Binding="{Binding Extension}" Width="100"/></DataGrid.Columns>
-                </DataGrid>
                 <Border DockPanel.Dock="Bottom" Background="#111722" CornerRadius="6" Padding="10" Margin="0,10,0,0"><DockPanel>
                     <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,0,0,8">
                         <Button x:Name="OpenAssetButton" Content="{DynamicResource OpenAsset}" Margin="0,0,8,0" IsEnabled="False" Click="OpenAsset_Click"/>
@@ -69,8 +66,13 @@
                         <Button x:Name="ExportTexturesButton" Content="{DynamicResource ExportTextures}" Margin="0,0,8,0" IsEnabled="False" Click="ExportTextures_Click"/>
                         <Button x:Name="SaveExportsButton" Content="{DynamicResource ExportPackageReport}" IsEnabled="False" Click="SaveExports_Click"/>
                     </StackPanel>
+                    <StackPanel DockPanel.Dock="Bottom" Margin="0,0,0,6"><TextBlock Text="Package Details" FontWeight="Bold" Foreground="#E8ECF4" Margin="0,0,0,6"/></StackPanel>
                     <ScrollViewer MaxHeight="160" VerticalScrollBarVisibility="Auto"><TextBlock x:Name="PackageDetailsText" Text="{DynamicResource SelectPackageInstruction}" Foreground="{StaticResource MutedText}" TextWrapping="Wrap" FontSize="12"/></ScrollViewer>
-                </DockPanel></Border></DockPanel>
+                </DockPanel></Border>
+                                <DataGrid x:Name="FilesGrid" AutoGenerateColumns="False" IsReadOnly="True" Background="#111722" Foreground="#E8ECF4" RowBackground="#151C28" AlternatingRowBackground="#1B2432" GridLinesVisibility="Horizontal" HorizontalGridLinesBrush="#30394A" BorderBrush="#30394A" HeadersVisibility="Column" CanUserAddRows="False" CanUserResizeRows="False" CanUserSortColumns="True" SelectionMode="Single" SelectionUnit="FullRow" SelectionChanged="FilesGrid_SelectionChanged" MouseDoubleClick="FilesGrid_MouseDoubleClick">
+                    <DataGrid.Columns><DataGridTextColumn Header="{DynamicResource VirtualPath}" Binding="{Binding VirtualPath}" Width="*"/><DataGridTextColumn Header="{DynamicResource Type}" Binding="{Binding Category}" Width="120"/><DataGridTextColumn Header="{DynamicResource Extension}" Binding="{Binding Extension}" Width="100"/></DataGrid.Columns>
+                </DataGrid>
+</DockPanel>
             </Border>
         </Grid>
         <Border Grid.Row="3" Background="{StaticResource PanelBackground}" CornerRadius="6" Padding="9" Margin="0,12,0,0"><DockPanel>
