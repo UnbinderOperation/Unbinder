@@ -24,6 +24,7 @@ public sealed class UnrealArchiveService : IDisposable
     public IReadOnlyList<AssetFileEntry> Files { get; private set; } = Array.Empty<AssetFileEntry>();
     public string? GameDirectory { get; private set; }
     public EGame EngineVersion { get; private set; }
+    public string EncryptionSummary { get; private set; } = "Encryption status: not scanned.";
 
     public IReadOnlyList<AssetFileEntry> Initialize(string gameDirectory, EGame engineVersion)
     {
@@ -47,6 +48,33 @@ public sealed class UnrealArchiveService : IDisposable
             try
             {
                 provider.Initialize();
+
+                // RegisterVfs discovers PAK and IoStore containers. Mount() indexes
+                // archives that do not require a key and leaves encrypted archives
+                // visible through UnloadedVfs / RequiredKeys for the next milestone.
+                provider.Mount();
+
+                var mountedArchives = provider.MountedVfs;
+                var unloadedArchives = provider.UnloadedVfs;
+                var encryptedArchives = mountedArchives.Concat(unloadedArchives)
+                    .Where(archive => archive.IsEncrypted)
+                    .ToArray();
+                var awaitingKeys = unloadedArchives
+                    .Where(archive => archive.IsEncrypted)
+                    .ToArray();
+                var requiredKeyIds = provider.RequiredKeys
+                    .Select(guid => guid.ToString())
+                    .OrderBy(value => value, StringComparer.OrdinalIgnoreCase)
+                    .ToArray();
+
+                EncryptionSummary =
+                    $"Encryption: {encryptedArchives.Length:N0} encrypted archive(s) detected; " +
+                    $"{awaitingKeys.Length:N0} awaiting authorized keys.\n" +
+                    $"Mounted archives: {mountedArchives.Count:N0}; pending archives: {unloadedArchives.Count:N0}." +
+                    (requiredKeyIds.Length == 0
+                        ? string.Empty
+                        : $"\nRequired key IDs: {string.Join(", ", requiredKeyIds)}");
+
                 _provider = provider;
                 GameDirectory = gameDirectory;
                 EngineVersion = engineVersion;
