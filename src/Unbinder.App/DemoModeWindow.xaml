@@ -1,0 +1,69 @@
+<Window x:Class="Unbinder.DemoModeWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Unbinder - Demo Mode" Height="760" Width="1080"
+        MinHeight="600" MinWidth="860" Background="#10131A"
+        WindowStartupLocation="CenterOwner">
+    <Grid Margin="18">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+        <Border Grid.Row="0" Background="#302A59" BorderBrush="#6254B8" BorderThickness="1"
+                CornerRadius="7" Padding="12" Margin="0,0,0,14">
+            <StackPanel>
+                <TextBlock Text="DEMO MODE" Foreground="White" FontSize="15" FontWeight="Bold"/>
+                <TextBlock Text="Explore fictional sample assets. Nothing here is extracted from a game or represents real Unreal package data."
+                           Foreground="#E1DEFF" TextWrapping="Wrap" Margin="0,4,0,0"/>
+            </StackPanel>
+        </Border>
+        <Grid Grid.Row="1">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="300"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+            <Border Grid.Column="0" Background="#191E29" CornerRadius="8" Padding="12" Margin="0,0,12,0">
+                <DockPanel>
+                    <TextBlock DockPanel.Dock="Top" Text="SAMPLE ASSET LIBRARY"
+                               Foreground="White" FontSize="13" FontWeight="Bold" Margin="2,2,2,12"/>
+                    <ListBox x:Name="SampleAssetsList" Background="#111722" Foreground="#F2F4F8"
+                             BorderBrush="#30394A" SelectionChanged="SampleAssetsList_SelectionChanged"
+                             DisplayMemberPath="DisplayName"/>
+                </DockPanel>
+            </Border>
+            <Border Grid.Column="1" Background="#191E29" CornerRadius="8" Padding="16">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
+                    <StackPanel Grid.Row="0" Margin="2,0,2,12">
+                        <TextBlock x:Name="AssetNameText" Text="Select a sample asset"
+                                   Foreground="White" FontSize="19" FontWeight="Bold"/>
+                        <TextBlock x:Name="AssetMetadataText" Text="Demo content"
+                                   Foreground="#9AA4B5" Margin="0,5,0,0" TextWrapping="Wrap"/>
+                    </StackPanel>
+                    <Border Grid.Row="1" Background="#0C111A" BorderBrush="#30394A"
+                            BorderThickness="1" CornerRadius="6" Padding="10">
+                        <Grid>
+                            <Image x:Name="SampleTextureImage" Stretch="Uniform"/>
+                            <TextBlock x:Name="PreviewPlaceholderText" Text="Choose a texture sample to preview it."
+                                       Foreground="#9AA4B5" HorizontalAlignment="Center"
+                                       VerticalAlignment="Center" TextWrapping="Wrap"/>
+                        </Grid>
+                    </Border>
+                    <StackPanel Grid.Row="2" Margin="0,12,0,0">
+                        <Button x:Name="PreviewSampleMeshButton" Content="Open sample 3D model"
+                                HorizontalAlignment="Left" Click="PreviewSampleMesh_Click"/>
+                        <TextBlock x:Name="DemoStatusText" Text="All sample content is generated locally by Unbinder."
+                                   Foreground="#9AA4B5" FontSize="11" TextWrapping="Wrap" Margin="4,7,4,0"/>
+                    </StackPanel>
+                </Grid>
+            </Border>
+        </Grid>
+        <TextBlock Grid.Row="2" Text="DEMO DATA ONLY  •  Real game archives are never modified"
+                   Foreground="#778397" FontSize="10" Margin="4,12,4,0"/>
+    </Grid>
+</Window>
