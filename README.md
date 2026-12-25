@@ -2,11 +2,11 @@
 
 **A Windows desktop Unreal Engine archive and package explorer.**
 
-Unbinder is a public, open-source application built with C#/.NET and [CUE4Parse](https://github.com/FabianFG/CUE4Parse). The first milestone focuses on reading supported Unreal archive containers and browsing their virtual file paths.
+Unbinder is a public, open-source Windows application built with C#/.NET, [CUE4Parse](https://github.com/FabianFG/CUE4Parse), and CUE4Parse-Conversion. It focuses on browsing supported Unreal archives, inspecting packages, and exporting supported assets.
 
 ## Current status
 
-Early development. The initial application shell and CUE4Parse provider integration are being established. This is not yet a production-ready extractor.
+Early access / active development. Archive browsing, package inspection, CSV reports, and initial PNG texture preview/export workflows are implemented. Compatibility and asset coverage still need testing against real projects and game builds; this is not production-ready.
 
 ### Initial capabilities
 - Select a local Unreal game directory.
