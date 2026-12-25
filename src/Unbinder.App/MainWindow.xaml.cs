@@ -16,6 +16,7 @@ public partial class MainWindow : Window
     private readonly UnrealArchiveService _archiveService = new();
     private readonly ObservableCollection<AssetFileEntry> _visibleFiles = new();
     private IReadOnlyList<AssetFileEntry> _allFiles = Array.Empty<AssetFileEntry>();
+    private PackageInspectionResult? _lastInspection;
 
     public MainWindow()
     {
@@ -83,10 +84,16 @@ public partial class MainWindow : Window
     private async void FilesGrid_SelectionChanged(object sender, SelectionChangedEventArgs e)
     {
         if (FilesGrid.SelectedItem is not AssetFileEntry selected)
+        {
+            _lastInspection = null;
+            SaveExportsButton.IsEnabled = false;
             return;
+        }
 
         if (selected.Extension is not ("UASSET" or "UMAP"))
         {
+            _lastInspection = null;
+            SaveExportsButton.IsEnabled = false;
             PackageDetailsText.Text = $"{selected.VirtualPath}\n\nThis entry is not an Unreal package. Select a .uasset or .umap file to inspect exports.";
             return;
         }
@@ -95,6 +102,8 @@ public partial class MainWindow : Window
         try
         {
             var result = await Task.Run(() => _archiveService.InspectPackage(selected.VirtualPath));
+            _lastInspection = result;
+            SaveExportsButton.IsEnabled = true;
             var exportText = result.Exports.Count == 0
                 ? "No exports were found."
                 : string.Join(Environment.NewLine, result.Exports.Take(150));
@@ -112,7 +121,56 @@ public partial class MainWindow : Window
         }
         catch (Exception ex)
         {
+            _lastInspection = null;
+            SaveExportsButton.IsEnabled = false;
             PackageDetailsText.Text = $"Could not inspect {selected.Name}.\n{ex.Message}";
+        }
+    }
+
+    private void SaveExports_Click(object sender, RoutedEventArgs e)
+    {
+        if (_lastInspection is not { } report)
+            return;
+
+        var dialog = new SaveFileDialog
+        {
+            Title = "Export package inspection report",
+            FileName = $"{report.PackageName}_report.csv",
+            Filter = "CSV report (*.csv)|*.csv|Text report (*.txt)|*.txt",
+            DefaultExt = ".csv",
+            AddExtension = true
+        };
+
+        if (dialog.ShowDialog(this) != true)
+            return;
+
+        static string Csv(string value) => $"\\\"{value.Replace(\"\\\"\", \"\\\"\\\"\")}\\\"";
+        var lines = new List<string>
+        {
+            "Package,Archive,CanDeserialize,AssetTypes,ExportNameAndType"
+        };
+
+        if (report.Exports.Count == 0)
+        {
+            lines.Add(string.Join(",", Csv(report.PackageName), Csv(report.ArchiveName ?? string.Empty),
+                report.CanDeserialize, Csv(string.Join("; ", report.AssetKinds)), Csv("No exports")));
+        }
+        else
+        {
+            lines.AddRange(report.Exports.Select(export => string.Join(",",
+                Csv(report.PackageName), Csv(report.ArchiveName ?? string.Empty), report.CanDeserialize,
+                Csv(string.Join("; ", report.AssetKinds)), Csv(export))));
+        }
+
+        try
+        {
+            System.IO.File.WriteAllLines(dialog.FileName, lines, System.Text.Encoding.UTF8);
+            StatusText.Text = $"Exported {report.Exports.Count:N0} package exports to {dialog.FileName}";
+        }
+        catch (Exception ex)
+        {
+            MessageBox.Show(this, $"Could not save the report.\\n{ex.Message}", "Unbinder - Export error",
+                MessageBoxButton.OK, MessageBoxImage.Error);
         }
     }
 
