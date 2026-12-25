@@ -1,0 +1,76 @@
+<Window x:Class="Unbinder.AssetViewerWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Unbinder - Asset Viewer" Height="760" Width="1120"
+        MinHeight="560" MinWidth="820" Background="#10131A"
+        WindowStartupLocation="CenterOwner">
+    <Grid Margin="14">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+        <StackPanel Grid.Row="0" Margin="2,0,2,12">
+            <TextBlock Text="ASSET VIEWER" Foreground="White" FontSize="16" FontWeight="Bold"/>
+            <TextBlock x:Name="PackagePathText" Foreground="#9AA4B5" FontSize="11"
+                       TextWrapping="Wrap" Margin="0,4,0,0"/>
+        </StackPanel>
+        <Grid Grid.Row="1">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="330"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+            <Border Grid.Column="0" Background="#141A24" BorderBrush="#30394A"
+                    BorderThickness="1" CornerRadius="7" Padding="10" Margin="0,0,12,0">
+                <DockPanel>
+                    <TextBlock DockPanel.Dock="Top" Text="PACKAGE CONTENTS"
+                               Foreground="#9AA4B5" FontSize="11" FontWeight="Bold" Margin="2,0,0,9"/>
+                    <ListBox x:Name="AssetList" Background="#0C111A" Foreground="White"
+                             BorderBrush="#30394A" SelectionChanged="AssetList_SelectionChanged">
+                        <ListBox.ItemTemplate>
+                            <DataTemplate>
+                                <StackPanel Margin="2,4">
+                                    <TextBlock Text="{Binding Name}" Foreground="White"
+                                               FontWeight="SemiBold" TextWrapping="Wrap"/>
+                                    <TextBlock Text="{Binding Kind}" Foreground="#9AA4B5"
+                                               FontSize="10" Margin="0,2,0,0"/>
+                                </StackPanel>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+                </DockPanel>
+            </Border>
+            <Border Grid.Column="1" Background="#0C111A" BorderBrush="#30394A"
+                    BorderThickness="1" CornerRadius="7" Padding="12">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
+                    <DockPanel Grid.Row="0" Margin="0,0,0,10">
+                        <TextBlock x:Name="SelectedAssetTitle" Text="Select an asset"
+                                   Foreground="White" FontSize="14" FontWeight="Bold"
+                                   VerticalAlignment="Center"/>
+                        <Button x:Name="PreviewMeshButton" DockPanel.Dock="Right"
+                                Content="Open 3D Preview" IsEnabled="False"
+                                Click="PreviewMesh_Click"/>
+                    </DockPanel>
+                    <Grid Grid.Row="1">
+                        <Image x:Name="TextureImage" Stretch="Uniform" Visibility="Collapsed"/>
+                        <ScrollViewer x:Name="DetailsScroll" VerticalScrollBarVisibility="Auto">
+                            <TextBlock x:Name="AssetDetailsText" Foreground="#D8DEE9"
+                                       TextWrapping="Wrap" FontSize="12"/>
+                        </ScrollViewer>
+                    </Grid>
+                    <TextBlock Grid.Row="2" x:Name="ViewerStatusText"
+                               Text="Choose an asset from the package contents."
+                               Foreground="#9AA4B5" FontSize="10" Margin="0,10,0,0"
+                               TextWrapping="Wrap"/>
+                </Grid>
+            </Border>
+        </Grid>
+        <TextBlock Grid.Row="2" Text="Preview support depends on the asset type and Unreal Engine version."
+                   Foreground="#7F899A" FontSize="10" Margin="2,10,2,0"/>
+    </Grid>
+</Window>

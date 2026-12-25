@@ -103,6 +103,7 @@ public partial class MainWindow : Window
         _lastInspection = null;
         if (FilesGrid.SelectedItem is not AssetFileEntry selected)
         {
+            OpenAssetButton.IsEnabled = false;
             SaveExportsButton.IsEnabled = false;
             ExportTexturesButton.IsEnabled = false;
             PreviewMeshButton.IsEnabled = false;
@@ -118,6 +119,7 @@ public partial class MainWindow : Window
         if (selected.Extension is not ("UASSET" or "UMAP"))
         {
             _lastInspection = null;
+            OpenAssetButton.IsEnabled = false;
             SaveExportsButton.IsEnabled = false;
             ExportTexturesButton.IsEnabled = false;
             PreviewMeshButton.IsEnabled = false;
@@ -146,6 +148,7 @@ public partial class MainWindow : Window
             var result = await Task.Run(() => _archiveService.InspectPackage(selected.VirtualPath));
             if (requestId != _inspectionRequestId || FilesGrid.SelectedItem is not AssetFileEntry current || current.VirtualPath != selected.VirtualPath) return;
             _lastInspection = result;
+            OpenAssetButton.IsEnabled = true;
             SaveExportsButton.IsEnabled = true;
             ExportTexturesButton.IsEnabled = result.TextureCount > 0;
             StaticMeshSelectorCombo.ItemsSource = result.StaticMeshNames;
@@ -188,6 +191,7 @@ public partial class MainWindow : Window
                 return;
 
             _lastInspection = null;
+            OpenAssetButton.IsEnabled = false;
             SaveExportsButton.IsEnabled = false;
             ExportTexturesButton.IsEnabled = false;
             PreviewMeshButton.IsEnabled = false;
@@ -199,6 +203,43 @@ public partial class MainWindow : Window
             TexturePreviewStatus.Text = "Preview unavailable for this package.";
             PackageDetailsText.Text = $"Could not inspect {selected.Name}.\n{ex.Message}";
         }
+    }
+
+
+    private void OpenAsset_Click(object sender, RoutedEventArgs e)
+    {
+        OpenSelectedAsset();
+    }
+
+    private void FilesGrid_MouseDoubleClick(object sender, System.Windows.Input.MouseButtonEventArgs e)
+    {
+        OpenSelectedAsset();
+    }
+
+    private void OpenSelectedAsset()
+    {
+        if (FilesGrid.SelectedItem is not AssetFileEntry selected)
+            return;
+
+        if (selected.Extension is not ("UASSET" or "UMAP"))
+        {
+            MessageBox.Show(this,
+                "This file is part of an Unreal archive or package data set, but it is not itself a previewable .uasset/.umap package. Select a package to inspect its exports.",
+                "Unbinder - Asset Viewer", MessageBoxButton.OK, MessageBoxImage.Information);
+            return;
+        }
+
+        if (_lastInspection is null)
+        {
+            StatusText.Text = "Wait for package inspection to finish before opening the asset.";
+            return;
+        }
+
+        var viewer = new AssetViewerWindow(selected.VirtualPath, _lastInspection, _archiveService)
+        {
+            Owner = this
+        };
+        viewer.ShowDialog();
     }
 
     private async void TextureSelectorCombo_SelectionChanged(object sender, SelectionChangedEventArgs e)
