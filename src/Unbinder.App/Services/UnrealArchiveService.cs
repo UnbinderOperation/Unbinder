@@ -74,7 +74,7 @@ public sealed class UnrealArchiveService : IDisposable
             package.CanDeserialize,
             assetKinds,
             exports,
-            package.GetExports().OfType<UTexture>().Count());
+            package.GetExports().OfType<UTexture>().Select(texture => texture.Name.ToString()).ToArray());
     }
 
     public async Task<int> ExportTexturesAsync(string virtualPath, string outputDirectory)
@@ -103,7 +103,7 @@ public sealed class UnrealArchiveService : IDisposable
         return successful;
     }
 
-    public async Task<string?> PreviewFirstTextureAsync(string virtualPath)
+    public async Task<string?> PreviewTextureAsync(string virtualPath, string textureName)
     {
         if (_provider is null)
             throw new InvalidOperationException("Scan a game directory before previewing textures.");
@@ -112,7 +112,8 @@ public sealed class UnrealArchiveService : IDisposable
             System.IO.Directory.Delete(_previewDirectory, recursive: true);
 
         var package = _provider.LoadPackage(virtualPath);
-        var texture = package.GetExports().OfType<UTexture>().FirstOrDefault();
+        var texture = package.GetExports().OfType<UTexture>()
+            .FirstOrDefault(item => string.Equals(item.Name.ToString(), textureName, StringComparison.OrdinalIgnoreCase));
         if (texture is null)
             return null;
 
