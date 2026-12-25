@@ -26,8 +26,50 @@
         <Style TargetType="ComboBox">
             <Setter Property="Background" Value="#202735"/>
             <Setter Property="Foreground" Value="#F2F4F8"/>
+            <Setter Property="BorderBrush" Value="#465168"/>
             <Setter Property="Padding" Value="6"/>
             <Setter Property="Margin" Value="4"/>
+            <Setter Property="MinHeight" Value="34"/>
+            <Setter Property="ItemContainerStyle">
+                <Setter.Value>
+                    <Style TargetType="ComboBoxItem">
+                        <Setter Property="Background" Value="#202735"/>
+                        <Setter Property="Foreground" Value="#F2F4F8"/>
+                        <Setter Property="Padding" Value="9,7"/>
+                        <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+                        <Style.Triggers>
+                            <Trigger Property="IsHighlighted" Value="True">
+                                <Setter Property="Background" Value="#343D52"/>
+                                <Setter Property="Foreground" Value="White"/>
+                            </Trigger>
+                            <Trigger Property="IsSelected" Value="True">
+                                <Setter Property="Background" Value="#5146A8"/>
+                                <Setter Property="Foreground" Value="White"/>
+                            </Trigger>
+                        </Style.Triggers>
+                    </Style>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style TargetType="DataGridColumnHeader">
+            <Setter Property="Background" Value="#252D3B"/>
+            <Setter Property="Foreground" Value="#F2F4F8"/>
+            <Setter Property="BorderBrush" Value="#3A4354"/>
+            <Setter Property="BorderThickness" Value="0,0,1,1"/>
+            <Setter Property="Padding" Value="10,9"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+        </Style>
+        <Style TargetType="DataGridRow">
+            <Setter Property="Background" Value="#151C28"/>
+            <Setter Property="Foreground" Value="#E8ECF4"/>
+            <Setter Property="BorderBrush" Value="#30394A"/>
+            <Setter Property="BorderThickness" Value="0,0,0,1"/>
+            <Style.Triggers>
+                <Trigger Property="IsSelected" Value="True">
+                    <Setter Property="Background" Value="#39325F"/>
+                    <Setter Property="Foreground" Value="White"/>
+                </Trigger>
+            </Style.Triggers>
         </Style>
     </Application.Resources>
 </Application>
