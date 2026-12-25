@@ -15,7 +15,7 @@
             <ColumnDefinition Width="*"/>
             <ColumnDefinition Width="280"/>
         </Grid.ColumnDefinitions>
-        <DockPanel Grid.Row="0" Margin="4,0,4,10">
+        <DockPanel Grid.Row="0" Grid.ColumnSpan="2" Margin="4,0,4,10">
             <TextBlock x:Name="MeshNameText" Text="STATIC MESH VIEWER"
                        Foreground="White" FontSize="15" FontWeight="Bold"
                        VerticalAlignment="Center"/>
