@@ -2,6 +2,9 @@ using System;
 using System.IO;
 using System.Threading.Tasks;
 using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Media.Imaging;
+using Unbinder.Services;
 using HelixToolkit.Wpf.SharpDX;
 using HelixToolkit.SharpDX;
 using HelixToolkit.SharpDX.Assimp;
@@ -12,11 +15,22 @@ namespace Unbinder;
 public partial class MeshPreviewWindow : Window
 {
     private readonly string _modelPath;
+    private readonly UnrealArchiveService _archiveService;
+    private readonly string _virtualPath;
+    private readonly string _meshName;
+    private int _texturePreviewRequestId;
 
-    public MeshPreviewWindow(MeshPreviewExportResult preview, string meshName)
+    public MeshPreviewWindow(
+        MeshPreviewExportResult preview,
+        string meshName,
+        string virtualPath,
+        UnrealArchiveService archiveService)
     {
         InitializeComponent();
         _modelPath = preview.ModelPath;
+        _meshName = meshName;
+        _virtualPath = virtualPath;
+        _archiveService = archiveService;
         MeshNameText.Text = meshName;
         Title = $"Unbinder - {meshName}";
         MeshViewport.EffectsManager = new DefaultEffectsManager();
@@ -41,14 +55,61 @@ public partial class MeshPreviewWindow : Window
         {
             MaterialNameText.Text = "Select a material slot";
             MaterialTextureList.ItemsSource = null;
+            MaterialTexturePreviewImage.Source = null;
+            MaterialTexturePreviewStatus.Text = "Select a texture reference to preview it.";
             return;
         }
 
         MaterialNameText.Text = material.MaterialName;
         MaterialTextureList.ItemsSource = material.TextureNames;
+        MaterialTextureList.SelectedIndex = -1;
+        MaterialTexturePreviewImage.Source = null;
+        MaterialTexturePreviewStatus.Text = "Select a texture reference to preview it.";
         MaterialInspectorStatus.Text = material.TextureNames.Count == 0
             ? "No texture references were resolved for this material."
             : $"{material.TextureNames.Count:N0} texture reference(s) found.";
+    }
+
+    private async void MaterialTextureList_SelectionChanged(object sender, SelectionChangedEventArgs e)
+    {
+        if (MaterialTextureList.SelectedItem is not string textureName)
+            return;
+
+        var requestId = ++_texturePreviewRequestId;
+        MaterialTexturePreviewImage.Source = null;
+        MaterialTexturePreviewStatus.Text = $"Decoding {textureName}...";
+
+        try
+        {
+            var previewPath = await Task.Run(() =>
+                _archiveService.PreviewMaterialTextureAsync(_virtualPath, _meshName, textureName));
+
+            if (requestId != _texturePreviewRequestId ||
+                MaterialTextureList.SelectedItem is not string currentName ||
+                !string.Equals(currentName, textureName, StringComparison.Ordinal))
+                return;
+
+            if (previewPath is null || !File.Exists(previewPath))
+            {
+                MaterialTexturePreviewStatus.Text =
+                    "The referenced texture could not be resolved or decoded from the loaded archives.";
+                return;
+            }
+
+            var bitmap = new BitmapImage();
+            bitmap.BeginInit();
+            bitmap.CacheOption = BitmapCacheOption.OnLoad;
+            bitmap.UriSource = new Uri(previewPath, UriKind.Absolute);
+            bitmap.EndInit();
+            bitmap.Freeze();
+            MaterialTexturePreviewImage.Source = bitmap;
+            MaterialTexturePreviewStatus.Text = $"Preview: {textureName}";
+        }
+        catch (Exception ex)
+        {
+            if (requestId == _texturePreviewRequestId)
+                MaterialTexturePreviewStatus.Text = $"Texture preview failed: {ex.Message}";
+        }
     }
 
     private async void Window_Loaded(object sender, RoutedEventArgs e)
