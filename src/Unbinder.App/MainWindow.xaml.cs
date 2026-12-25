@@ -87,6 +87,7 @@ public partial class MainWindow : Window
         {
             _lastInspection = null;
             SaveExportsButton.IsEnabled = false;
+            ExportTexturesButton.IsEnabled = false;
             return;
         }
 
@@ -104,6 +105,7 @@ public partial class MainWindow : Window
             var result = await Task.Run(() => _archiveService.InspectPackage(selected.VirtualPath));
             _lastInspection = result;
             SaveExportsButton.IsEnabled = true;
+            ExportTexturesButton.IsEnabled = result.TextureCount > 0;
             var exportText = result.Exports.Count == 0
                 ? "No exports were found."
                 : string.Join(Environment.NewLine, result.Exports.Take(150));
@@ -124,6 +126,39 @@ public partial class MainWindow : Window
             _lastInspection = null;
             SaveExportsButton.IsEnabled = false;
             PackageDetailsText.Text = $"Could not inspect {selected.Name}.\n{ex.Message}";
+        }
+    }
+
+    private async void ExportTextures_Click(object sender, RoutedEventArgs e)
+    {
+        if (FilesGrid.SelectedItem is not AssetFileEntry selected || _lastInspection is null || _lastInspection.TextureCount == 0)
+            return;
+
+        var dialog = new OpenFolderDialog
+        {
+            Title = "Choose a folder for decoded PNG textures",
+            Multiselect = false
+        };
+        if (dialog.ShowDialog(this) != true)
+            return;
+
+        SetBusy(true, $"Decoding {_lastInspection.TextureCount:N0} texture(s)...");
+        try
+        {
+            var count = await _archiveService.ExportTexturesAsync(selected.VirtualPath, dialog.FolderName);
+            StatusText.Text = $"Exported {count:N0} texture(s) as PNG to {dialog.FolderName}";
+            MessageBox.Show(this, $"Successfully exported {count:N0} texture(s).\\n\\n{dialog.FolderName}",
+                "Unbinder - Texture export", MessageBoxButton.OK, MessageBoxImage.Information);
+        }
+        catch (Exception ex)
+        {
+            StatusText.Text = "Texture export failed.";
+            MessageBox.Show(this, $"Could not export textures.\\n{ex.Message}", "Unbinder - Texture export error",
+                MessageBoxButton.OK, MessageBoxImage.Error);
+        }
+        finally
+        {
+            SetBusy(false, StatusText.Text);
         }
     }
 
