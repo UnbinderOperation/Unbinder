@@ -20,10 +20,12 @@ jobs:
         with:
           dotnet-version: 10.0.x
       - name: Restore
+        id: restore
         run: dotnet restore Unbinder.sln
       - name: Build
         run: dotnet build Unbinder.sln --configuration Release --no-restore
       - name: Audit NuGet dependencies
+        if: always() && steps.restore.outcome == 'success'
         shell: pwsh
         run: |
           $audit = dotnet list Unbinder.sln package --vulnerable --include-transitive 2>&1
