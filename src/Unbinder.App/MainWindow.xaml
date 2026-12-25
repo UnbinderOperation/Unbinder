@@ -94,10 +94,15 @@
                         </DataGrid.Columns>
                     </DataGrid>
                     <Border DockPanel.Dock="Bottom" Background="#111722" CornerRadius="6" Padding="10" Margin="0,10,0,0">
-                        <ScrollViewer MaxHeight="190" VerticalScrollBarVisibility="Auto">
-                            <TextBlock x:Name="PackageDetailsText" Text="Select a .uasset or .umap file to inspect its package exports."
-                                       Foreground="{StaticResource MutedText}" TextWrapping="Wrap" FontSize="12"/>
-                        </ScrollViewer>
+                        <DockPanel>
+                            <Button x:Name="SaveExportsButton" DockPanel.Dock="Top" Content="Export package report..." 
+                                    HorizontalAlignment="Right" Margin="0,0,0,8" IsEnabled="False"
+                                    Click="SaveExports_Click"/>
+                            <ScrollViewer MaxHeight="160" VerticalScrollBarVisibility="Auto">
+                                <TextBlock x:Name="PackageDetailsText" Text="Select a .uasset or .umap file to inspect its package exports."
+                                           Foreground="{StaticResource MutedText}" TextWrapping="Wrap" FontSize="12"/>
+                            </ScrollViewer>
+                        </DockPanel>
                     </Border>
                 </DockPanel>
             </Border>
