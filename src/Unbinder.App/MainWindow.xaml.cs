@@ -176,20 +176,40 @@ public partial class MainWindow : Window
 
     private void SearchTextBox_TextChanged(object sender, TextChangedEventArgs e) => ApplyFilter();
 
+    private void CategoryFilterCombo_SelectionChanged(object sender, SelectionChangedEventArgs e)
+    {
+        if (IsInitialized)
+            ApplyFilter();
+    }
+
     private void ApplyFilter()
     {
         var query = SearchTextBox?.Text?.Trim();
-        var results = string.IsNullOrEmpty(query)
-            ? _allFiles
-            : _allFiles.Where(file => file.VirtualPath.Contains(query, StringComparison.OrdinalIgnoreCase)).ToArray();
+        var selectedCategory = (CategoryFilterCombo?.SelectedItem as ComboBoxItem)?.Content?.ToString();
+        var category = selectedCategory switch
+        {
+            "Packages" => "Package",
+            "Export data" => "Export data",
+            "Bulk data" => "Bulk data",
+            "Containers" => "Container",
+            "Other" => "Other",
+            _ => null
+        };
 
+        IEnumerable<AssetFileEntry> filtered = _allFiles;
+        if (category is not null)
+            filtered = filtered.Where(file => file.Category == category);
+        if (!string.IsNullOrWhiteSpace(query))
+            filtered = filtered.Where(file => file.VirtualPath.Contains(query, StringComparison.OrdinalIgnoreCase));
+
+        var results = filtered.ToArray();
         _visibleFiles.Clear();
         foreach (var file in results.Take(100_000))
             _visibleFiles.Add(file);
 
-        FileCountText.Text = string.IsNullOrEmpty(query)
+        FileCountText.Text = results.Length == _allFiles.Count
             ? $"{_allFiles.Count:N0} files"
-            : $"{results.Count:N0} matches";
+            : $"{results.Length:N0} matches";
     }
 
     private void SetBusy(bool busy, string message)
