@@ -15,5 +15,7 @@
   <ItemGroup>
     <PackageReference Include="CUE4Parse" Version="1.2.2.202612" />
     <PackageReference Include="CUE4Parse-Conversion" Version="1.2.2.202612" />
+    <!-- Override CUE4Parse-Conversion's vulnerable 3.1.12 pin with the patched 3.2.0 release. -->
+    <PackageReference Include="SixLabors.ImageSharp" Version="3.2.0" />
   </ItemGroup>
 </Project>
