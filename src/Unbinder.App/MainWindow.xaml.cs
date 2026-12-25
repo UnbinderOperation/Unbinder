@@ -98,6 +98,8 @@ public partial class MainWindow : Window
             SaveExportsButton.IsEnabled = false;
             ExportTexturesButton.IsEnabled = false;
             PreviewMeshButton.IsEnabled = false;
+            StaticMeshSelectorCombo.ItemsSource = null;
+            StaticMeshSelectorCombo.IsEnabled = false;
             TexturePreviewImage.Source = null;
             TextureSelectorCombo.ItemsSource = null;
             TextureSelectorCombo.IsEnabled = false;
@@ -111,6 +113,8 @@ public partial class MainWindow : Window
             SaveExportsButton.IsEnabled = false;
             ExportTexturesButton.IsEnabled = false;
             PreviewMeshButton.IsEnabled = false;
+            StaticMeshSelectorCombo.ItemsSource = null;
+            StaticMeshSelectorCombo.IsEnabled = false;
             TexturePreviewImage.Source = null;
             TextureSelectorCombo.ItemsSource = null;
             TextureSelectorCombo.IsEnabled = false;
@@ -134,6 +138,9 @@ public partial class MainWindow : Window
             _lastInspection = result;
             SaveExportsButton.IsEnabled = true;
             ExportTexturesButton.IsEnabled = result.TextureCount > 0;
+            StaticMeshSelectorCombo.ItemsSource = result.StaticMeshNames;
+            StaticMeshSelectorCombo.SelectedIndex = result.StaticMeshCount > 0 ? 0 : -1;
+            StaticMeshSelectorCombo.IsEnabled = result.StaticMeshCount > 0;
             PreviewMeshButton.IsEnabled = result.StaticMeshCount > 0;
             if (result.TextureCount > 0)
             {
@@ -174,6 +181,8 @@ public partial class MainWindow : Window
             SaveExportsButton.IsEnabled = false;
             ExportTexturesButton.IsEnabled = false;
             PreviewMeshButton.IsEnabled = false;
+            StaticMeshSelectorCombo.ItemsSource = null;
+            StaticMeshSelectorCombo.IsEnabled = false;
             TexturePreviewImage.Source = null;
             TextureSelectorCombo.ItemsSource = null;
             TextureSelectorCombo.IsEnabled = false;
@@ -226,10 +235,9 @@ public partial class MainWindow : Window
     private async void PreviewStaticMesh_Click(object sender, RoutedEventArgs e)
     {
         if (FilesGrid.SelectedItem is not AssetFileEntry selected ||
-            _lastInspection is not { StaticMeshCount: > 0 } report)
+            _lastInspection is not { StaticMeshCount: > 0 } ||
+            StaticMeshSelectorCombo.SelectedItem is not string meshName)
             return;
-
-        var meshName = report.StaticMeshNames[0];
         SetBusy(true, $"Preparing 3D preview for {meshName}...");
         try
         {
