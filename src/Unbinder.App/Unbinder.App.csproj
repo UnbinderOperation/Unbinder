@@ -17,5 +17,7 @@
     <PackageReference Include="CUE4Parse" Version="1.2.2.202612" />
     <PackageReference Include="CUE4Parse-Conversion" Version="1.2.2.202612" />
     <PackageReference Include="SixLabors.ImageSharp" Version="3.2.1" />
+    <PackageReference Include="HelixToolkit.Wpf.SharpDX" Version="3.1.2" />
+    <PackageReference Include="HelixToolkit.SharpDX.Assimp" Version="3.1.2" />
   </ItemGroup>
 </Project>
