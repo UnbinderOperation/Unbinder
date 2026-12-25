@@ -6,4 +6,7 @@ public sealed record PackageInspectionResult(
     bool CanDeserialize,
     IReadOnlyList<string> AssetKinds,
     IReadOnlyList<string> Exports,
-    int TextureCount);
+    IReadOnlyList<string> TextureNames)
+{
+    public int TextureCount => TextureNames.Count;
+}
