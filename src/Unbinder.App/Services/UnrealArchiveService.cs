@@ -266,6 +266,69 @@ public sealed class UnrealArchiveService : IDisposable
         }
     }
 
+    public async Task<string?> PreviewMaterialTextureAsync(string virtualPath, string meshName, string textureName)
+    {
+        await _operationGate.WaitAsync().ConfigureAwait(false);
+        try
+        {
+            ThrowIfDisposed();
+            var provider = _provider ?? throw new InvalidOperationException(
+                "Scan a game directory before previewing material textures.");
+
+            DeletePreviewDirectory();
+            var package = provider.LoadPackage(virtualPath);
+            var mesh = package.GetExports().OfType<UStaticMesh>()
+                .FirstOrDefault(item => string.Equals(
+                    item.Name.ToString(), meshName, StringComparison.OrdinalIgnoreCase));
+            if (mesh is null)
+                return null;
+
+            UTexture? selectedTexture = null;
+            foreach (var slot in mesh.StaticMaterials)
+            {
+                if (slot.MaterialInterface is not { } materialIndex ||
+                    !materialIndex.TryLoad<UMaterialInterface>(out var material))
+                    continue;
+
+                var references = new List<FPackageIndex>();
+                material.AppendReferencedTextures(references, onlyRendered: false);
+                selectedTexture = references
+                    .Where(reference => string.Equals(
+                        reference.Name.ToString(), textureName, StringComparison.OrdinalIgnoreCase))
+                    .Select(reference =>
+                    {
+                        reference.TryLoad<UTexture>(out var loadedTexture);
+                        return loadedTexture;
+                    })
+                    .FirstOrDefault(texture => texture is not null);
+
+                if (selectedTexture is not null)
+                    break;
+            }
+
+            if (selectedTexture is null)
+                return null;
+
+            _previewDirectory = Path.Combine(
+                Path.GetTempPath(), "Unbinder", "MaterialTexturePreview", Guid.NewGuid().ToString("N"));
+            Directory.CreateDirectory(_previewDirectory);
+
+            var session = new ExportSession();
+            session.Add(selectedTexture);
+            var results = await session.RunAsync(
+                _previewDirectory, CreateTextureExportOptions()).ConfigureAwait(false);
+
+            var result = results.FirstOrDefault(item => item.Success);
+            return result?.DiskFilePaths?.FirstOrDefault(File.Exists)
+                ?? Directory.EnumerateFiles(
+                    _previewDirectory, "*.png", SearchOption.AllDirectories).FirstOrDefault();
+        }
+        finally
+        {
+            _operationGate.Release();
+        }
+    }
+
     private ExportOptions CreateTextureExportOptions() => new(
         texturePlatform: new VersionContainer(EngineVersion).Platform,
         textureFormat: ETextureFormat.Png);
