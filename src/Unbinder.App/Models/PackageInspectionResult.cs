@@ -1,0 +1,7 @@
+namespace Unbinder.Models;
+
+public sealed record PackageInspectionResult(
+    string PackageName,
+    string? ArchiveName,
+    bool CanDeserialize,
+    IReadOnlyList<string> Exports);
