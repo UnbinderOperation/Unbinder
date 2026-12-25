@@ -19,6 +19,18 @@ jobs:
           dotnet-version: 10.0.x
       - name: Restore
         run: dotnet restore Unbinder.sln
+      - name: Audit NuGet dependencies
+        shell: pwsh
+        run: |
+          $audit = dotnet list Unbinder.sln package --vulnerable --include-transitive 2>&1
+          $audit | ForEach-Object { Write-Host $_ }
+          if ($LASTEXITCODE -ne 0) {
+            throw "NuGet vulnerability audit command failed."
+          }
+          $auditText = $audit -join "`n"
+          if ($auditText -match "(?i)has the following vulnerable packages|vulnerability.*(high|critical)|severity:\s*(high|critical)") {
+            throw "Vulnerable NuGet dependencies were detected. Packaging is blocked until they are resolved."
+          }
       - name: Build
         run: dotnet build Unbinder.sln --configuration Release --no-restore
       - name: Publish Windows x64 application
