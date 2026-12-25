@@ -19,5 +19,6 @@
     <PackageReference Include="SixLabors.ImageSharp" Version="3.2.1" />
     <PackageReference Include="HelixToolkit.Wpf.SharpDX" Version="3.1.2" />
     <PackageReference Include="HelixToolkit.SharpDX.Assimp" Version="3.1.2" />
+    <PackageReference Include="SharpAssimp" Version="6.0.12" />
   </ItemGroup>
 </Project>
