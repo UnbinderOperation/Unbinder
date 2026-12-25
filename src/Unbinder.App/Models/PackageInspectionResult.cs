@@ -5,4 +5,5 @@ public sealed record PackageInspectionResult(
     string? ArchiveName,
     bool CanDeserialize,
     IReadOnlyList<string> AssetKinds,
-    IReadOnlyList<string> Exports);
+    IReadOnlyList<string> Exports,
+    int TextureCount);
