@@ -97,6 +97,7 @@ public partial class MainWindow : Window
         {
             SaveExportsButton.IsEnabled = false;
             ExportTexturesButton.IsEnabled = false;
+            PreviewMeshButton.IsEnabled = false;
             TexturePreviewImage.Source = null;
             TextureSelectorCombo.ItemsSource = null;
             TextureSelectorCombo.IsEnabled = false;
@@ -109,6 +110,7 @@ public partial class MainWindow : Window
             _lastInspection = null;
             SaveExportsButton.IsEnabled = false;
             ExportTexturesButton.IsEnabled = false;
+            PreviewMeshButton.IsEnabled = false;
             TexturePreviewImage.Source = null;
             TextureSelectorCombo.ItemsSource = null;
             TextureSelectorCombo.IsEnabled = false;
@@ -119,6 +121,7 @@ public partial class MainWindow : Window
 
         SaveExportsButton.IsEnabled = false;
         ExportTexturesButton.IsEnabled = false;
+        PreviewMeshButton.IsEnabled = false;
         TexturePreviewImage.Source = null;
         TextureSelectorCombo.ItemsSource = null;
         TextureSelectorCombo.IsEnabled = false;
@@ -131,6 +134,7 @@ public partial class MainWindow : Window
             _lastInspection = result;
             SaveExportsButton.IsEnabled = true;
             ExportTexturesButton.IsEnabled = result.TextureCount > 0;
+            PreviewMeshButton.IsEnabled = result.StaticMeshCount > 0;
             if (result.TextureCount > 0)
             {
                 TextureSelectorCombo.ItemsSource = result.TextureNames;
@@ -169,6 +173,7 @@ public partial class MainWindow : Window
             _lastInspection = null;
             SaveExportsButton.IsEnabled = false;
             ExportTexturesButton.IsEnabled = false;
+            PreviewMeshButton.IsEnabled = false;
             TexturePreviewImage.Source = null;
             TextureSelectorCombo.ItemsSource = null;
             TextureSelectorCombo.IsEnabled = false;
@@ -215,6 +220,39 @@ public partial class MainWindow : Window
         {
             if (requestId != _previewRequestId) return;
             TexturePreviewStatus.Text = $"Preview unavailable: {ex.Message}";
+        }
+    }
+
+    private async void PreviewStaticMesh_Click(object sender, RoutedEventArgs e)
+    {
+        if (FilesGrid.SelectedItem is not AssetFileEntry selected ||
+            _lastInspection is not { StaticMeshCount: > 0 } report)
+            return;
+
+        var meshName = report.StaticMeshNames[0];
+        SetBusy(true, $"Preparing 3D preview for {meshName}...");
+        try
+        {
+            var previewPath = await _archiveService.ExportStaticMeshPreviewAsync(
+                selected.VirtualPath, meshName);
+            if (string.IsNullOrWhiteSpace(previewPath) || !File.Exists(previewPath))
+                throw new InvalidOperationException("CUE4Parse did not produce a GLB mesh preview.");
+
+            StatusText.Text = $"Opening 3D preview: {meshName}";
+            var previewWindow = new MeshPreviewWindow(previewPath, meshName) { Owner = this };
+            previewWindow.ShowDialog();
+            StatusText.Text = $"Closed 3D preview: {meshName}";
+        }
+        catch (Exception ex)
+        {
+            StatusText.Text = "Static mesh preview failed.";
+            MessageBox.Show(this,
+                $"Could not prepare the static mesh preview. Check package compatibility and whether the mesh can be decoded.\n\n{ex.Message}",
+                "Unbinder - Mesh preview error", MessageBoxButton.OK, MessageBoxImage.Warning);
+        }
+        finally
+        {
+            if (!_isClosing) SetBusy(false, StatusText.Text);
         }
     }
 
