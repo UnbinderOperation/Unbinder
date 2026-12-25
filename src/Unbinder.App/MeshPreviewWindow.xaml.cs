@@ -129,9 +129,10 @@ public partial class MeshPreviewWindow : Window
         }
         catch (Exception ex)
         {
-            MeshStatusText.Text = $"Could not display this mesh: {ex.Message}";
+            var details = ex.ToString();
+            MeshStatusText.Text = $"Could not display this mesh: {ex.GetType().Name}: {ex.Message}";
             MessageBox.Show(this,
-                $"Unbinder could not load this exported mesh into the viewport. The package may use unsupported mesh data or require additional mappings.\n\n{ex.Message}",
+                $"Unbinder could not load this exported mesh into the viewport.\n\nFull diagnostic details (including inner exceptions):\n\n{details}",
                 "Unbinder - Mesh preview error", MessageBoxButton.OK, MessageBoxImage.Warning);
         }
     }
