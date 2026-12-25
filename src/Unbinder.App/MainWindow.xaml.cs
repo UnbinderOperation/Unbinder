@@ -2,6 +2,8 @@ using System;
 using System.Collections.ObjectModel;
 using System.Linq;
 using System.Threading.Tasks;
+using System.IO;
+using System.Windows.Media.Imaging;
 using System.Windows;
 using System.Windows.Controls;
 using CUE4Parse.UE4.Versions;
@@ -88,6 +90,8 @@ public partial class MainWindow : Window
             _lastInspection = null;
             SaveExportsButton.IsEnabled = false;
             ExportTexturesButton.IsEnabled = false;
+            TexturePreviewImage.Source = null;
+            TexturePreviewStatus.Text = "Select a package containing textures to preview its first texture.";
             return;
         }
 
@@ -95,10 +99,16 @@ public partial class MainWindow : Window
         {
             _lastInspection = null;
             SaveExportsButton.IsEnabled = false;
+            ExportTexturesButton.IsEnabled = false;
+            TexturePreviewImage.Source = null;
+            TexturePreviewStatus.Text = "This entry is not an Unreal package.";
             PackageDetailsText.Text = $"{selected.VirtualPath}\n\nThis entry is not an Unreal package. Select a .uasset or .umap file to inspect exports.";
             return;
         }
 
+        ExportTexturesButton.IsEnabled = false;
+        TexturePreviewImage.Source = null;
+        TexturePreviewStatus.Text = "Loading texture preview...";
         PackageDetailsText.Text = $"Loading package: {selected.Name}...";
         try
         {
@@ -106,6 +116,36 @@ public partial class MainWindow : Window
             _lastInspection = result;
             SaveExportsButton.IsEnabled = true;
             ExportTexturesButton.IsEnabled = result.TextureCount > 0;
+            if (result.TextureCount > 0)
+            {
+                try
+                {
+                    var previewPath = await Task.Run(() => _archiveService.PreviewFirstTextureAsync(selected.VirtualPath));
+                    if (FilesGrid.SelectedItem is AssetFileEntry current && current.VirtualPath == selected.VirtualPath && previewPath is not null)
+                    {
+                        var bitmap = new BitmapImage();
+                        bitmap.BeginInit();
+                        bitmap.CacheOption = BitmapCacheOption.OnLoad;
+                        bitmap.UriSource = new Uri(previewPath, UriKind.Absolute);
+                        bitmap.EndInit();
+                        bitmap.Freeze();
+                        TexturePreviewImage.Source = bitmap;
+                        TexturePreviewStatus.Text = "Preview: first texture in selected package.";
+                    }
+                    else if (previewPath is null)
+                    {
+                        TexturePreviewStatus.Text = "Texture was detected, but CUE4Parse could not produce a PNG preview.";
+                    }
+                }
+                catch (Exception previewError)
+                {
+                    TexturePreviewStatus.Text = $"Preview unavailable: {previewError.Message}";
+                }
+            }
+            else
+            {
+                TexturePreviewStatus.Text = "No texture exports found in this package.";
+            }
             var exportText = result.Exports.Count == 0
                 ? "No exports were found."
                 : string.Join(Environment.NewLine, result.Exports.Take(150));
@@ -125,6 +165,9 @@ public partial class MainWindow : Window
         {
             _lastInspection = null;
             SaveExportsButton.IsEnabled = false;
+            ExportTexturesButton.IsEnabled = false;
+            TexturePreviewImage.Source = null;
+            TexturePreviewStatus.Text = "Preview unavailable for this package.";
             PackageDetailsText.Text = $"Could not inspect {selected.Name}.\n{ex.Message}";
         }
     }
