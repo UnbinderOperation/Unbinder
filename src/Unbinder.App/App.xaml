@@ -24,8 +24,8 @@
             <Setter Property="CaretBrush" Value="White"/>
         </Style>
         <Style TargetType="ComboBox">
-            <Setter Property="Background" Value="#202735"/>
-            <Setter Property="Foreground" Value="#F2F4F8"/>
+            <Setter Property="Background" Value="#000000"/>
+            <Setter Property="Foreground" Value="#FFFFFF"/>
             <Setter Property="BorderBrush" Value="#465168"/>
             <Setter Property="Padding" Value="6"/>
             <Setter Property="Margin" Value="4"/>
@@ -33,18 +33,18 @@
             <Setter Property="ItemContainerStyle">
                 <Setter.Value>
                     <Style TargetType="ComboBoxItem">
-                        <Setter Property="Background" Value="#202735"/>
-                        <Setter Property="Foreground" Value="#F2F4F8"/>
+                        <Setter Property="Background" Value="#000000"/>
+                        <Setter Property="Foreground" Value="#FFFFFF"/>
                         <Setter Property="Padding" Value="9,7"/>
                         <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
                         <Style.Triggers>
                             <Trigger Property="IsHighlighted" Value="True">
                                 <Setter Property="Background" Value="#343D52"/>
-                                <Setter Property="Foreground" Value="White"/>
+                                <Setter Property="Foreground" Value="#FFFFFF"/>
                             </Trigger>
                             <Trigger Property="IsSelected" Value="True">
                                 <Setter Property="Background" Value="#5146A8"/>
-                                <Setter Property="Foreground" Value="White"/>
+                                <Setter Property="Foreground" Value="#FFFFFF"/>
                             </Trigger>
                         </Style.Triggers>
                     </Style>
