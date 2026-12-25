@@ -241,7 +241,7 @@ public partial class MainWindow : Window
             TextureSelectorCombo.ItemsSource = null;
             TextureSelectorCombo.IsEnabled = false;
             TexturePreviewStatus.Text = "Preview unavailable for this package.";
-            PackageDetailsText.Text = $"Could not inspect {selected.Name}.\n{ex.Message}";
+            PackageDetailsText.Text = $"Could not inspect {selected.Name}.\n{ex}";
         }
         finally
         {
