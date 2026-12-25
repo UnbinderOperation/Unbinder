@@ -255,7 +255,8 @@ public sealed class UnrealArchiveService : IDisposable
             _operationGate.Release();
         }
 
-        _operationGate.Dispose();
+        // Keep the gate alive so callers already queued before disposal can
+        // enter, observe _disposed, and exit without racing a disposed semaphore.
         GC.SuppressFinalize(this);
     }
 }
