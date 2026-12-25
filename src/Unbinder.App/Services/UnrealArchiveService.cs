@@ -1,5 +1,6 @@
 using System.IO;
 using CUE4Parse.FileProvider;
+using Unbinder.Models;
 using CUE4Parse.UE4.Versions;
 using Unbinder.Models;
 
@@ -50,6 +51,24 @@ public sealed class UnrealArchiveService : IDisposable
             provider.Dispose();
             throw;
         }
+    }
+
+
+    public PackageInspectionResult InspectPackage(string virtualPath)
+    {
+        if (_provider is null)
+            throw new InvalidOperationException("Scan a game directory before inspecting packages.");
+
+        var package = _provider.LoadPackage(virtualPath);
+        var exports = package.GetExports()
+            .Select(export => $"{export.Name} — {export.ExportType}")
+            .ToArray();
+
+        return new PackageInspectionResult(
+            package.Name,
+            package.ArchiveName,
+            package.CanDeserialize,
+            exports);
     }
 
     private void DisposeProvider()
