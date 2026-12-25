@@ -6,6 +6,7 @@
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationIcon>Unbinder-Icon.ico</ApplicationIcon>
     <AssemblyName>Unbinder</AssemblyName>
     <RootNamespace>Unbinder</RootNamespace>
     <Version>0.1.0</Version>
