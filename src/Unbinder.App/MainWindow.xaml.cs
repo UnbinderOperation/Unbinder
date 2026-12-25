@@ -1,5 +1,7 @@
+using System;
 using System.Collections.ObjectModel;
-using System.IO;
+using System.Linq;
+using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
 using CUE4Parse.UE4.Versions;
@@ -39,7 +41,7 @@ public partial class MainWindow : Window
     private async void Scan_Click(object sender, RoutedEventArgs e)
     {
         var directory = GameDirectoryText.Text;
-        if (string.IsNullOrWhiteSpace(directory) || !Directory.Exists(directory))
+        if (string.IsNullOrWhiteSpace(directory) || !System.IO.Directory.Exists(directory))
         {
             MessageBox.Show(this, "Select a valid game directory first.", "Unbinder", MessageBoxButton.OK, MessageBoxImage.Information);
             return;
@@ -78,7 +80,6 @@ public partial class MainWindow : Window
         }
     }
 
-
     private async void FilesGrid_SelectionChanged(object sender, SelectionChangedEventArgs e)
     {
         if (FilesGrid.SelectedItem is not AssetFileEntry selected)
@@ -86,7 +87,7 @@ public partial class MainWindow : Window
 
         if (selected.Extension is not ("UASSET" or "UMAP"))
         {
-            PackageDetailsText.Text = $"{selected.VirtualPath}\\n\\nThis entry is not an Unreal package. Select a .uasset or .umap file to inspect exports.";
+            PackageDetailsText.Text = $"{selected.VirtualPath}\n\nThis entry is not an Unreal package. Select a .uasset or .umap file to inspect exports.";
             return;
         }
 
@@ -94,24 +95,23 @@ public partial class MainWindow : Window
         try
         {
             var result = await Task.Run(() => _archiveService.InspectPackage(selected.VirtualPath));
-            var lines = result.Exports.Take(150);
             var exportText = result.Exports.Count == 0
                 ? "No exports were found."
-                : string.Join(Environment.NewLine, lines);
+                : string.Join(Environment.NewLine, result.Exports.Take(150));
             var moreText = result.Exports.Count > 150
                 ? $"{Environment.NewLine}... and {result.Exports.Count - 150:N0} more exports."
                 : string.Empty;
 
             PackageDetailsText.Text =
-                $"PACKAGE: {result.PackageName}\\n" +
-                $"ARCHIVE: {result.ArchiveName ?? "Loose file / unknown"}\\n" +
-                $"DESERIALIZABLE: {(result.CanDeserialize ? "Yes" : "No")}\\n" +
-                $"EXPORTS: {result.Exports.Count:N0}\\n\\n" +
+                $"PACKAGE: {result.PackageName}\n" +
+                $"ARCHIVE: {result.ArchiveName ?? "Loose file / unknown"}\n" +
+                $"DESERIALIZABLE: {(result.CanDeserialize ? "Yes" : "No")}\n" +
+                $"EXPORTS: {result.Exports.Count:N0}\n\n" +
                 exportText + moreText;
         }
         catch (Exception ex)
         {
-            PackageDetailsText.Text = $"Could not inspect {selected.Name}.\\n{ex.Message}";
+            PackageDetailsText.Text = $"Could not inspect {selected.Name}.\n{ex.Message}";
         }
     }
 
