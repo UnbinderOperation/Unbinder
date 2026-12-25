@@ -3,6 +3,7 @@ using System.IO;
 using System.Linq;
 using System.Threading;
 using CUE4Parse.FileProvider;
+using CUE4Parse.MappingsProvider.Usmap;
 using CUE4Parse.UE4.Assets.Exports.Texture;
 using CUE4Parse.UE4.Assets.Exports.StaticMesh;
 using CUE4Parse.UE4.Assets.Exports.Material;
@@ -25,8 +26,9 @@ public sealed class UnrealArchiveService : IDisposable
     public string? GameDirectory { get; private set; }
     public EGame EngineVersion { get; private set; }
     public string EncryptionSummary { get; private set; } = "Encryption status: not scanned.";
+    public string MappingSummary { get; private set; } = "Property mappings: not configured.";
 
-    public IReadOnlyList<AssetFileEntry> Initialize(string gameDirectory, EGame engineVersion)
+    public IReadOnlyList<AssetFileEntry> Initialize(string gameDirectory, EGame engineVersion, string? mappingFilePath = null)
     {
         if (string.IsNullOrWhiteSpace(gameDirectory))
             throw new ArgumentException("Choose a game directory first.", nameof(gameDirectory));
@@ -47,6 +49,21 @@ public sealed class UnrealArchiveService : IDisposable
 
             try
             {
+                if (!string.IsNullOrWhiteSpace(mappingFilePath))
+                {
+                    if (!File.Exists(mappingFilePath))
+                        throw new FileNotFoundException("The selected Unreal mapping file could not be found.", mappingFilePath);
+                    if (!string.Equals(Path.GetExtension(mappingFilePath), ".usmap", StringComparison.OrdinalIgnoreCase))
+                        throw new InvalidDataException("The selected mapping file must use the .usmap extension.");
+
+                    provider.MappingsContainer = new FileUsmapTypeMappingsProvider(mappingFilePath, StringComparer.OrdinalIgnoreCase);
+                    MappingSummary = $"Property mappings: loaded {Path.GetFileName(mappingFilePath)}.";
+                }
+                else
+                {
+                    MappingSummary = "Property mappings: none selected. Some cooked packages with unversioned properties may not deserialize.";
+                }
+
                 provider.Initialize();
 
                 // RegisterVfs discovers PAK and IoStore containers. Mount() indexes

@@ -32,6 +32,7 @@ public partial class MainWindow : Window
     private Stopwatch? _operationStopwatch;
     private string? _operationKey;
     private string? _operationLabel;
+    private string? _mappingFilePath;
 
     public MainWindow()
     {
@@ -39,6 +40,21 @@ public partial class MainWindow : Window
         InitializeComponent();
         LanguageCombo.SelectedValue = LocalizationManager.CurrentLanguage;
         FilesGrid.ItemsSource = _visibleFiles;
+        var mappingSettingsPath = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Unbinder", "mapping.txt");
+        if (File.Exists(mappingSettingsPath))
+        {
+            try
+            {
+                var savedMappingPath = File.ReadAllText(mappingSettingsPath).Trim();
+                if (!string.IsNullOrWhiteSpace(savedMappingPath))
+                {
+                    _mappingFilePath = savedMappingPath;
+                    MappingFileText.Text = savedMappingPath;
+                }
+            }
+            catch (IOException) { }
+            catch (UnauthorizedAccessException) { }
+        }
         _operationTimer.Tick += (_, _) => UpdateOperationStatus();
     }
 
@@ -46,6 +62,34 @@ public partial class MainWindow : Window
     {
         if (IsLoaded && LanguageCombo.SelectedItem is ComboBoxItem item && item.Tag is string code)
             LocalizationManager.SetLanguage(code);
+    }
+
+    private void BrowseMappings_Click(object sender, RoutedEventArgs e)
+    {
+        var dialog = new OpenFileDialog
+        {
+            Title = "Select an Unreal Engine property mapping file",
+            Filter = "Unreal mappings (*.usmap)|*.usmap|All files (*.*)|*.*",
+            CheckFileExists = true,
+            Multiselect = false
+        };
+
+        if (dialog.ShowDialog(this) != true)
+            return;
+
+        _mappingFilePath = dialog.FileName;
+        MappingFileText.Text = _mappingFilePath;
+        try
+        {
+            var settingsDirectory = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Unbinder");
+            Directory.CreateDirectory(settingsDirectory);
+            File.WriteAllText(Path.Combine(settingsDirectory, "mapping.txt"), _mappingFilePath);
+            StatusText.Text = "Property mapping selected and saved for future scans.";
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            StatusText.Text = $"Mapping selected, but its setting could not be saved: {ex.Message}";
+        }
     }
 
     private void TryDemo_Click(object sender, RoutedEventArgs e)
@@ -91,11 +135,11 @@ public partial class MainWindow : Window
         StartOperationTimer(operationKey, "Scanning archives");
         try
         {
-            var files = await Task.Run(() => _archiveService.Initialize(directory, engineVersion));
+            var files = await Task.Run(() => _archiveService.Initialize(directory, engineVersion, _mappingFilePath));
             if (_isClosing) return;
             _allFiles = files;
             ApplyFilter();
-            ArchiveSummary.Text = $"Directory: {directory}\nEngine profile: {selected.Content}\nIndexed paths: {files.Count:N0}";
+            ArchiveSummary.Text = $"Directory: {directory}\nEngine profile: {selected.Content}\nIndexed paths: {files.Count:N0}\n{_archiveService.MappingSummary}";
             EncryptionSummaryText.Text = _archiveService.EncryptionSummary;
             StatusText.Text = $"Scan complete. CUE4Parse exposed {files.Count:N0} virtual file paths.";
         }

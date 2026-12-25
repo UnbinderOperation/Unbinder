@@ -23,15 +23,17 @@
             </StackPanel>
         </DockPanel>
         <Border Grid.Row="1" Background="{StaticResource PanelBackground}" CornerRadius="8" Padding="12" Margin="0,0,0,12">
-            <Grid><Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="190"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
-                <StackPanel Grid.Column="0" Margin="4"><TextBlock Text="{DynamicResource GameDirectory}" Foreground="{StaticResource MutedText}" FontSize="10" FontWeight="Bold" Margin="0,0,0,5"/><TextBox x:Name="GameDirectoryText" IsReadOnly="True" Text="{DynamicResource SelectGameDirectory}"/></StackPanel>
-                <StackPanel Grid.Column="1" Margin="4"><TextBlock Text="{DynamicResource EngineVersion}" Foreground="{StaticResource MutedText}" FontSize="10" FontWeight="Bold" Margin="0,0,0,5"/>
+            <Grid>
+                <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+                <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="190"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                <StackPanel Grid.Row="0" Grid.Column="0" Margin="4"><TextBlock Text="{DynamicResource GameDirectory}" Foreground="{StaticResource MutedText}" FontSize="10" FontWeight="Bold" Margin="0,0,0,5"/><TextBox x:Name="GameDirectoryText" IsReadOnly="True" Text="{DynamicResource SelectGameDirectory}"/></StackPanel>
+                <StackPanel Grid.Row="0" Grid.Column="1" Margin="4"><TextBlock Text="{DynamicResource EngineVersion}" Foreground="{StaticResource MutedText}" FontSize="10" FontWeight="Bold" Margin="0,0,0,5"/>
                     <ComboBox x:Name="EngineVersionCombo" SelectedIndex="8">
                         <ComboBoxItem Content="UE 5.6" Tag="GAME_UE5_6"/><ComboBoxItem Content="UE 5.5" Tag="GAME_UE5_5"/><ComboBoxItem Content="UE 5.4" Tag="GAME_UE5_4"/><ComboBoxItem Content="UE 5.3" Tag="GAME_UE5_3"/><ComboBoxItem Content="UE 5.2" Tag="GAME_UE5_2"/><ComboBoxItem Content="UE 5.1" Tag="GAME_UE5_1"/><ComboBoxItem Content="UE 5.0" Tag="GAME_UE5_0"/><ComboBoxItem Content="UE 4.27" Tag="GAME_UE4_27"/><ComboBoxItem Content="UE 4.26" Tag="GAME_UE4_26"/><ComboBoxItem Content="UE 4.25" Tag="GAME_UE4_25"/>
                     </ComboBox>
                 </StackPanel>
-                <Button Grid.Column="2" Content="{DynamicResource Browse}" VerticalAlignment="Bottom" Click="Browse_Click"/>
-                <Button Grid.Column="3" Content="{DynamicResource ScanArchives}" Background="{StaticResource AccentBrush}" BorderBrush="{StaticResource AccentBrush}" VerticalAlignment="Bottom" Click="Scan_Click"/>
+                <Button Grid.Row="0" Grid.Column="2" Content="{DynamicResource Browse}" VerticalAlignment="Bottom" Click="Browse_Click"/>
+                <Button Grid.Row="0" Grid.Column="3" Content="{DynamicResource ScanArchives}" Background="{StaticResource AccentBrush}" BorderBrush="{StaticResource AccentBrush}" VerticalAlignment="Bottom" Click="Scan_Click"/>
             </Grid>
         </Border>
         <Grid Grid.Row="2"><Grid.ColumnDefinitions><ColumnDefinition Width="300"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
@@ -56,7 +58,13 @@
                         <ComboBox x:Name="CategoryFilterCombo" Grid.Column="1" SelectedIndex="0" SelectionChanged="CategoryFilterCombo_SelectionChanged">
                             <ComboBoxItem Content="{DynamicResource AllFileTypes}" Tag="All"/><ComboBoxItem Content="{DynamicResource Packages}" Tag="Packages"/><ComboBoxItem Content="{DynamicResource ExportData}" Tag="Export data"/><ComboBoxItem Content="{DynamicResource BulkData}" Tag="Bulk data"/><ComboBoxItem Content="{DynamicResource Containers}" Tag="Containers"/><ComboBoxItem Content="{DynamicResource Other}" Tag="Other"/>
                         </ComboBox>
-                    </Grid>
+                    
+                <DockPanel Grid.Row="1" Grid.ColumnSpan="4" Margin="4,8,4,0" LastChildFill="True">
+                    <Button DockPanel.Dock="Right" Content="Browse .usmap..." Margin="8,0,0,0" Click="BrowseMappings_Click"/>
+                    <TextBlock DockPanel.Dock="Left" Text="Property mappings:" Foreground="{StaticResource MutedText}" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                    <TextBox x:Name="MappingFileText" IsReadOnly="True" Text="No mapping file selected" VerticalContentAlignment="Center"/>
+                </DockPanel>
+            </Grid>
                 </StackPanel>
                 <Border DockPanel.Dock="Bottom" Background="#111722" CornerRadius="6" Padding="10" Margin="0,10,0,0"><DockPanel>
                     <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,0,0,8">
