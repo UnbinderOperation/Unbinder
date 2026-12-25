@@ -75,6 +75,7 @@ public partial class MainWindow : Window
             _allFiles = files;
             ApplyFilter();
             ArchiveSummary.Text = $"Directory: {directory}\nEngine profile: {selected.Content}\nIndexed paths: {files.Count:N0}";
+            EncryptionSummaryText.Text = _archiveService.EncryptionSummary;
             StatusText.Text = $"Scan complete. CUE4Parse exposed {files.Count:N0} virtual file paths.";
         }
         catch (Exception ex)
@@ -83,6 +84,7 @@ public partial class MainWindow : Window
             _allFiles = Array.Empty<AssetFileEntry>();
             _visibleFiles.Clear();
             ArchiveSummary.Text = "Scan failed. See the error for details.";
+            EncryptionSummaryText.Text = "Encryption status unavailable because archive scanning failed.";
             StatusText.Text = "Archive scan failed.";
             MessageBox.Show(this,
                 $"CUE4Parse could not initialize this directory. Check the game version, archive support, and any required authorized encryption configuration.\n\nDetails:\n{ex.Message}",
