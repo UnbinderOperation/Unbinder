@@ -1,14 +1,17 @@
 using System;
 using System.IO;
+using System.Reflection;
 using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Threading;
+using Microsoft.Win32;
 
 namespace Unbinder;
 
 public partial class App : System.Windows.Application
 {
     private static readonly object LogLock = new();
+    private static bool _crashDialogShown;
 
     private static string LogPath => Path.Combine(
         Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
@@ -25,6 +28,7 @@ public partial class App : System.Windows.Application
         Exit += (_, _) => WriteLog("Application exit event reached.");
         WriteLog("Application process started.");
         WriteLog($"Executable: {Environment.ProcessPath ?? "unknown"}");
+        WriteLog($"App version: {Assembly.GetEntryAssembly()?.GetName().Version?.ToString() ?? "unknown"}");
         WriteLog($"Runtime: {Environment.Version}");
         WriteLog($"OS: {Environment.OSVersion}");
         WriteLog($"64-bit process: {Environment.Is64BitProcess}");
@@ -35,14 +39,17 @@ public partial class App : System.Windows.Application
         DispatcherUnhandledExceptionEventArgs e)
     {
         WriteLog("UNHANDLED WPF DISPATCHER EXCEPTION", e.Exception);
-        // Keep the exception unhandled so normal WPF crash semantics remain intact.
+        ShowCrashReportOptions(e.Exception);
+        // Keep normal crash behavior; don't continue with potentially corrupted UI state.
     }
 
     private static void OnUnhandledException(object sender, UnhandledExceptionEventArgs e)
     {
         WriteLog($"UNHANDLED APPDOMAIN EXCEPTION (terminating: {e.IsTerminating})",
             e.ExceptionObject as Exception);
-        if (e.ExceptionObject is not Exception)
+        if (e.ExceptionObject is Exception exception)
+            ShowCrashReportOptions(exception);
+        else
             WriteLog(e.ExceptionObject?.ToString() ?? "Unknown non-Exception error object.");
     }
 
@@ -51,6 +58,70 @@ public partial class App : System.Windows.Application
         UnobservedTaskExceptionEventArgs e)
     {
         WriteLog("UNOBSERVED TASK EXCEPTION", e.Exception);
+    }
+
+    private static void ShowCrashReportOptions(Exception exception)
+    {
+        if (_crashDialogShown)
+            return;
+
+        _crashDialogShown = true;
+        var report = CreateCrashReport(exception);
+        try
+        {
+            var choice = MessageBox.Show(
+                "Unbinder encountered an unexpected error and will close.\n\n" +
+                "A diagnostic report containing the exception, stack trace, app/runtime versions, " +
+                "and operating system details can help us investigate. The report is not sent anywhere automatically.\n\n" +
+                "YES: Save report to a file\nNO: Copy report to clipboard\nCANCEL: Close without exporting",
+                "Unbinder - Crash Report",
+                MessageBoxButton.YesNoCancel,
+                MessageBoxImage.Error);
+
+            if (choice == MessageBoxResult.Yes)
+            {
+                var dialog = new SaveFileDialog
+                {
+                    Title = "Save Unbinder crash report",
+                    FileName = $"Unbinder-crash-{DateTime.Now:yyyyMMdd-HHmmss}.txt",
+                    Filter = "Text report (*.txt)|*.txt",
+                    DefaultExt = ".txt",
+                    AddExtension = true
+                };
+
+                if (dialog.ShowDialog() == true)
+                {
+                    File.WriteAllText(dialog.FileName, report);
+                    MessageBox.Show("Crash report saved. You can attach it when reporting the bug.",
+                        "Unbinder", MessageBoxButton.OK, MessageBoxImage.Information);
+                }
+            }
+            else if (choice == MessageBoxResult.No)
+            {
+                Clipboard.SetText(report);
+                MessageBox.Show("Crash report copied to the clipboard. It has not been sent.",
+                    "Unbinder", MessageBoxButton.OK, MessageBoxImage.Information);
+            }
+        }
+        catch (Exception dialogException)
+        {
+            WriteLog("Could not display or export crash report options.", dialogException);
+        }
+    }
+
+    private static string CreateCrashReport(Exception exception)
+    {
+        return
+            "Unbinder Crash Report" + Environment.NewLine +
+            $"Time: {DateTimeOffset.Now:O}" + Environment.NewLine +
+            $"App version: {Assembly.GetEntryAssembly()?.GetName().Version?.ToString() ?? "unknown"}" + Environment.NewLine +
+            $"Runtime: {Environment.Version}" + Environment.NewLine +
+            $"OS: {Environment.OSVersion}" + Environment.NewLine +
+            $"64-bit process: {Environment.Is64BitProcess}" + Environment.NewLine +
+            $"Executable: {Environment.ProcessPath ?? "unknown"}" + Environment.NewLine +
+            Environment.NewLine +
+            "Exception and stack trace:" + Environment.NewLine +
+            exception;
     }
 
     private static void WriteLog(string message, Exception? exception = null)
