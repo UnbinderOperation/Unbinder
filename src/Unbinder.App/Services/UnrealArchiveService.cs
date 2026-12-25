@@ -5,6 +5,8 @@ using System.Threading;
 using CUE4Parse.FileProvider;
 using CUE4Parse.UE4.Assets.Exports.Texture;
 using CUE4Parse.UE4.Assets.Exports.StaticMesh;
+using CUE4Parse.UE4.Assets.Exports.Material;
+using CUE4Parse.UE4.Objects.UObject;
 using CUE4Parse_Conversion;
 using CUE4Parse_Conversion.Options;
 using CUE4Parse.UE4.Versions;
@@ -104,7 +106,7 @@ public sealed class UnrealArchiveService : IDisposable
         }
     }
 
-    public async Task<string?> ExportStaticMeshPreviewAsync(string virtualPath, string meshName)
+    public async Task<MeshPreviewExportResult?> ExportStaticMeshPreviewAsync(string virtualPath, string meshName)
     {
         if (string.IsNullOrWhiteSpace(meshName))
             throw new ArgumentException("Choose a static mesh to preview.", nameof(meshName));
@@ -123,6 +125,31 @@ public sealed class UnrealArchiveService : IDisposable
             if (mesh is null)
                 return null;
 
+            var materialInfo = mesh.StaticMaterials.Select((slot, index) =>
+            {
+                var slotName = slot.MaterialSlotName?.Text;
+                if (string.IsNullOrWhiteSpace(slotName))
+                    slotName = $"Material Slot {index + 1}";
+
+                var materialName = "Unresolved material";
+                var textureNames = Array.Empty<string>();
+                if (slot.MaterialInterface is { } materialIndex &&
+                    materialIndex.TryLoad<UMaterialInterface>(out var material))
+                {
+                    materialName = material.Name.ToString();
+                    var textureReferences = new List<FPackageIndex>();
+                    material.AppendReferencedTextures(textureReferences, onlyRendered: false);
+                    textureNames = textureReferences
+                        .Select(reference => reference.Name.ToString())
+                        .Where(name => !string.IsNullOrWhiteSpace(name))
+                        .Distinct(StringComparer.OrdinalIgnoreCase)
+                        .OrderBy(name => name, StringComparer.OrdinalIgnoreCase)
+                        .ToArray();
+                }
+
+                return new MeshMaterialInfo(slotName, materialName, textureNames);
+            }).ToArray();
+
             var outputDirectory = Path.Combine(
                 Path.GetTempPath(), "Unbinder", "MeshPreview", Guid.NewGuid().ToString("N"));
             Directory.CreateDirectory(outputDirectory);
@@ -132,7 +159,7 @@ public sealed class UnrealArchiveService : IDisposable
                 var options = new ExportOptions(
                     meshFormat: EMeshFormat.Gltf2,
                     texturePlatform: new VersionContainer(EngineVersion).Platform,
-                    exportMaterials: false);
+                    exportMaterials: true);
                 var session = new ExportSession();
                 session.Add(mesh);
                 var results = await session.RunAsync(outputDirectory, options).ConfigureAwait(false);
@@ -143,8 +170,11 @@ public sealed class UnrealArchiveService : IDisposable
                     .FirstOrDefault(path => File.Exists(path) &&
                         string.Equals(Path.GetExtension(path), ".glb", StringComparison.OrdinalIgnoreCase));
 
-                return exportedPath ?? Directory.EnumerateFiles(
+                var modelPath = exportedPath ?? Directory.EnumerateFiles(
                     outputDirectory, "*.glb", SearchOption.AllDirectories).FirstOrDefault();
+                return modelPath is null
+                    ? null
+                    : new MeshPreviewExportResult(modelPath, materialInfo);
             }
             catch
             {
