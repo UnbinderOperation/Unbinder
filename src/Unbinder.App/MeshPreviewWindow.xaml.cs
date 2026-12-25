@@ -5,6 +5,7 @@ using System.Windows;
 using HelixToolkit.Wpf.SharpDX;
 using HelixToolkit.SharpDX;
 using HelixToolkit.SharpDX.Assimp;
+using Unbinder.Models;
 
 namespace Unbinder;
 
