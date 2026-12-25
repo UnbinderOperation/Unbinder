@@ -1,6 +1,7 @@
 using System;
 using System.IO;
 using System.Reflection;
+using System.Runtime.Loader;
 using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Threading;
@@ -26,6 +27,7 @@ public partial class App : System.Windows.Application
     public App()
     {
         ConfigureNativeLibraryDirectory();
+        ConfigureManagedLibraryDirectory();
         DispatcherUnhandledException += OnDispatcherUnhandledException;
         AppDomain.CurrentDomain.UnhandledException += OnUnhandledException;
         TaskScheduler.UnobservedTaskException += OnUnobservedTaskException;
@@ -54,6 +56,26 @@ public partial class App : System.Windows.Application
         {
             WriteLog($"Native DLL directory configured: {nativeDirectory}");
         }
+    }
+
+    private static void ConfigureManagedLibraryDirectory()
+    {
+        var managedDirectory = Path.Combine(AppContext.BaseDirectory, "libs");
+        if (!Directory.Exists(managedDirectory))
+            return;
+
+        AssemblyLoadContext.Default.Resolving += (_, assemblyName) =>
+        {
+            if (string.IsNullOrWhiteSpace(assemblyName.Name))
+                return null;
+
+            var candidate = Path.Combine(managedDirectory, assemblyName.Name + ".dll");
+            return File.Exists(candidate)
+                ? AssemblyLoadContext.Default.LoadFromAssemblyPath(candidate)
+                : null;
+        };
+
+        WriteLog($"Managed dependency directory configured: {managedDirectory}");
     }
 
     private static void OnDispatcherUnhandledException(
