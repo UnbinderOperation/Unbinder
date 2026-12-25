@@ -144,7 +144,7 @@ public partial class MainWindow : Window
         if (dialog.ShowDialog(this) != true)
             return;
 
-        static string Csv(string value) => $"\\\"{value.Replace(\"\\\"\", \"\\\"\\\"\")}\\\"";
+        static string Csv(string value) => "\"" + value.Replace("\"", "\"\"") + "\"";
         var lines = new List<string>
         {
             "Package,Archive,CanDeserialize,AssetTypes,ExportNameAndType"
@@ -169,7 +169,7 @@ public partial class MainWindow : Window
         }
         catch (Exception ex)
         {
-            MessageBox.Show(this, $"Could not save the report.\\n{ex.Message}", "Unbinder - Export error",
+            MessageBox.Show(this, $"Could not save the report.\n{ex.Message}", "Unbinder - Export error",
                 MessageBoxButton.OK, MessageBoxImage.Error);
         }
     }
