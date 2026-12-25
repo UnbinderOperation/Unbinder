@@ -37,7 +37,7 @@
                 </StackPanel>
                 <StackPanel Grid.Column="1" Margin="4">
                     <TextBlock Text="ENGINE VERSION" Foreground="{StaticResource MutedText}" FontSize="10" FontWeight="Bold" Margin="0,0,0,5"/>
-                    <ComboBox x:Name="EngineVersionCombo" SelectedIndex="0">
+                    <ComboBox x:Name="EngineVersionCombo" SelectedIndex="8">
                         <ComboBoxItem Content="UE 5.6" Tag="GAME_UE5_6"/>
                         <ComboBoxItem Content="UE 5.5" Tag="GAME_UE5_5"/>
                         <ComboBoxItem Content="UE 5.4" Tag="GAME_UE5_4"/>
