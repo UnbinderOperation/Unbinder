@@ -78,6 +78,43 @@ public partial class MainWindow : Window
         }
     }
 
+
+    private async void FilesGrid_SelectionChanged(object sender, SelectionChangedEventArgs e)
+    {
+        if (FilesGrid.SelectedItem is not AssetFileEntry selected)
+            return;
+
+        if (selected.Extension is not ("UASSET" or "UMAP"))
+        {
+            PackageDetailsText.Text = $"{selected.VirtualPath}\\n\\nThis entry is not an Unreal package. Select a .uasset or .umap file to inspect exports.";
+            return;
+        }
+
+        PackageDetailsText.Text = $"Loading package: {selected.Name}...";
+        try
+        {
+            var result = await Task.Run(() => _archiveService.InspectPackage(selected.VirtualPath));
+            var lines = result.Exports.Take(150);
+            var exportText = result.Exports.Count == 0
+                ? "No exports were found."
+                : string.Join(Environment.NewLine, lines);
+            var moreText = result.Exports.Count > 150
+                ? $"{Environment.NewLine}... and {result.Exports.Count - 150:N0} more exports."
+                : string.Empty;
+
+            PackageDetailsText.Text =
+                $"PACKAGE: {result.PackageName}\\n" +
+                $"ARCHIVE: {result.ArchiveName ?? "Loose file / unknown"}\\n" +
+                $"DESERIALIZABLE: {(result.CanDeserialize ? "Yes" : "No")}\\n" +
+                $"EXPORTS: {result.Exports.Count:N0}\\n\\n" +
+                exportText + moreText;
+        }
+        catch (Exception ex)
+        {
+            PackageDetailsText.Text = $"Could not inspect {selected.Name}.\\n{ex.Message}";
+        }
+    }
+
     private void SearchTextBox_TextChanged(object sender, TextChangedEventArgs e) => ApplyFilter();
 
     private void ApplyFilter()
