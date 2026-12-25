@@ -19,6 +19,9 @@ public partial class MainWindow : Window
     private readonly ObservableCollection<AssetFileEntry> _visibleFiles = new();
     private IReadOnlyList<AssetFileEntry> _allFiles = Array.Empty<AssetFileEntry>();
     private PackageInspectionResult? _lastInspection;
+    private int _inspectionRequestId;
+    private int _previewRequestId;
+    private bool _isClosing;
 
     public MainWindow()
     {
@@ -62,6 +65,7 @@ public partial class MainWindow : Window
         try
         {
             var files = await Task.Run(() => _archiveService.Initialize(directory, engineVersion));
+            if (_isClosing) return;
             _allFiles = files;
             ApplyFilter();
             ArchiveSummary.Text = $"Directory: {directory}\nEngine profile: {selected.Content}\nIndexed paths: {files.Count:N0}";
@@ -69,6 +73,7 @@ public partial class MainWindow : Window
         }
         catch (Exception ex)
         {
+            if (_isClosing) return;
             _allFiles = Array.Empty<AssetFileEntry>();
             _visibleFiles.Clear();
             ArchiveSummary.Text = "Scan failed. See the error for details.";
@@ -79,15 +84,17 @@ public partial class MainWindow : Window
         }
         finally
         {
-            SetBusy(false, StatusText.Text);
+            if (!_isClosing) SetBusy(false, StatusText.Text);
         }
     }
 
     private async void FilesGrid_SelectionChanged(object sender, SelectionChangedEventArgs e)
     {
+        var requestId = ++_inspectionRequestId;
+        ++_previewRequestId;
+        _lastInspection = null;
         if (FilesGrid.SelectedItem is not AssetFileEntry selected)
         {
-            _lastInspection = null;
             SaveExportsButton.IsEnabled = false;
             ExportTexturesButton.IsEnabled = false;
             TexturePreviewImage.Source = null;
@@ -110,6 +117,7 @@ public partial class MainWindow : Window
             return;
         }
 
+        SaveExportsButton.IsEnabled = false;
         ExportTexturesButton.IsEnabled = false;
         TexturePreviewImage.Source = null;
         TextureSelectorCombo.ItemsSource = null;
@@ -119,6 +127,7 @@ public partial class MainWindow : Window
         try
         {
             var result = await Task.Run(() => _archiveService.InspectPackage(selected.VirtualPath));
+            if (requestId != _inspectionRequestId || FilesGrid.SelectedItem is not AssetFileEntry current || current.VirtualPath != selected.VirtualPath) return;
             _lastInspection = result;
             SaveExportsButton.IsEnabled = true;
             ExportTexturesButton.IsEnabled = result.TextureCount > 0;
@@ -169,12 +178,14 @@ public partial class MainWindow : Window
             TextureSelectorCombo.SelectedItem is not string textureName)
             return;
 
+        var requestId = ++_previewRequestId;
         TexturePreviewImage.Source = null;
         TexturePreviewStatus.Text = $"Decoding {textureName}...";
         try
         {
             var previewPath = await Task.Run(() => _archiveService.PreviewTextureAsync(selected.VirtualPath, textureName));
-            if (FilesGrid.SelectedItem is not AssetFileEntry current ||
+            if (requestId != _previewRequestId ||
+                FilesGrid.SelectedItem is not AssetFileEntry current ||
                 current.VirtualPath != selected.VirtualPath ||
                 TextureSelectorCombo.SelectedItem is not string currentTexture ||
                 currentTexture != textureName)
@@ -197,6 +208,7 @@ public partial class MainWindow : Window
         }
         catch (Exception ex)
         {
+            if (requestId != _previewRequestId) return;
             TexturePreviewStatus.Text = $"Preview unavailable: {ex.Message}";
         }
     }
@@ -219,7 +231,7 @@ public partial class MainWindow : Window
         {
             var count = await _archiveService.ExportTexturesAsync(selected.VirtualPath, dialog.FolderName);
             StatusText.Text = $"Exported {count:N0} texture(s) as PNG to {dialog.FolderName}";
-            MessageBox.Show(this, $"Successfully exported {count:N0} texture(s).\\n\\n{dialog.FolderName}",
+            MessageBox.Show(this, $"Successfully exported {count:N0} texture(s).\n\n{dialog.FolderName}",
                 "Unbinder - Texture export", MessageBoxButton.OK, MessageBoxImage.Information);
         }
         catch (Exception ex)
@@ -271,7 +283,21 @@ public partial class MainWindow : Window
 
         try
         {
-            System.IO.File.WriteAllLines(dialog.FileName, lines, System.Text.Encoding.UTF8);
+            if (string.Equals(Path.GetExtension(dialog.FileName), ".txt", StringComparison.OrdinalIgnoreCase))
+            {
+                var textReport =
+                    $"Package: {report.PackageName}{Environment.NewLine}" +
+                    $"Archive: {report.ArchiveName ?? "Loose file / unknown"}{Environment.NewLine}" +
+                    $"Deserializable: {report.CanDeserialize}{Environment.NewLine}" +
+                    $"Asset types: {string.Join(", ", report.AssetKinds)}{Environment.NewLine}" +
+                    $"Exports: {report.Exports.Count:N0}{Environment.NewLine}{Environment.NewLine}" +
+                    string.Join(Environment.NewLine, report.Exports);
+                System.IO.File.WriteAllText(dialog.FileName, textReport, System.Text.Encoding.UTF8);
+            }
+            else
+            {
+                System.IO.File.WriteAllLines(dialog.FileName, lines, System.Text.Encoding.UTF8);
+            }
             StatusText.Text = $"Exported {report.Exports.Count:N0} package exports to {dialog.FileName}";
         }
         catch (Exception ex)
@@ -329,6 +355,9 @@ public partial class MainWindow : Window
 
     protected override void OnClosed(EventArgs e)
     {
+        _isClosing = true;
+        ++_inspectionRequestId;
+        ++_previewRequestId;
         _archiveService.Dispose();
         base.OnClosed(e);
     }
