@@ -86,7 +86,10 @@
                               Background="#111722" Foreground="#E8ECF4" RowBackground="#151C28"
                               AlternatingRowBackground="#1B2432" GridLinesVisibility="Horizontal"
                               HorizontalGridLinesBrush="#30394A" BorderBrush="#30394A"
-                              HeadersVisibility="Column" CanUserAddRows="False" SelectionChanged="FilesGrid_SelectionChanged">
+                              HeadersVisibility="Column" CanUserAddRows="False"
+                              CanUserResizeRows="False" CanUserSortColumns="True"
+                              SelectionMode="Single" SelectionUnit="FullRow"
+                              SelectionChanged="FilesGrid_SelectionChanged">
                         <DataGrid.Columns>
                             <DataGridTextColumn Header="Virtual path" Binding="{Binding VirtualPath}" Width="*"/>
                             <DataGridTextColumn Header="Type" Binding="{Binding Category}" Width="120"/>
