@@ -19,6 +19,8 @@ jobs:
           dotnet-version: 10.0.x
       - name: Restore
         run: dotnet restore Unbinder.sln
+      - name: Build
+        run: dotnet build Unbinder.sln --configuration Release --no-restore
       - name: Audit NuGet dependencies
         shell: pwsh
         run: |
@@ -31,8 +33,6 @@ jobs:
           if ($auditText -match "(?i)has the following vulnerable packages|vulnerability.*(high|critical)|severity:\s*(high|critical)") {
             throw "Vulnerable NuGet dependencies were detected. Packaging is blocked until they are resolved."
           }
-      - name: Build
-        run: dotnet build Unbinder.sln --configuration Release --no-restore
       - name: Publish Windows x64 application
         run: dotnet publish src/Unbinder.App/Unbinder.App.csproj --configuration Release --runtime win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true --output artifacts/Unbinder-win-x64
       - name: Upload Windows build
