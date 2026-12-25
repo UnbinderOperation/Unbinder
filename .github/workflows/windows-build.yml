@@ -42,6 +42,27 @@ jobs:
           }
       - name: Publish Windows x64 application
         run: dotnet publish src/Unbinder.App/Unbinder.App.csproj --configuration Release --runtime win-x64 --self-contained true -p:PublishSingleFile=false -p:IncludeNativeLibrariesForSelfExtract=false --output artifacts/Unbinder-win-x64
+      - name: Organize third-party native libraries
+        shell: pwsh
+        run: |
+          $publishDirectory = "artifacts/Unbinder-win-x64"
+          $nativeDirectory = Join-Path $publishDirectory "dlls"
+          New-Item -ItemType Directory -Path $nativeDirectory -Force | Out-Null
+
+          # Keep .NET runtime DLLs and managed assemblies in the application root.
+          # These are the third-party native runtime assets identified in Unbinder.deps.json.
+          $nativeLibraries = @("assimp.dll", "libSkiaSharp.dll")
+          foreach ($library in $nativeLibraries) {
+            $source = Join-Path $publishDirectory $library
+            if (-not (Test-Path $source)) {
+              throw "Expected native library was not produced: $source"
+            }
+            Move-Item -LiteralPath $source -Destination (Join-Path $nativeDirectory $library)
+          }
+
+          Get-ChildItem -LiteralPath $nativeDirectory -File | ForEach-Object {
+            Write-Host "Packaged native library: $($_.Name)"
+          }
       - name: Upload Windows build
         uses: actions/upload-artifact@v4
         with:
