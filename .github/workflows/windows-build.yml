@@ -41,7 +41,7 @@ jobs:
             throw "Vulnerable NuGet dependencies were detected. Packaging is blocked until they are resolved."
           }
       - name: Publish Windows x64 application
-        run: dotnet publish src/Unbinder.App/Unbinder.App.csproj --configuration Release --runtime win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=false --output artifacts/Unbinder-win-x64
+        run: dotnet publish src/Unbinder.App/Unbinder.App.csproj --configuration Release --runtime win-x64 --self-contained true -p:PublishSingleFile=false -p:IncludeNativeLibrariesForSelfExtract=false --output artifacts/Unbinder-win-x64
       - name: Upload Windows build
         uses: actions/upload-artifact@v4
         with:
