@@ -2,6 +2,9 @@ using System;
 using System.IO;
 using System.Linq;
 using CUE4Parse.FileProvider;
+using CUE4Parse.UE4.Assets.Exports.Texture;
+using CUE4Parse_Conversion;
+using CUE4Parse_Conversion.Options;
 using CUE4Parse.UE4.Versions;
 using Unbinder.Models;
 
@@ -69,7 +72,36 @@ public sealed class UnrealArchiveService : IDisposable
             package.ArchiveName,
             package.CanDeserialize,
             assetKinds,
-            exports);
+            exports,
+            package.GetExports().OfType<UTexture>().Count());
+    }
+
+    public async Task<int> ExportTexturesAsync(string virtualPath, string outputDirectory)
+    {
+        if (_provider is null)
+            throw new InvalidOperationException("Scan a game directory before exporting textures.");
+        if (!System.IO.Directory.Exists(outputDirectory))
+            System.IO.Directory.CreateDirectory(outputDirectory);
+
+        var package = _provider.LoadPackage(virtualPath);
+        var textures = package.GetExports().OfType<UTexture>().ToArray();
+        if (textures.Length == 0)
+            throw new InvalidOperationException("This package does not contain supported texture exports.");
+
+        var session = new ExportSession();
+        foreach (var texture in textures)
+            session.Add(texture);
+
+        var options = new ExportOptions
+        {
+            TextureFormat = ETextureFormat.Png,
+            Platform = new VersionContainer(EngineVersion).Platform
+        };
+        var results = await session.RunAsync(outputDirectory, options);
+        var successful = results.Count(result => result.Success);
+        if (successful == 0)
+            throw new InvalidOperationException("No textures could be decoded. Check package compatibility and archive access.");
+        return successful;
     }
 
     private static IReadOnlyList<string> DetectAssetKinds(IEnumerable<string> exportTypes)
