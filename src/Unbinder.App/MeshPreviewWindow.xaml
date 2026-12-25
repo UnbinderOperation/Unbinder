@@ -56,9 +56,20 @@
                                Foreground="White" TextWrapping="Wrap"/>
                     <TextBlock Text="TEXTURE REFERENCES" Foreground="#9AA4B5"
                                FontSize="10" FontWeight="Bold" Margin="0,12,0,5"/>
-                    <ListBox x:Name="MaterialTextureList" Height="240"
+                    <ListBox x:Name="MaterialTextureList" Height="150"
                              Background="#0C111A" Foreground="White"
-                             BorderBrush="#30394A"/>
+                             BorderBrush="#30394A"
+                             SelectionChanged="MaterialTextureList_SelectionChanged"/>
+                    <Border Background="#0C111A" BorderBrush="#30394A"
+                            BorderThickness="1" CornerRadius="5" Height="150"
+                            Margin="0,8,0,0" Padding="4">
+                        <Image x:Name="MaterialTexturePreviewImage"
+                               Stretch="Uniform"/>
+                    </Border>
+                    <TextBlock x:Name="MaterialTexturePreviewStatus"
+                               Text="Select a texture reference to preview it."
+                               Foreground="#9AA4B5" FontSize="10"
+                               TextWrapping="Wrap" Margin="0,5,0,0"/>
                     <TextBlock x:Name="MaterialInspectorStatus"
                                Text="Material and texture references are read from the Unreal package."
                                Foreground="#9AA4B5" FontSize="10"
