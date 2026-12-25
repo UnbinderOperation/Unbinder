@@ -161,6 +161,11 @@ public partial class MainWindow : Window
         }
         catch (Exception ex)
         {
+            if (requestId != _inspectionRequestId ||
+                FilesGrid.SelectedItem is not AssetFileEntry current ||
+                current.VirtualPath != selected.VirtualPath)
+                return;
+
             _lastInspection = null;
             SaveExportsButton.IsEnabled = false;
             ExportTexturesButton.IsEnabled = false;
