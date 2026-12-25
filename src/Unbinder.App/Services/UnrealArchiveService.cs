@@ -1,3 +1,4 @@
+using System.IO;
 using CUE4Parse.FileProvider;
 using CUE4Parse.UE4.Versions;
 using Unbinder.Models;
@@ -28,8 +29,8 @@ public sealed class UnrealArchiveService : IDisposable
         var provider = new DefaultFileProvider(
             gameDirectory,
             SearchOption.AllDirectories,
-            new VersionContainer(engineVersion),
-            StringComparer.OrdinalIgnoreCase);
+            true,
+            new VersionContainer(engineVersion));
 
         try
         {
