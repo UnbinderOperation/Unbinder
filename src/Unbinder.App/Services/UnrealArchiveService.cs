@@ -4,6 +4,7 @@ using System.Linq;
 using System.Threading;
 using CUE4Parse.FileProvider;
 using CUE4Parse.UE4.Assets.Exports.Texture;
+using CUE4Parse.UE4.Assets.Exports.StaticMesh;
 using CUE4Parse_Conversion;
 using CUE4Parse_Conversion.Options;
 using CUE4Parse.UE4.Versions;
@@ -92,7 +93,66 @@ public sealed class UnrealArchiveService : IDisposable
                 exports,
                 packageExports.OfType<UTexture>()
                     .Select(texture => texture.Name.ToString())
+                    .ToArray(),
+                packageExports.OfType<UStaticMesh>()
+                    .Select(mesh => mesh.Name.ToString())
                     .ToArray());
+        }
+        finally
+        {
+            _operationGate.Release();
+        }
+    }
+
+    public async Task<string?> ExportStaticMeshPreviewAsync(string virtualPath, string meshName)
+    {
+        if (string.IsNullOrWhiteSpace(meshName))
+            throw new ArgumentException("Choose a static mesh to preview.", nameof(meshName));
+
+        await _operationGate.WaitAsync().ConfigureAwait(false);
+        try
+        {
+            ThrowIfDisposed();
+            var provider = _provider ?? throw new InvalidOperationException(
+                "Scan a game directory before previewing meshes.");
+
+            var package = provider.LoadPackage(virtualPath);
+            var mesh = package.GetExports().OfType<UStaticMesh>()
+                .FirstOrDefault(item => string.Equals(
+                    item.Name.ToString(), meshName, StringComparison.OrdinalIgnoreCase));
+            if (mesh is null)
+                return null;
+
+            var outputDirectory = Path.Combine(
+                Path.GetTempPath(), "Unbinder", "MeshPreview", Guid.NewGuid().ToString("N"));
+            Directory.CreateDirectory(outputDirectory);
+
+            try
+            {
+                var options = new ExportOptions(
+                    meshFormat: EMeshFormat.Gltf2,
+                    texturePlatform: new VersionContainer(EngineVersion).Platform,
+                    exportMaterials: false);
+                var session = new ExportSession();
+                session.Add(mesh);
+                var results = await session.RunAsync(outputDirectory, options).ConfigureAwait(false);
+
+                var exportedPath = results
+                    .Where(result => result.Success)
+                    .SelectMany(result => result.DiskFilePaths ?? Array.Empty<string>())
+                    .FirstOrDefault(path => File.Exists(path) &&
+                        string.Equals(Path.GetExtension(path), ".glb", StringComparison.OrdinalIgnoreCase));
+
+                return exportedPath ?? Directory.EnumerateFiles(
+                    outputDirectory, "*.glb", SearchOption.AllDirectories).FirstOrDefault();
+            }
+            catch
+            {
+                try { Directory.Delete(outputDirectory, recursive: true); }
+                catch (IOException) { }
+                catch (UnauthorizedAccessException) { }
+                throw;
+            }
         }
         finally
         {
