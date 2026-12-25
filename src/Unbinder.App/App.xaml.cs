@@ -11,6 +11,10 @@ namespace Unbinder;
 public partial class App : System.Windows.Application
 {
     private static readonly object LogLock = new();
+
+    [System.Runtime.InteropServices.DllImport("kernel32.dll", CharSet = System.Runtime.InteropServices.CharSet.Unicode, SetLastError = true)]
+    [return: System.Runtime.InteropServices.MarshalAs(System.Runtime.InteropServices.UnmanagedType.Bool)]
+    private static extern bool SetDllDirectory(string? lpPathName);
     private static bool _crashDialogShown;
 
     private static string LogPath => Path.Combine(
@@ -21,6 +25,7 @@ public partial class App : System.Windows.Application
 
     public App()
     {
+        ConfigureNativeLibraryDirectory();
         DispatcherUnhandledException += OnDispatcherUnhandledException;
         AppDomain.CurrentDomain.UnhandledException += OnUnhandledException;
         TaskScheduler.UnobservedTaskException += OnUnobservedTaskException;
@@ -32,6 +37,23 @@ public partial class App : System.Windows.Application
         WriteLog($"Runtime: {Environment.Version}");
         WriteLog($"OS: {Environment.OSVersion}");
         WriteLog($"64-bit process: {Environment.Is64BitProcess}");
+    }
+
+    private static void ConfigureNativeLibraryDirectory()
+    {
+        var nativeDirectory = Path.Combine(AppContext.BaseDirectory, "dlls");
+        if (!Directory.Exists(nativeDirectory))
+            return;
+
+        if (!SetDllDirectory(nativeDirectory))
+        {
+            var error = System.Runtime.InteropServices.Marshal.GetLastWin32Error();
+            WriteLog($"Could not configure native DLL directory '{nativeDirectory}'. Win32 error: {error}.");
+        }
+        else
+        {
+            WriteLog($"Native DLL directory configured: {nativeDirectory}");
+        }
     }
 
     private static void OnDispatcherUnhandledException(
