@@ -11,6 +11,10 @@
             <RowDefinition Height="*"/>
             <RowDefinition Height="Auto"/>
         </Grid.RowDefinitions>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="*"/>
+            <ColumnDefinition Width="280"/>
+        </Grid.ColumnDefinitions>
         <DockPanel Grid.Row="0" Margin="4,0,4,10">
             <TextBlock x:Name="MeshNameText" Text="STATIC MESH VIEWER"
                        Foreground="White" FontSize="15" FontWeight="Bold"
@@ -18,8 +22,8 @@
             <TextBlock DockPanel.Dock="Right" Text="LMB: orbit   •   RMB: pan   •   Wheel: zoom"
                        Foreground="#9AA4B5" VerticalAlignment="Center" FontSize="11"/>
         </DockPanel>
-        <Border Grid.Row="1" Background="#0C111A" BorderBrush="#30394A"
-                BorderThickness="1" CornerRadius="7" ClipToBounds="True">
+        <Border Grid.Row="1" Grid.Column="0" Background="#0C111A" BorderBrush="#30394A"
+                BorderThickness="1" CornerRadius="7" ClipToBounds="True" Margin="0,0,10,0">
             <hx:Viewport3DX x:Name="MeshViewport" BackgroundColor="#0C111A"
                             CameraMode="Inspect" ShowCoordinateSystem="True"
                             ShowViewCube="True" IsPanEnabled="True"
@@ -34,7 +38,35 @@
                 <hx:DirectionalLight3D Direction="-1,-1,-1" Color="#FFFFFF"/>
             </hx:Viewport3DX>
         </Border>
-        <TextBlock Grid.Row="2" x:Name="MeshStatusText"
+        <Border Grid.Row="1" Grid.Column="1" Background="#141A24" BorderBrush="#30394A"
+                BorderThickness="1" CornerRadius="7" Padding="12">
+            <ScrollViewer VerticalScrollBarVisibility="Auto">
+                <StackPanel>
+                    <TextBlock Text="MATERIAL INSPECTOR" Foreground="White"
+                               FontSize="13" FontWeight="Bold" Margin="0,0,0,10"/>
+                    <TextBlock Text="MATERIAL SLOTS" Foreground="#9AA4B5"
+                               FontSize="10" FontWeight="Bold" Margin="0,0,0,5"/>
+                    <ListBox x:Name="MaterialList" Height="180"
+                             Background="#0C111A" Foreground="White"
+                             BorderBrush="#30394A" DisplayMemberPath="SlotName"
+                             SelectionChanged="MaterialList_SelectionChanged"/>
+                    <TextBlock Text="MATERIAL" Foreground="#9AA4B5"
+                               FontSize="10" FontWeight="Bold" Margin="0,12,0,5"/>
+                    <TextBlock x:Name="MaterialNameText" Text="Select a material slot"
+                               Foreground="White" TextWrapping="Wrap"/>
+                    <TextBlock Text="TEXTURE REFERENCES" Foreground="#9AA4B5"
+                               FontSize="10" FontWeight="Bold" Margin="0,12,0,5"/>
+                    <ListBox x:Name="MaterialTextureList" Height="240"
+                             Background="#0C111A" Foreground="White"
+                             BorderBrush="#30394A"/>
+                    <TextBlock x:Name="MaterialInspectorStatus"
+                               Text="Material and texture references are read from the Unreal package."
+                               Foreground="#9AA4B5" FontSize="10"
+                               TextWrapping="Wrap" Margin="0,10,0,0"/>
+                </StackPanel>
+            </ScrollViewer>
+        </Border>
+        <TextBlock Grid.Row="2" Grid.ColumnSpan="2" x:Name="MeshStatusText"
                    Text="Preparing mesh preview..."
                    Foreground="#9AA4B5" FontSize="11" Margin="4,9,4,0"
                    TextWrapping="Wrap"/>
