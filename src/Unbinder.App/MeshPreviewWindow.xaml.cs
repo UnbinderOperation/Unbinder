@@ -3,7 +3,7 @@ using System.IO;
 using System.Threading.Tasks;
 using System.Windows;
 using HelixToolkit.Wpf.SharpDX;
-using HelixToolkit.Wpf.SharpDX.Assimp;
+using HelixToolkit.SharpDX.Assimp;
 
 namespace Unbinder;
 
