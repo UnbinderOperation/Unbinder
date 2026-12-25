@@ -12,13 +12,42 @@ public partial class MeshPreviewWindow : Window
 {
     private readonly string _modelPath;
 
-    public MeshPreviewWindow(string modelPath, string meshName)
+    public MeshPreviewWindow(MeshPreviewExportResult preview, string meshName)
     {
         InitializeComponent();
-        _modelPath = modelPath;
+        _modelPath = preview.ModelPath;
         MeshNameText.Text = meshName;
         Title = $"Unbinder - {meshName}";
         MeshViewport.EffectsManager = new DefaultEffectsManager();
+
+        MaterialList.ItemsSource = preview.Materials;
+        if (preview.Materials.Count > 0)
+        {
+            MaterialList.SelectedIndex = 0;
+            MaterialInspectorStatus.Text =
+                $"{preview.Materials.Count:N0} material slot(s) found. Texture references are listed for the selected slot.";
+        }
+        else
+        {
+            MaterialNameText.Text = "No material slots were found for this mesh.";
+            MaterialInspectorStatus.Text = "This mesh may not contain material assignments, or its material data may not be available in the selected package.";
+        }
+    }
+
+    private void MaterialList_SelectionChanged(object sender, System.Windows.Controls.SelectionChangedEventArgs e)
+    {
+        if (MaterialList.SelectedItem is not MeshMaterialInfo material)
+        {
+            MaterialNameText.Text = "Select a material slot";
+            MaterialTextureList.ItemsSource = null;
+            return;
+        }
+
+        MaterialNameText.Text = material.MaterialName;
+        MaterialTextureList.ItemsSource = material.TextureNames;
+        MaterialInspectorStatus.Text = material.TextureNames.Count == 0
+            ? "No texture references were resolved for this material."
+            : $"{material.TextureNames.Count:N0} texture reference(s) found.";
     }
 
     private async void Window_Loaded(object sender, RoutedEventArgs e)
