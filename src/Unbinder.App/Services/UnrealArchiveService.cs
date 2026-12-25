@@ -1,15 +1,12 @@
+using System;
 using System.IO;
+using System.Linq;
 using CUE4Parse.FileProvider;
-using Unbinder.Models;
 using CUE4Parse.UE4.Versions;
 using Unbinder.Models;
 
 namespace Unbinder.Services;
 
-/// <summary>
-/// Owns a CUE4Parse provider for one user-selected Unreal game directory.
-/// The provider performs the actual archive/container discovery and virtual file indexing.
-/// </summary>
 public sealed class UnrealArchiveService : IDisposable
 {
     private DefaultFileProvider? _provider;
@@ -22,16 +19,16 @@ public sealed class UnrealArchiveService : IDisposable
     {
         if (string.IsNullOrWhiteSpace(gameDirectory))
             throw new ArgumentException("Choose a game directory first.", nameof(gameDirectory));
-        if (!Directory.Exists(gameDirectory))
+        if (!System.IO.Directory.Exists(gameDirectory))
             throw new DirectoryNotFoundException($"Directory not found: {gameDirectory}");
 
         DisposeProvider();
 
         var provider = new DefaultFileProvider(
             gameDirectory,
-            SearchOption.AllDirectories,
-            true,
-            new VersionContainer(engineVersion));
+            System.IO.SearchOption.AllDirectories,
+            new VersionContainer(engineVersion),
+            StringComparer.OrdinalIgnoreCase);
 
         try
         {
@@ -43,7 +40,6 @@ public sealed class UnrealArchiveService : IDisposable
                 .OrderBy(path => path, StringComparer.OrdinalIgnoreCase)
                 .Select(path => new AssetFileEntry(path))
                 .ToArray();
-
             return Files;
         }
         catch
@@ -52,7 +48,6 @@ public sealed class UnrealArchiveService : IDisposable
             throw;
         }
     }
-
 
     public PackageInspectionResult InspectPackage(string virtualPath)
     {
