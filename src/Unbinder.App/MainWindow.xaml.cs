@@ -21,6 +21,7 @@ public partial class MainWindow : Window
     private PackageInspectionResult? _lastInspection;
     private int _inspectionRequestId;
     private int _previewRequestId;
+    private bool _openWhenInspectionCompletes;
     private bool _isClosing;
 
     public MainWindow()
@@ -107,6 +108,7 @@ public partial class MainWindow : Window
     private async void FilesGrid_SelectionChanged(object sender, SelectionChangedEventArgs e)
     {
         var requestId = ++_inspectionRequestId;
+        _openWhenInspectionCompletes = false;
         ++_previewRequestId;
         _lastInspection = null;
         if (FilesGrid.SelectedItem is not AssetFileEntry selected)
@@ -190,6 +192,12 @@ public partial class MainWindow : Window
                 $"ASSET TYPES: {string.Join(", ", result.AssetKinds)}\n" +
                 $"EXPORTS: {result.Exports.Count:N0}\n\n" +
                 exportText + moreText;
+
+            if (_openWhenInspectionCompletes)
+            {
+                _openWhenInspectionCompletes = false;
+                OpenSelectedAsset();
+            }
         }
         catch (Exception ex)
         {
@@ -221,6 +229,17 @@ public partial class MainWindow : Window
 
     private void FilesGrid_MouseDoubleClick(object sender, System.Windows.Input.MouseButtonEventArgs e)
     {
+        if (FilesGrid.SelectedItem is AssetFileEntry selected &&
+            (selected.Extension is "UASSET" or "UMAP") &&
+            _lastInspection is null)
+        {
+            // A double-click can arrive while the selection-triggered inspection is
+            // still running. Queue the open instead of making the user double-click again.
+            _openWhenInspectionCompletes = true;
+            StatusText.Text = $"Opening {selected.Name} when package inspection finishes...";
+            return;
+        }
+
         OpenSelectedAsset();
     }
 
@@ -239,7 +258,8 @@ public partial class MainWindow : Window
 
         if (_lastInspection is null)
         {
-            StatusText.Text = "Wait for package inspection to finish before opening the asset.";
+            _openWhenInspectionCompletes = true;
+            StatusText.Text = $"Opening {selected.Name} when package inspection finishes...";
             return;
         }
 
