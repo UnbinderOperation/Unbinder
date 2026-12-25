@@ -106,14 +106,32 @@ public sealed class UnrealArchiveService : IDisposable
                 "Scan a game directory before inspecting packages.");
 
             var package = provider.LoadPackage(virtualPath);
-            // Materialize once: GetExports may deserialize objects and should not be repeated.
-            var packageExports = package.GetExports().ToArray();
-            var exports = packageExports
-                .Select(export => $"{export.Name} — {export.ExportType}")
-                .ToArray();
-            var exportTypes = packageExports
-                .Select(export => export.ExportType.ToString())
-                .ToArray();
+
+            // Inspect the export map rather than calling GetExports(). GetExports()
+            // materializes every UObject, which can be extremely expensive for large
+            // cooked packages and can make the UI appear to hang.
+            var exports = new List<string>(package.ExportMapLength);
+            var exportTypes = new List<string>(package.ExportMapLength);
+            var textureNames = new List<string>();
+            var staticMeshNames = new List<string>();
+
+            for (var index = 0; index < package.ExportMapLength; index++)
+            {
+                var resolved = new FPackageIndex(package, index + 1).ResolvedObject;
+                if (resolved is null)
+                    continue;
+
+                var name = resolved.Name.Text;
+                var className = resolved.Class?.Name.Text ?? "Unknown";
+                exports.Add($"{name} — {className}");
+                exportTypes.Add(className);
+
+                if (className.Contains("Texture", StringComparison.OrdinalIgnoreCase))
+                    textureNames.Add(name);
+
+                if (string.Equals(className, "StaticMesh", StringComparison.OrdinalIgnoreCase))
+                    staticMeshNames.Add(name);
+            }
 
             return new PackageInspectionResult(
                 package.Name,
@@ -121,12 +139,8 @@ public sealed class UnrealArchiveService : IDisposable
                 package.CanDeserialize,
                 DetectAssetKinds(exportTypes),
                 exports,
-                packageExports.OfType<UTexture>()
-                    .Select(texture => texture.Name.ToString())
-                    .ToArray(),
-                packageExports.OfType<UStaticMesh>()
-                    .Select(mesh => mesh.Name.ToString())
-                    .ToArray());
+                textureNames,
+                staticMeshNames);
         }
         finally
         {
