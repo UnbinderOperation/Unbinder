@@ -40,6 +40,10 @@ dotnet run --project src/Unbinder.App/Unbinder.App.csproj
 - Package compatibility depends on the selected Unreal Engine version and CUE4Parse support.
 - Do not redistribute proprietary game assets. Respect the game's terms and applicable law.
 
+## Privacy
+
+Unbinder does not collect personal information, use analytics or advertising, or upload user-selected files to Unbinder servers. See the [Privacy Policy](PRIVACY.md) for details.
+
 ## Third-party software
 Unbinder uses [CUE4Parse](https://github.com/FabianFG/CUE4Parse), licensed under Apache-2.0. See its repository for dependency notices and license details.
 
