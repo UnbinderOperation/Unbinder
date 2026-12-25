@@ -15,5 +15,6 @@
   <ItemGroup>
     <PackageReference Include="CUE4Parse" Version="1.2.2.202612" />
     <PackageReference Include="CUE4Parse-Conversion" Version="1.2.2.202612" />
+    <PackageReference Include="SixLabors.ImageSharp" Version="3.2.1" />
   </ItemGroup>
 </Project>
