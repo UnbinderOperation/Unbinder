@@ -391,7 +391,18 @@ public sealed class UnrealArchiveService : IDisposable
 
             DeletePreviewDirectory();
 
-            var package = provider.LoadPackage(virtualPath);
+            IPackage package;
+            try
+            {
+                package = provider.LoadPackage(virtualPath);
+            }
+            catch (MappingException ex)
+            {
+                throw new InvalidOperationException(
+                    "Texture preview requires compatible Unreal property mappings (.usmap) for this cooked package. Unbinder can list export names in metadata-only mode, but it cannot deserialize the texture's properties or decode its image without mappings.",
+                    ex);
+            }
+
             var texture = package.GetExports().OfType<UTexture>()
                 .FirstOrDefault(item => string.Equals(
                     item.Name.ToString(), textureName, StringComparison.OrdinalIgnoreCase));
