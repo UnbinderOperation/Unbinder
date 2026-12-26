@@ -126,7 +126,13 @@ public static class ThemeManager
         }
     }
 
-    private static void ApplyPanelBackground(ResourceDictionary resources, Color color, ThemeSettings theme)
+    private static void ApplyPanelBackground(ResourceDictionary resources, Color color)
+    {
+        // The smaller cards remain fully opaque; only the outer frame gets the transparency setting.
+        resources["PanelBackground"] = new SolidColorBrush(color);
+    }
+
+    private static void ApplyOuterFrameBackground(ResourceDictionary resources, Color color, ThemeSettings theme)
     {
         var path = theme.PanelImagePath?.Trim();
         Brush brush;
@@ -145,7 +151,7 @@ public static class ThemeManager
             brush = new SolidColorBrush(color);
         }
         brush.Opacity = Math.Clamp(theme.UiOpacity, 0.35, 1.0);
-        resources["PanelBackground"] = brush;
+        resources["OuterFrameBackground"] = brush;
     }
 
     private static Color Parse(string value) => (Color)ColorConverter.ConvertFromString(value);
