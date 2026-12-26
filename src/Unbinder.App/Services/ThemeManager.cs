@@ -8,7 +8,7 @@ using System.Windows.Threading;
 
 namespace Unbinder.Services;
 
-public sealed record ThemeSettings(string Background, string Panel, string Text, string MutedText, string Accent, string Control, string Border, bool AutoContrast = true, string? BackgroundImagePath = null, string BackgroundImageMode = "Fill", bool AnimateGif = true)
+public sealed record ThemeSettings(string Background, string Panel, string Text, string MutedText, string Accent, string Control, string Border, bool AutoContrast = true, string? BackgroundImagePath = null, string BackgroundImageMode = "Fill", bool AnimateGif = true, string? PanelImagePath = null, double UiOpacity = 0.94)
 {
     public static ThemeSettings Default => new("#10131A", "#191E29", "#F2F4F8", "#9AA4B5", "#8B7CFF", "#111722", "#3A4354");
     public static ThemeSettings Light => new("#F4F6FA", "#FFFFFF", "#171B24", "#5B6472", "#5D4AE8", "#E9EDF4", "#C7CFDA");
@@ -43,14 +43,14 @@ public static class ThemeManager
             var border = Parse(theme.Border);
             var resources = Application.Current.Resources;
             ApplyBackground(resources, background, theme);
-            SetBrush(resources, "PanelBackground", panel);
+            ApplyPanelBackground(resources, panel, theme);
             SetBrush(resources, "MainText", text);
             SetBrush(resources, "MutedText", muted);
             SetBrush(resources, "AccentBrush", accent);
-            SetBrush(resources, "ControlBackground", control);
+            SetBrush(resources, "ControlBackground", control, theme.UiOpacity);
             SetBrush(resources, "BorderBrush", border);
             resources["ViewportBackgroundColor"] = control;
-            var normalized = theme with { Background = Hex(background), Panel = Hex(panel), Text = Hex(text), MutedText = Hex(muted), Accent = Hex(accent), Control = Hex(control), Border = Hex(border), BackgroundImageMode = theme.BackgroundImageMode ?? "Fill" };
+            var normalized = theme with { Background = Hex(background), Panel = Hex(panel), Text = Hex(text), MutedText = Hex(muted), Accent = Hex(accent), Control = Hex(control), Border = Hex(border), BackgroundImageMode = theme.BackgroundImageMode ?? "Fill", UiOpacity = Math.Clamp(theme.UiOpacity, 0.35, 1.0) };
             Directory.CreateDirectory(Path.GetDirectoryName(SettingsPath)!);
             File.WriteAllText(SettingsPath, JsonSerializer.Serialize(normalized, Options));
             error = "Theme applied and saved.";
@@ -125,12 +125,34 @@ public static class ThemeManager
         }
     }
 
+    private static void ApplyPanelBackground(ResourceDictionary resources, Color color, ThemeSettings theme)
+    {
+        var path = theme.PanelImagePath?.Trim();
+        Brush brush;
+        if (!string.IsNullOrWhiteSpace(path) && File.Exists(path))
+        {
+            var image = new BitmapImage();
+            image.BeginInit();
+            image.UriSource = new Uri(path);
+            image.CacheOption = BitmapCacheOption.OnLoad;
+            image.EndInit();
+            image.Freeze();
+            brush = new ImageBrush(image) { Stretch = Stretch.UniformToFill };
+        }
+        else
+        {
+            brush = new SolidColorBrush(color);
+        }
+        brush.Opacity = Math.Clamp(theme.UiOpacity, 0.35, 1.0);
+        resources["PanelBackground"] = brush;
+    }
+
     private static Color Parse(string value) => (Color)ColorConverter.ConvertFromString(value);
     private static string Hex(Color color) => $"#{color.R:X2}{color.G:X2}{color.B:X2}";
-    private static void SetBrush(ResourceDictionary resources, string key, Color color)
+    private static void SetBrush(ResourceDictionary resources, string key, Color color, double opacity = 1.0)
     {
         // WPF resource brushes may be frozen (read-only). Replace the resource instead of mutating it.
-        resources[key] = new SolidColorBrush(color);
+        resources[key] = new SolidColorBrush(color) { Opacity = Math.Clamp(opacity, 0.35, 1.0) };
     }
     private static Color ContrastText(Color background)
     {
