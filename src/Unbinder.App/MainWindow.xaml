@@ -52,7 +52,7 @@
                 </Grid>
                   </Grid>
         </Border>
-        <Grid Grid.Row="2"><Grid.ColumnDefinitions><ColumnDefinition Width="300"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+        <Border Grid.Row="2" Background="{StaticResource OuterFrameBackground}" CornerRadius="10" Padding="8"/>\n        <Grid Grid.Row="2" Margin="8"><Grid.ColumnDefinitions><ColumnDefinition Width="300"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
             <Border Grid.Column="0" Background="{StaticResource PanelBackground}" CornerRadius="8" Padding="12" Margin="0,0,10,0">
                 <DockPanel><StackPanel DockPanel.Dock="Top">
                     <TextBlock Text="{DynamicResource Library}" FontWeight="Bold" FontSize="13" Margin="2,2,2,10"/>

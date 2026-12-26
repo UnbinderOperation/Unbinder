@@ -43,11 +43,11 @@ public static class ThemeManager
             var border = Parse(theme.Border);
             var resources = Application.Current.Resources;
             ApplyBackground(resources, background, theme);
-            ApplyPanelBackground(resources, panel, theme);
+            ApplyPanelBackground(resources, panel);\n            ApplyOuterFrameBackground(resources, panel, theme);
             SetBrush(resources, "MainText", text);
             SetBrush(resources, "MutedText", muted);
             SetBrush(resources, "AccentBrush", accent);
-            SetBrush(resources, "ControlBackground", control, theme.UiOpacity);
+            SetBrush(resources, "ControlBackground", control);
             SetBrush(resources, "BorderBrush", border);
             resources["ViewportBackgroundColor"] = control;
             var normalized = theme with { Background = Hex(background), Panel = Hex(panel), Text = Hex(text), MutedText = Hex(muted), Accent = Hex(accent), Control = Hex(control), Border = Hex(border), BackgroundImageMode = theme.BackgroundImageMode ?? "Fill", UiOpacity = Math.Clamp(theme.UiOpacity, 0.35, 1.0) };
