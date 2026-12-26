@@ -3,6 +3,7 @@ using System.IO;
 using System.Linq;
 using System.Threading;
 using CUE4Parse.FileProvider;
+using CUE4Parse.MappingsProvider;
 using CUE4Parse.UE4.Assets;
 using CUE4Parse.UE4.Exceptions;
 using CUE4Parse.MappingsProvider.Usmap;
@@ -125,18 +126,43 @@ public sealed class UnrealArchiveService : IDisposable
                 "Scan a game directory before inspecting packages.");
 
             IPackage package;
-            try
+            var metadataOnly = provider.MappingsContainer is null;
+            if (metadataOnly)
             {
-                package = provider.LoadPackage(virtualPath);
+                // CUE4Parse reads the package name map, import map, export map,
+                // and export bundle metadata before checking CanDeserialize.
+                // Its constructor currently throws at that check when no .usmap
+                // exists, even though the metadata needed by this viewer is ready.
+                //
+                // Supply an EMPTY mappings object only during package construction.
+                // This lets CUE4Parse finish building its export metadata without
+                // inventing any property layouts. Restore the real provider before
+                // returning; this package must never be used to deserialize objects.
+                var originalMappings = provider.MappingsContainer;
+                provider.MappingsContainer = MetadataOnlyMappingsProvider.Instance;
+                try
+                {
+                    package = provider.LoadPackage(virtualPath);
+                }
+                catch (MappingException mappingException)
+                {
+                    return InspectPackageHeaderOnly(provider, virtualPath, mappingException);
+                }
+                finally
+                {
+                    provider.MappingsContainer = originalMappings;
+                }
             }
-            catch (MappingException mappingException)
+            else
             {
-                // IoStore package construction can stop at CanDeserialize when a
-                // cooked package has unversioned properties and no .usmap is loaded.
-                // CUE4Parse still exposes a header/name-map reader for this case,
-                // allowing Unbinder to report useful package identity instead of
-                // failing the entire inspection operation.
-                return InspectPackageHeaderOnly(provider, virtualPath, mappingException);
+                try
+                {
+                    package = provider.LoadPackage(virtualPath);
+                }
+                catch (MappingException mappingException)
+                {
+                    return InspectPackageHeaderOnly(provider, virtualPath, mappingException);
+                }
             }
 
             // Inspect the export map rather than calling GetExports(). GetExports()
@@ -165,19 +191,41 @@ public sealed class UnrealArchiveService : IDisposable
                     staticMeshNames.Add(name);
             }
 
-            return new PackageInspectionResult(
+            var inspection = new PackageInspectionResult(
                 package.Name,
                 package.ArchiveName,
-                package.CanDeserialize,
+                !metadataOnly,
                 DetectAssetKinds(exportTypes),
                 exports,
                 textureNames,
                 staticMeshNames);
+
+            return metadataOnly
+                ? inspection with
+                {
+                    InspectionNote = "Export names and class metadata were read without a .usmap. UObject properties, textures, and meshes cannot be deserialized until compatible property mappings are supplied."
+                }
+                : inspection;
         }
         finally
         {
             _operationGate.Release();
         }
+    }
+
+    private sealed class MetadataOnlyMappingsProvider : ITypeMappingsProvider
+    {
+        public static MetadataOnlyMappingsProvider Instance { get; } = new();
+
+        public TypeMappings? MappingsForGame { get; } = new();
+
+        public void Load(string path, StringComparer? comparer = null) =>
+            throw new NotSupportedException("Metadata-only mappings cannot load mapping files.");
+
+        public void Load(byte[] bytes, StringComparer? comparer = null) =>
+            throw new NotSupportedException("Metadata-only mappings cannot load mapping files.");
+
+        public void Reload() { }
     }
 
     private static PackageInspectionResult InspectPackageHeaderOnly(
