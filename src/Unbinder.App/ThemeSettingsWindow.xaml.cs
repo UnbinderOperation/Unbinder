@@ -52,14 +52,26 @@ public partial class ThemeSettingsWindow : Window
         if (dialog.ShowDialog(this) == true) PanelImagePath.Text = dialog.FileName;
     }
     private void ClearPanelImage_Click(object sender, RoutedEventArgs e) => PanelImagePath.Text = string.Empty;
-    private void UiOpacitySlider_ValueChanged(object sender, RoutedPropertyChangedEventArgs<double> e) => UpdateOpacityLabel();
+    private void UiOpacitySlider_ValueChanged(object sender, RoutedPropertyChangedEventArgs<double> e)
+    {
+        UpdateOpacityLabel();
+        if (IsLoaded)
+        {
+            try { ThemeManager.PreviewOpacity(UiOpacitySlider.Value); }
+            catch { /* Invalid in-progress theme values must not break the settings window. */ }
+        }
+    }
     private void UpdateOpacityLabel()
     {
         if (UiOpacityLabel != null) UiOpacityLabel.Text = $"{UiOpacitySlider.Value:P0} opacity";
     }
     private void PickBackgroundColor_Click(object sender, RoutedEventArgs e) => PickColor(BackgroundColor);
     private void PickPanelColor_Click(object sender, RoutedEventArgs e) => PickColor(PanelColor);
-    private void PickTextColor_Click(object sender, RoutedEventArgs e) => PickColor(TextColor);
+    private void PickTextColor_Click(object sender, RoutedEventArgs e)
+    {
+        AutoContrastCheck.IsChecked = false;
+        PickColor(TextColor);
+    }
     private void PickMutedColor_Click(object sender, RoutedEventArgs e) => PickColor(MutedColor);
     private void PickAccentColor_Click(object sender, RoutedEventArgs e) => PickColor(AccentColor);
     private void PickControlColor_Click(object sender, RoutedEventArgs e) => PickColor(ControlColor);
