@@ -42,22 +42,22 @@
                 BorderThickness="1" CornerRadius="7" Padding="12">
             <ScrollViewer VerticalScrollBarVisibility="Auto">
                 <StackPanel>
-                    <TextBlock Text="MATERIAL INSPECTOR" Foreground="White"
+                    <TextBlock Text="MATERIAL INSPECTOR" Foreground="{DynamicResource MainText}"
                                FontSize="13" FontWeight="Bold" Margin="0,0,0,10"/>
                     <TextBlock Text="MATERIAL SLOTS" Foreground="{DynamicResource MutedText}"
                                FontSize="10" FontWeight="Bold" Margin="0,0,0,5"/>
                     <ListBox x:Name="MaterialList" Height="180"
-                             Background="{DynamicResource ControlBackground}" Foreground="White"
+                             Background="{DynamicResource ControlBackground}" Foreground="{DynamicResource MainText}"
                              BorderBrush="{DynamicResource BorderBrush}" DisplayMemberPath="SlotName"
                              SelectionChanged="MaterialList_SelectionChanged"/>
                     <TextBlock Text="MATERIAL" Foreground="{DynamicResource MutedText}"
                                FontSize="10" FontWeight="Bold" Margin="0,12,0,5"/>
                     <TextBlock x:Name="MaterialNameText" Text="Select a material slot"
-                               Foreground="White" TextWrapping="Wrap"/>
+                               Foreground="{DynamicResource MainText}" TextWrapping="Wrap"/>
                     <TextBlock Text="TEXTURE REFERENCES" Foreground="{DynamicResource MutedText}"
                                FontSize="10" FontWeight="Bold" Margin="0,12,0,5"/>
                     <ListBox x:Name="MaterialTextureList" Height="150"
-                             Background="{DynamicResource ControlBackground}" Foreground="White"
+                             Background="{DynamicResource ControlBackground}" Foreground="{DynamicResource MainText}"
                              BorderBrush="{DynamicResource BorderBrush}"
                              SelectionChanged="MaterialTextureList_SelectionChanged"/>
                     <Border Background="{DynamicResource ControlBackground}" BorderBrush="{DynamicResource BorderBrush}"

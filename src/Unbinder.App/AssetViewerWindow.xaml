@@ -25,12 +25,12 @@
                 <DockPanel>
                     <TextBlock DockPanel.Dock="Top" Text="PACKAGE CONTENTS"
                                Foreground="{DynamicResource MutedText}" FontSize="11" FontWeight="Bold" Margin="2,0,0,9"/>
-                    <ListBox x:Name="AssetList" Background="{DynamicResource ControlBackground}" Foreground="White"
+                    <ListBox x:Name="AssetList" Background="{DynamicResource ControlBackground}" Foreground="{DynamicResource MainText}"
                              BorderBrush="{DynamicResource BorderBrush}" SelectionChanged="AssetList_SelectionChanged">
                         <ListBox.ItemTemplate>
                             <DataTemplate>
                                 <StackPanel Margin="2,4">
-                                    <TextBlock Text="{Binding Name}" Foreground="White"
+                                    <TextBlock Text="{Binding Name}" Foreground="{DynamicResource MainText}"
                                                FontWeight="SemiBold" TextWrapping="Wrap"/>
                                     <TextBlock Text="{Binding Kind}" Foreground="{DynamicResource MutedText}"
                                                FontSize="10" Margin="0,2,0,0"/>
@@ -50,7 +50,7 @@
                     </Grid.RowDefinitions>
                     <DockPanel Grid.Row="0" Margin="0,0,0,10">
                         <TextBlock x:Name="SelectedAssetTitle" Text="Select an asset"
-                                   Foreground="White" FontSize="14" FontWeight="Bold"
+                                   Foreground="{DynamicResource MainText}" FontSize="14" FontWeight="Bold"
                                    VerticalAlignment="Center"/>
                         <Button x:Name="PreviewMeshButton" DockPanel.Dock="Right"
                                 Content="Open 3D Preview" IsEnabled="False"

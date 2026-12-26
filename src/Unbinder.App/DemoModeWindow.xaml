@@ -26,8 +26,8 @@
             <Border Grid.Column="0" Background="{DynamicResource PanelBackground}" CornerRadius="8" Padding="12" Margin="0,0,12,0">
                 <DockPanel>
                     <TextBlock DockPanel.Dock="Top" Text="SAMPLE ASSET LIBRARY"
-                               Foreground="White" FontSize="13" FontWeight="Bold" Margin="2,2,2,12"/>
-                    <ListBox x:Name="SampleAssetsList" Background="#111722" Foreground="{DynamicResource MainText}"
+                               Foreground="{DynamicResource MainText}" FontSize="13" FontWeight="Bold" Margin="2,2,2,12"/>
+                    <ListBox x:Name="SampleAssetsList" Background="{DynamicResource ControlBackground}" Foreground="{DynamicResource MainText}"
                              BorderBrush="{DynamicResource BorderBrush}" SelectionChanged="SampleAssetsList_SelectionChanged"
                              DisplayMemberPath="DisplayName"/>
                 </DockPanel>
@@ -41,7 +41,7 @@
                     </Grid.RowDefinitions>
                     <StackPanel Grid.Row="0" Margin="2,0,2,12">
                         <TextBlock x:Name="AssetNameText" Text="Select a sample asset"
-                                   Foreground="White" FontSize="19" FontWeight="Bold"/>
+                                   Foreground="{DynamicResource MainText}" FontSize="19" FontWeight="Bold"/>
                         <TextBlock x:Name="AssetMetadataText" Text="Demo content"
                                    Foreground="{DynamicResource MutedText}" Margin="0,5,0,0" TextWrapping="Wrap"/>
                     </StackPanel>
