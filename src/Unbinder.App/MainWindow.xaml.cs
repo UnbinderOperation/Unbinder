@@ -247,7 +247,9 @@ public partial class MainWindow : Window
                 TexturePreviewStatus.Text = "No texture exports found in this package.";
             }
             var exportText = result.Exports.Count == 0
-                ? "No exports were found."
+                ? (string.IsNullOrWhiteSpace(result.InspectionNote)
+                    ? "No exports were found."
+                    : "Header-only inspection completed; export details are unavailable.")
                 : string.Join(Environment.NewLine, result.Exports.Take(150));
             var moreText = result.Exports.Count > 150
                 ? $"{Environment.NewLine}... and {result.Exports.Count - 150:N0} more exports."
@@ -259,7 +261,10 @@ public partial class MainWindow : Window
                 $"DESERIALIZABLE: {(result.CanDeserialize ? "Yes" : "No")}\n" +
                 $"ASSET TYPES: {string.Join(", ", result.AssetKinds)}\n" +
                 $"EXPORTS: {result.Exports.Count:N0}\n\n" +
-                exportText + moreText;
+                exportText + moreText +
+                (string.IsNullOrWhiteSpace(result.InspectionNote)
+                    ? string.Empty
+                    : $"\n\nINSPECTION NOTE:\n{result.InspectionNote}");
 
             if (_openWhenInspectionCompletes)
             {
@@ -294,7 +299,9 @@ public partial class MainWindow : Window
                 _inspectionInProgress = false;
                 var finalStatus = _lastInspection is null
                     ? $"Inspection failed for {selected.Name}."
-                    : $"Inspection completed for {selected.Name}.";
+                    : string.IsNullOrWhiteSpace(_lastInspection.InspectionNote)
+                        ? $"Inspection completed for {selected.Name}."
+                        : $"Header inspection completed for {selected.Name}; details limited by missing mappings.";
                 StopOperationTimer(operationKey, $"{finalStatus} Total time: {FormatDuration(_operationStopwatch?.Elapsed ?? TimeSpan.Zero)}.");
             }
         }
@@ -510,7 +517,8 @@ public partial class MainWindow : Window
                     $"Archive: {report.ArchiveName ?? "Loose file / unknown"}{Environment.NewLine}" +
                     $"Deserializable: {report.CanDeserialize}{Environment.NewLine}" +
                     $"Asset types: {string.Join(", ", report.AssetKinds)}{Environment.NewLine}" +
-                    $"Exports: {report.Exports.Count:N0}{Environment.NewLine}{Environment.NewLine}" +
+                    $"Exports: {report.Exports.Count:N0}{Environment.NewLine}" +
+                    $"Inspection note: {report.InspectionNote}{Environment.NewLine}{Environment.NewLine}" +
                     string.Join(Environment.NewLine, report.Exports);
                 System.IO.File.WriteAllText(dialog.FileName, textReport, System.Text.Encoding.UTF8);
             }

@@ -3,6 +3,8 @@ using System.IO;
 using System.Linq;
 using System.Threading;
 using CUE4Parse.FileProvider;
+using CUE4Parse.UE4.Assets;
+using CUE4Parse.UE4.Exceptions;
 using CUE4Parse.MappingsProvider.Usmap;
 using CUE4Parse.UE4.Assets.Exports.Texture;
 using CUE4Parse.UE4.Assets.Exports.StaticMesh;
@@ -122,7 +124,20 @@ public sealed class UnrealArchiveService : IDisposable
             var provider = _provider ?? throw new InvalidOperationException(
                 "Scan a game directory before inspecting packages.");
 
-            var package = provider.LoadPackage(virtualPath);
+            IPackage package;
+            try
+            {
+                package = provider.LoadPackage(virtualPath);
+            }
+            catch (MappingException mappingException)
+            {
+                // IoStore package construction can stop at CanDeserialize when a
+                // cooked package has unversioned properties and no .usmap is loaded.
+                // CUE4Parse still exposes a header/name-map reader for this case,
+                // allowing Unbinder to report useful package identity instead of
+                // failing the entire inspection operation.
+                return InspectPackageHeaderOnly(provider, virtualPath, mappingException);
+            }
 
             // Inspect the export map rather than calling GetExports(). GetExports()
             // materializes every UObject, which can be extremely expensive for large
@@ -163,6 +178,45 @@ public sealed class UnrealArchiveService : IDisposable
         {
             _operationGate.Release();
         }
+    }
+
+    private static PackageInspectionResult InspectPackageHeaderOnly(
+        DefaultFileProvider provider,
+        string virtualPath,
+        MappingException mappingException)
+    {
+        string packageName = Path.GetFileNameWithoutExtension(virtualPath);
+        try
+        {
+            using var reader = provider.CreateReader(virtualPath);
+            packageName = IoPackage.GetIoPackageName(reader);
+        }
+        catch (Exception headerException)
+        {
+            // Preserve the original mapping diagnosis, but include why the raw
+            // header fallback could not identify the package.
+            throw new InvalidDataException(
+                $"Package inspection requires property mappings. Header-only fallback also failed: {headerException.Message}",
+                mappingException);
+        }
+
+        var isLevel = string.Equals(
+            Path.GetExtension(virtualPath), ".umap", StringComparison.OrdinalIgnoreCase);
+        var note = isLevel
+            ? "Level package header and package name were read. Export names, classes, references, and properties are not available without a compatible .usmap mapping."
+            : "Package header and package name were read. Export names, classes, references, and properties are not available without a compatible .usmap mapping.";
+
+        return new PackageInspectionResult(
+            packageName,
+            null,
+            false,
+            new[] { isLevel ? "Unreal level package (header only)" : "Unreal package (header only)" },
+            Array.Empty<string>(),
+            Array.Empty<string>(),
+            Array.Empty<string>())
+        {
+            InspectionNote = $"{note}\nCUE4Parse: {mappingException.Message}"
+        };
     }
 
     public async Task<MeshPreviewExportResult?> ExportStaticMeshPreviewAsync(string virtualPath, string meshName)

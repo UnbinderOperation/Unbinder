@@ -9,6 +9,7 @@ public sealed record PackageInspectionResult(
     IReadOnlyList<string> TextureNames,
     IReadOnlyList<string> StaticMeshNames)
 {
+    public string InspectionNote { get; init; } = string.Empty;
     public int TextureCount => TextureNames.Count;
     public int StaticMeshCount => StaticMeshNames.Count;
 }
