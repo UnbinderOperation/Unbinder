@@ -371,12 +371,9 @@ public sealed class UnrealArchiveService : IDisposable
             var successful = results.Count(item => item.Success);
             if (successful == 0)
             {
-                var details = results.Select(item => item.Exception?.Message)
-                    .Where(message => !string.IsNullOrWhiteSpace(message))
-                    .Take(5);
                 throw new InvalidOperationException(
-                    "CUE4Parse could not export any textures. " +
-                    string.Join(Environment.NewLine, details));
+                    $"CUE4Parse could not export any of the {textures.Length} texture(s). " +
+                    "Check that the package has compatible property mappings and that its texture format is supported.");
             }
 
             return successful;
@@ -420,10 +417,9 @@ public sealed class UnrealArchiveService : IDisposable
 
             if (outputPath is null)
             {
-                var detail = result?.Exception?.Message
-                    ?? "The exporter did not produce a PNG file.";
                 throw new InvalidOperationException(
-                    $"Texture '{texture.Name}' was loaded, but export failed: {detail}");
+                    $"Texture '{texture.Name}' was loaded, but CUE4Parse did not produce a PNG file. " +
+                    "The texture format may be unsupported, or its bulk image data may be unavailable.");
             }
 
             return outputPath;
