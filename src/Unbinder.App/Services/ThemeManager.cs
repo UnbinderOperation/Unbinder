@@ -51,7 +51,7 @@ public static class ThemeManager
             error = "Theme applied and saved.";
             return true;
         }
-        catch (Exception ex) when (ex is FormatException or IOException or UnauthorizedAccessException)
+        catch (Exception ex)
         {
             error = ex.Message;
             return false;
@@ -62,8 +62,8 @@ public static class ThemeManager
     private static string Hex(Color color) => $"#{color.R:X2}{color.G:X2}{color.B:X2}";
     private static void SetBrush(ResourceDictionary resources, string key, Color color)
     {
-        if (resources[key] is SolidColorBrush brush) brush.Color = color;
-        else resources[key] = new SolidColorBrush(color);
+        // WPF resource brushes may be frozen (read-only). Replace the resource instead of mutating it.
+        resources[key] = new SolidColorBrush(color);
     }
     private static Color ContrastText(Color background)
     {
