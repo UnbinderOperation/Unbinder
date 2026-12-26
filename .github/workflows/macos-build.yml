@@ -19,5 +19,52 @@ jobs:
         run: dotnet restore src/Unbinder.Desktop/Unbinder.Desktop.csproj
       - name: Build cross-platform desktop app
         run: dotnet build src/Unbinder.Desktop/Unbinder.Desktop.csproj --configuration Release --no-restore
-      - name: Publish Apple Silicon app payload
-        run: dotnet publish src/Unbinder.Desktop/Unbinder.Desktop.csproj --configuration Release --runtime osx-arm64 --self-contained false --output artifacts/Unbinder-macos-arm64
+      - name: Publish self-contained Apple Silicon app
+        run: dotnet publish src/Unbinder.Desktop/Unbinder.Desktop.csproj --configuration Release --runtime osx-arm64 --self-contained true -p:UseAppHost=true --output artifacts/publish/osx-arm64
+      - name: Assemble macOS application bundle
+        shell: bash
+        run: |
+          set -euo pipefail
+          APP_DIR="artifacts/Unbinder.app"
+          mkdir -p "$APP_DIR/Contents/MacOS" "$APP_DIR/Contents/Resources"
+          cp -a artifacts/publish/osx-arm64/. "$APP_DIR/Contents/MacOS/"
+          chmod +x "$APP_DIR/Contents/MacOS/Unbinder.Desktop"
+          cat > "$APP_DIR/Contents/Info.plist" <<'PLIST'
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0">
+          <dict>
+            <key>CFBundleName</key>
+            <string>Unbinder</string>
+            <key>CFBundleDisplayName</key>
+            <string>Unbinder</string>
+            <key>CFBundleIdentifier</key>
+            <string>com.unbinderoperation.unbinder</string>
+            <key>CFBundleVersion</key>
+            <string>${{ github.run_number }}</string>
+            <key>CFBundleShortVersionString</key>
+            <string>0.1.0</string>
+            <key>CFBundleExecutable</key>
+            <string>Unbinder.Desktop</string>
+            <key>CFBundlePackageType</key>
+            <string>APPL</string>
+            <key>LSMinimumSystemVersion</key>
+            <string>12.0</string>
+            <key>NSHighResolutionCapable</key>
+            <true/>
+          </dict>
+          </plist>
+          PLIST
+          plutil -lint "$APP_DIR/Contents/Info.plist"
+          test -x "$APP_DIR/Contents/MacOS/Unbinder.Desktop"
+          file "$APP_DIR/Contents/MacOS/Unbinder.Desktop"
+          lipo -archs "$APP_DIR/Contents/MacOS/Unbinder.Desktop" | grep -q 'arm64'
+          ditto -c -k --sequesterRsrc --keepParent "$APP_DIR" "artifacts/Unbinder-macos-arm64.zip"
+          unzip -t "artifacts/Unbinder-macos-arm64.zip"
+      - name: Upload downloadable Apple Silicon build
+        uses: actions/upload-artifact@v4
+        with:
+          name: Unbinder-macos-arm64
+          path: artifacts/Unbinder-macos-arm64.zip
+          if-no-files-found: error
+          retention-days: 30
