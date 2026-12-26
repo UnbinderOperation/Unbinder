@@ -29,6 +29,13 @@ public static class ThemeManager
         catch { return ThemeSettings.Default; }
     }
 
+    // Live preview for the outer content frame. This does not save settings on every slider tick.
+    public static void PreviewOpacity(double opacity)
+    {
+        var theme = Load() with { UiOpacity = Math.Clamp(opacity, 0.0, 1.0) };
+        ApplyOuterFrameBackground(Application.Current.Resources, Parse(theme.Panel), theme);
+    }
+
     public static bool TryApply(ThemeSettings theme, out string error)
     {
         error = string.Empty;
@@ -44,6 +51,12 @@ public static class ThemeManager
             var resources = Application.Current.Resources;
             ApplyBackground(resources, background, theme);
             ApplyPanelBackground(resources, panel);
+            resources["GridBackground"] = new SolidColorBrush(control);
+            resources["GridRowBackground"] = new SolidColorBrush(panel);
+            resources["GridAlternateBackground"] = new SolidColorBrush(Color.FromRgb(
+                (byte)Math.Clamp(panel.R + 8, 0, 255),
+                (byte)Math.Clamp(panel.G + 8, 0, 255),
+                (byte)Math.Clamp(panel.B + 8, 0, 255)));
             ApplyOuterFrameBackground(resources, panel, theme);
             SetBrush(resources, "MainText", text);
             SetBrush(resources, "MutedText", muted);
@@ -51,7 +64,7 @@ public static class ThemeManager
             SetBrush(resources, "ControlBackground", control);
             SetBrush(resources, "BorderBrush", border);
             resources["ViewportBackgroundColor"] = control;
-            var normalized = theme with { Background = Hex(background), Panel = Hex(panel), Text = Hex(text), MutedText = Hex(muted), Accent = Hex(accent), Control = Hex(control), Border = Hex(border), BackgroundImageMode = theme.BackgroundImageMode ?? "Fill", UiOpacity = Math.Clamp(theme.UiOpacity, 0.35, 1.0) };
+            var normalized = theme with { Background = Hex(background), Panel = Hex(panel), Text = Hex(text), MutedText = Hex(muted), Accent = Hex(accent), Control = Hex(control), Border = Hex(border), BackgroundImageMode = theme.BackgroundImageMode ?? "Fill", UiOpacity = Math.Clamp(theme.UiOpacity, 0.0, 1.0) };
             Directory.CreateDirectory(Path.GetDirectoryName(SettingsPath)!);
             File.WriteAllText(SettingsPath, JsonSerializer.Serialize(normalized, Options));
             error = "Theme applied and saved.";
@@ -150,7 +163,7 @@ public static class ThemeManager
         {
             brush = new SolidColorBrush(color);
         }
-        brush.Opacity = Math.Clamp(theme.UiOpacity, 0.35, 1.0);
+        brush.Opacity = Math.Clamp(theme.UiOpacity, 0.0, 1.0);
         resources["OuterFrameBackground"] = brush;
     }
 

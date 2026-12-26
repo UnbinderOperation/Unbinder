@@ -2,43 +2,43 @@
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         Title="{DynamicResource AppTitle}" Height="820" Width="1280" MinHeight="620" MinWidth="920"
-        Background="{DynamicResource WindowBackground}" Foreground="{StaticResource MainText}"
+        Background="{DynamicResource WindowBackground}" Foreground="{DynamicResource MainText}"
         WindowStartupLocation="CenterScreen">
     <Grid Margin="18">
         <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
         <DockPanel Grid.Row="0" Margin="4,0,4,18">
             <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
-                <TextBlock Text="{DynamicResource Language}" Foreground="{StaticResource MutedText}" VerticalAlignment="Center" Margin="4"/>
+                <TextBlock Text="{DynamicResource Language}" Foreground="{DynamicResource MutedText}" VerticalAlignment="Center" Margin="4"/>
                 <ComboBox x:Name="LanguageCombo" Width="145" SelectedValuePath="Tag" SelectionChanged="LanguageCombo_SelectionChanged" VerticalAlignment="Center">
                     <ComboBoxItem Content="English" Tag="en"/><ComboBoxItem Content="Deutsch" Tag="de"/><ComboBoxItem Content="Français" Tag="fr"/><ComboBoxItem Content="Español" Tag="es"/><ComboBoxItem Content="Português (Brasil)" Tag="pt-BR"/><ComboBoxItem Content="Polski" Tag="pl"/><ComboBoxItem Content="日本語" Tag="ja"/><ComboBoxItem Content="简体中文" Tag="zh-CN"/>
                 </ComboBox>
                 <Button Content="Themes &amp; UI" Click="Themes_Click" Margin="4,0,8,0"/>
                 <Button Content="{DynamicResource TryDemo}" Click="TryDemo_Click" Margin="4,0,12,0"/>
-                <TextBlock Text="{DynamicResource EarlyAccess}" Foreground="{StaticResource AccentBrush}" FontWeight="Bold" VerticalAlignment="Center" Margin="8"/>
-                <TextBlock Text="v0.1.0" Foreground="{StaticResource MutedText}" VerticalAlignment="Center"/>
+                <TextBlock Text="{DynamicResource EarlyAccess}" Foreground="{DynamicResource AccentBrush}" FontWeight="Bold" VerticalAlignment="Center" Margin="8"/>
+                <TextBlock Text="v0.1.0" Foreground="{DynamicResource MutedText}" VerticalAlignment="Center"/>
             </StackPanel>
             <StackPanel>
                 <TextBlock Text="UNBINDER" FontSize="26" FontWeight="Bold" Foreground="{DynamicResource MainText}"/>
-                <TextBlock Text="{DynamicResource Tagline}" Foreground="{StaticResource MutedText}" FontSize="12"/>
-                <TextBlock Text="{DynamicResource Description}" Foreground="{StaticResource MainText}" FontSize="12" TextWrapping="Wrap" MaxWidth="680" Margin="0,5,0,0"/>
+                <TextBlock Text="{DynamicResource Tagline}" Foreground="{DynamicResource MutedText}" FontSize="12"/>
+                <TextBlock Text="{DynamicResource Description}" Foreground="{DynamicResource MainText}" FontSize="12" TextWrapping="Wrap" MaxWidth="680" Margin="0,5,0,0"/>
             </StackPanel>
         </DockPanel>
-        <Border Grid.Row="1" Background="{StaticResource PanelBackground}" CornerRadius="8" Padding="12" Margin="0,0,0,12">
+        <Border Grid.Row="1" Background="{DynamicResource PanelBackground}" CornerRadius="8" Padding="12" Margin="0,0,0,12">
             <Grid>
                 <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
                 <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="190"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
-                <StackPanel Grid.Row="0" Grid.Column="0" Margin="4"><TextBlock Text="{DynamicResource GameDirectory}" Foreground="{StaticResource MutedText}" FontSize="10" FontWeight="Bold" Margin="0,0,0,5"/><TextBox x:Name="GameDirectoryText" IsReadOnly="True" Text="{DynamicResource SelectGameDirectory}"/></StackPanel>
-                <StackPanel Grid.Row="0" Grid.Column="1" Margin="4"><TextBlock Text="{DynamicResource EngineVersion}" Foreground="{StaticResource MutedText}" FontSize="10" FontWeight="Bold" Margin="0,0,0,5"/>
+                <StackPanel Grid.Row="0" Grid.Column="0" Margin="4"><TextBlock Text="{DynamicResource GameDirectory}" Foreground="{DynamicResource MutedText}" FontSize="10" FontWeight="Bold" Margin="0,0,0,5"/><TextBox x:Name="GameDirectoryText" IsReadOnly="True" Text="{DynamicResource SelectGameDirectory}"/></StackPanel>
+                <StackPanel Grid.Row="0" Grid.Column="1" Margin="4"><TextBlock Text="{DynamicResource EngineVersion}" Foreground="{DynamicResource MutedText}" FontSize="10" FontWeight="Bold" Margin="0,0,0,5"/>
                     <ComboBox x:Name="EngineVersionCombo" SelectedIndex="8">
                         <ComboBoxItem Content="UE 5.6" Tag="GAME_UE5_6"/><ComboBoxItem Content="UE 5.5" Tag="GAME_UE5_5"/><ComboBoxItem Content="UE 5.4" Tag="GAME_UE5_4"/><ComboBoxItem Content="UE 5.3" Tag="GAME_UE5_3"/><ComboBoxItem Content="UE 5.2" Tag="GAME_UE5_2"/><ComboBoxItem Content="UE 5.1" Tag="GAME_UE5_1"/><ComboBoxItem Content="UE 5.0" Tag="GAME_UE5_0"/><ComboBoxItem Content="UE 4.27" Tag="GAME_UE4_27"/><ComboBoxItem Content="UE 4.26" Tag="GAME_UE4_26"/><ComboBoxItem Content="UE 4.25" Tag="GAME_UE4_25"/>
                     </ComboBox>
                 </StackPanel>
                 <Button Grid.Row="0" Grid.Column="2" Content="{DynamicResource Browse}" VerticalAlignment="Bottom" Click="Browse_Click"/>
-                <Button Grid.Row="0" Grid.Column="3" Content="{DynamicResource ScanArchives}" Background="{StaticResource AccentBrush}" BorderBrush="{StaticResource AccentBrush}" VerticalAlignment="Bottom" Click="Scan_Click"/>
+                <Button Grid.Row="0" Grid.Column="3" Content="{DynamicResource ScanArchives}" Background="{DynamicResource AccentBrush}" BorderBrush="{DynamicResource AccentBrush}" VerticalAlignment="Bottom" Click="Scan_Click"/>
       
                 <DockPanel Grid.Row="1" Grid.ColumnSpan="4" Margin="4,8,4,0" LastChildFill="True">
                     <Button DockPanel.Dock="Right" Content="Browse .usmap..." Margin="8,0,0,0" Click="BrowseMappings_Click"/>
-                    <TextBlock DockPanel.Dock="Left" Text="Property mappings:" Foreground="{StaticResource MutedText}" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                    <TextBlock DockPanel.Dock="Left" Text="Property mappings:" Foreground="{DynamicResource MutedText}" VerticalAlignment="Center" Margin="0,0,8,0"/>
                     <TextBox x:Name="MappingFileText" IsReadOnly="True" Text="No mapping file selected" VerticalContentAlignment="Center"/>
                 </DockPanel>
                 <Grid Grid.Row="2" Grid.ColumnSpan="4" Margin="4,10,4,0">
@@ -54,22 +54,22 @@
         </Border>
         <Border Grid.Row="2" Background="{DynamicResource OuterFrameBackground}" CornerRadius="10" Padding="8">
             <Grid Margin="8"><Grid.ColumnDefinitions><ColumnDefinition Width="300"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
-            <Border Grid.Column="0" Background="{StaticResource PanelBackground}" CornerRadius="8" Padding="12" Margin="0,0,10,0">
+            <Border Grid.Column="0" Background="{DynamicResource PanelBackground}" CornerRadius="8" Padding="12" Margin="0,0,10,0">
                 <DockPanel><StackPanel DockPanel.Dock="Top">
                     <TextBlock Text="{DynamicResource Library}" FontWeight="Bold" FontSize="13" Margin="2,2,2,10"/>
-                    <TextBlock x:Name="ArchiveSummary" Text="{DynamicResource NoDirectoryScanned}" Foreground="{StaticResource MutedText}" TextWrapping="Wrap" Margin="2,0,2,12"/>
-                    <TextBlock x:Name="EncryptionSummaryText" Text="{DynamicResource EncryptionNotScanned}" Foreground="{StaticResource MutedText}" TextWrapping="Wrap" FontSize="11" Margin="2,0,2,12"/>
+                    <TextBlock x:Name="ArchiveSummary" Text="{DynamicResource NoDirectoryScanned}" Foreground="{DynamicResource MutedText}" TextWrapping="Wrap" Margin="2,0,2,12"/>
+                    <TextBlock x:Name="EncryptionSummaryText" Text="{DynamicResource EncryptionNotScanned}" Foreground="{DynamicResource MutedText}" TextWrapping="Wrap" FontSize="11" Margin="2,0,2,12"/>
                     <Separator Background="{DynamicResource BorderBrush}" Margin="0,0,0,10"/>
                 </StackPanel><StackPanel>
-                    <TextBlock Text="{DynamicResource TexturePreview}" FontWeight="Bold" FontSize="11" Foreground="{StaticResource MutedText}" Margin="0,0,0,8"/>
+                    <TextBlock Text="{DynamicResource TexturePreview}" FontWeight="Bold" FontSize="11" Foreground="{DynamicResource MutedText}" Margin="0,0,0,8"/>
                     <ComboBox x:Name="TextureSelectorCombo" IsEnabled="False" Margin="0,0,0,8" ToolTip="{DynamicResource ChooseTextureTooltip}" SelectionChanged="TextureSelectorCombo_SelectionChanged"/>
-                    <Border Background="{StaticResource ControlBackground}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="5" MinHeight="220" Padding="6"><Image x:Name="TexturePreviewImage" Stretch="Uniform" MaxHeight="280"/></Border>
-                    <TextBlock x:Name="TexturePreviewStatus" Text="{DynamicResource SelectPackageTexture}" Foreground="{StaticResource MutedText}" TextWrapping="Wrap" FontSize="11" Margin="0,8,0,0"/>
+                    <Border Background="{DynamicResource ControlBackground}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="5" MinHeight="220" Padding="6"><Image x:Name="TexturePreviewImage" Stretch="Uniform" MaxHeight="280"/></Border>
+                    <TextBlock x:Name="TexturePreviewStatus" Text="{DynamicResource SelectPackageTexture}" Foreground="{DynamicResource MutedText}" TextWrapping="Wrap" FontSize="11" Margin="0,8,0,0"/>
                 </StackPanel></DockPanel>
             </Border>
-            <Border Grid.Column="1" Background="{StaticResource PanelBackground}" CornerRadius="8" Padding="12">
+            <Border Grid.Column="1" Background="{DynamicResource PanelBackground}" CornerRadius="8" Padding="12">
                 <DockPanel><StackPanel DockPanel.Dock="Top">
-                    <DockPanel Margin="2,0,2,10"><TextBlock Text="{DynamicResource VirtualFileIndex}" FontWeight="Bold" FontSize="13" VerticalAlignment="Center"/><TextBlock x:Name="FileCountText" Text="0 files" Foreground="{StaticResource MutedText}" HorizontalAlignment="Right" VerticalAlignment="Center"/></DockPanel>
+                    <DockPanel Margin="2,0,2,10"><TextBlock Text="{DynamicResource VirtualFileIndex}" FontWeight="Bold" FontSize="13" VerticalAlignment="Center"/><TextBlock x:Name="FileCountText" Text="0 files" Foreground="{DynamicResource MutedText}" HorizontalAlignment="Right" VerticalAlignment="Center"/></DockPanel>
                     <Grid Margin="0,0,0,10"><Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="150"/></Grid.ColumnDefinitions>
                         <TextBox x:Name="SearchTextBox" Grid.Column="0" ToolTip="{DynamicResource SearchVirtualPaths}" Margin="0,0,8,0" TextChanged="SearchTextBox_TextChanged"/>
                         <ComboBox x:Name="CategoryFilterCombo" Grid.Column="1" SelectedIndex="0" SelectionChanged="CategoryFilterCombo_SelectionChanged">
@@ -77,7 +77,7 @@
                         </ComboBox>
                     </Grid>
                 </StackPanel>
-                <Border DockPanel.Dock="Bottom" Background="{StaticResource ControlBackground}" CornerRadius="6" Padding="10" Margin="0,10,0,0"><DockPanel>
+                <Border DockPanel.Dock="Bottom" Background="{DynamicResource ControlBackground}" CornerRadius="6" Padding="10" Margin="0,10,0,0"><DockPanel>
                     <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,0,0,8">
                         <Button x:Name="OpenAssetButton" Content="{DynamicResource OpenAsset}" Margin="0,0,8,0" IsEnabled="False" Click="OpenAsset_Click"/>
                         <ComboBox x:Name="StaticMeshSelectorCombo" Width="230" Margin="0,0,8,0" IsEnabled="False" ToolTip="{DynamicResource ChooseStaticMesh}"/>
@@ -85,18 +85,18 @@
                         <Button x:Name="ExportTexturesButton" Content="{DynamicResource ExportTextures}" Margin="0,0,8,0" IsEnabled="False" Click="ExportTextures_Click"/>
                         <Button x:Name="SaveExportsButton" Content="{DynamicResource ExportPackageReport}" IsEnabled="False" Click="SaveExports_Click"/>
                     </StackPanel>
-                    <StackPanel DockPanel.Dock="Bottom" Margin="0,0,0,6"><TextBlock Text="Package Details" FontWeight="Bold" Foreground="{StaticResource MainText}" Margin="0,0,0,6"/></StackPanel>
-                    <ScrollViewer MaxHeight="160" VerticalScrollBarVisibility="Auto"><TextBlock x:Name="PackageDetailsText" Text="{DynamicResource SelectPackageInstruction}" Foreground="{StaticResource MutedText}" TextWrapping="Wrap" FontSize="12"/></ScrollViewer>
+                    <StackPanel DockPanel.Dock="Bottom" Margin="0,0,0,6"><TextBlock Text="Package Details" FontWeight="Bold" Foreground="{DynamicResource MainText}" Margin="0,0,0,6"/></StackPanel>
+                    <ScrollViewer MaxHeight="160" VerticalScrollBarVisibility="Auto"><TextBlock x:Name="PackageDetailsText" Text="{DynamicResource SelectPackageInstruction}" Foreground="{DynamicResource MutedText}" TextWrapping="Wrap" FontSize="12"/></ScrollViewer>
                 </DockPanel></Border>
-                                <DataGrid x:Name="FilesGrid" AutoGenerateColumns="False" IsReadOnly="True" Background="{StaticResource GridBackground}" Foreground="{StaticResource MainText}" RowBackground="{StaticResource GridRowBackground}" AlternatingRowBackground="{StaticResource GridAlternateBackground}" GridLinesVisibility="Horizontal" HorizontalGridLinesBrush="{StaticResource BorderBrush}" BorderBrush="{StaticResource BorderBrush}" HeadersVisibility="Column" CanUserAddRows="False" CanUserResizeRows="False" CanUserSortColumns="True" SelectionMode="Single" SelectionUnit="FullRow" SelectionChanged="FilesGrid_SelectionChanged" MouseDoubleClick="FilesGrid_MouseDoubleClick">
+                                <DataGrid x:Name="FilesGrid" AutoGenerateColumns="False" IsReadOnly="True" Background="{DynamicResource GridBackground}" Foreground="{DynamicResource MainText}" RowBackground="{DynamicResource GridRowBackground}" AlternatingRowBackground="{DynamicResource GridAlternateBackground}" GridLinesVisibility="Horizontal" HorizontalGridLinesBrush="{DynamicResource BorderBrush}" BorderBrush="{DynamicResource BorderBrush}" HeadersVisibility="Column" CanUserAddRows="False" CanUserResizeRows="False" CanUserSortColumns="True" SelectionMode="Single" SelectionUnit="FullRow" SelectionChanged="FilesGrid_SelectionChanged" MouseDoubleClick="FilesGrid_MouseDoubleClick">
                     <DataGrid.Columns><DataGridTextColumn Header="{DynamicResource VirtualPath}" Binding="{Binding VirtualPath}" Width="*"/><DataGridTextColumn Header="{DynamicResource Type}" Binding="{Binding Category}" Width="120"/><DataGridTextColumn Header="{DynamicResource Extension}" Binding="{Binding Extension}" Width="100"/></DataGrid.Columns>
                 </DataGrid>
 </DockPanel>
             </Border>
         </Grid>
         </Border>
-        <Border Grid.Row="3" Background="{StaticResource PanelBackground}" CornerRadius="6" Padding="9" Margin="0,12,0,0"><DockPanel>
-            <TextBlock x:Name="StatusText" Text="{DynamicResource ReadySelectDirectory}" Foreground="{StaticResource MutedText}" VerticalAlignment="Center"/>
+        <Border Grid.Row="3" Background="{DynamicResource PanelBackground}" CornerRadius="6" Padding="9" Margin="0,12,0,0"><DockPanel>
+            <TextBlock x:Name="StatusText" Text="{DynamicResource ReadySelectDirectory}" Foreground="{DynamicResource MutedText}" VerticalAlignment="Center"/>
             <ProgressBar x:Name="ScanProgress" Width="130" Height="6" IsIndeterminate="False" Visibility="Collapsed" HorizontalAlignment="Right"/>
         </DockPanel></Border>
     </Grid>
