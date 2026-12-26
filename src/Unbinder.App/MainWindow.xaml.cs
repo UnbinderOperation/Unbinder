@@ -13,7 +13,6 @@ using CUE4Parse.UE4.Versions;
 using Microsoft.Win32;
 using Unbinder.Models;
 using Unbinder.Services;
-using Unbinder.Models;
 
 namespace Unbinder;
 
