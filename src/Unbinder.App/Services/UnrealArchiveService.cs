@@ -188,7 +188,7 @@ public sealed class UnrealArchiveService : IDisposable
         string packageName = Path.GetFileNameWithoutExtension(virtualPath);
         try
         {
-            using var reader = provider.CreateReader(virtualPath);
+            using var reader = provider[virtualPath].CreateReader();
             packageName = IoPackage.GetIoPackageName(reader);
         }
         catch (Exception headerException)
