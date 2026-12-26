@@ -8,25 +8,30 @@
         <SolidColorBrush x:Key="AccentBrush" Color="#8B7CFF"/>
         <SolidColorBrush x:Key="MainText" Color="#F2F4F8"/>
         <SolidColorBrush x:Key="MutedText" Color="#9AA4B5"/>
+        <SolidColorBrush x:Key="ControlBackground" Color="#111722"/>
+        <SolidColorBrush x:Key="BorderBrush" Color="#3A4354"/>
+        <SolidColorBrush x:Key="GridBackground" Color="#111722"/>
+        <SolidColorBrush x:Key="GridRowBackground" Color="#151C28"/>
+        <SolidColorBrush x:Key="GridAlternateBackground" Color="#1B2432"/>
         <Style TargetType="Button">
-            <Setter Property="Background" Value="#292F3D"/>
-            <Setter Property="Foreground" Value="#F2F4F8"/>
-            <Setter Property="BorderBrush" Value="#3A4354"/>
+            <Setter Property="Background" Value="{DynamicResource PanelBackground}"/>
+            <Setter Property="Foreground" Value="{DynamicResource MainText}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource BorderBrush}"/>
             <Setter Property="Padding" Value="14,8"/>
             <Setter Property="Margin" Value="4"/>
             <Setter Property="Cursor" Value="Hand"/>
         </Style>
         <Style TargetType="TextBox">
-            <Setter Property="Background" Value="#111722"/>
+            <Setter Property="Background" Value="{DynamicResource ControlBackground}"/>
             <Setter Property="Foreground" Value="#F2F4F8"/>
             <Setter Property="BorderBrush" Value="#3A4354"/>
             <Setter Property="Padding" Value="9,7"/>
             <Setter Property="CaretBrush" Value="White"/>
         </Style>
         <Style TargetType="ComboBox">
-            <Setter Property="Background" Value="#000000"/>
-            <Setter Property="Foreground" Value="#FFFFFF"/>
-            <Setter Property="BorderBrush" Value="#465168"/>
+            <Setter Property="Background" Value="{DynamicResource ControlBackground}"/>
+            <Setter Property="Foreground" Value="{DynamicResource MainText}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource BorderBrush}"/>
             <Setter Property="Padding" Value="6"/>
             <Setter Property="Margin" Value="4"/>
             <Setter Property="MinHeight" Value="34"/>
@@ -39,11 +44,11 @@
                         <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
                         <Style.Triggers>
                             <Trigger Property="IsHighlighted" Value="True">
-                                <Setter Property="Background" Value="#343D52"/>
+                                <Setter Property="Background" Value="{DynamicResource PanelBackground}"/>
                                 <Setter Property="Foreground" Value="#FFFFFF"/>
                             </Trigger>
                             <Trigger Property="IsSelected" Value="True">
-                                <Setter Property="Background" Value="#5146A8"/>
+                                <Setter Property="Background" Value="{DynamicResource AccentBrush}"/>
                                 <Setter Property="Foreground" Value="#FFFFFF"/>
                             </Trigger>
                         </Style.Triggers>
@@ -52,7 +57,7 @@
             </Setter>
         </Style>
         <Style TargetType="DataGridColumnHeader">
-            <Setter Property="Background" Value="#252D3B"/>
+            <Setter Property="Background" Value="{DynamicResource PanelBackground}"/>
             <Setter Property="Foreground" Value="#F2F4F8"/>
             <Setter Property="BorderBrush" Value="#3A4354"/>
             <Setter Property="BorderThickness" Value="0,0,1,1"/>
@@ -60,13 +65,13 @@
             <Setter Property="FontWeight" Value="SemiBold"/>
         </Style>
         <Style TargetType="DataGridRow">
-            <Setter Property="Background" Value="#151C28"/>
-            <Setter Property="Foreground" Value="#E8ECF4"/>
-            <Setter Property="BorderBrush" Value="#30394A"/>
+            <Setter Property="Background" Value="{DynamicResource GridRowBackground}"/>
+            <Setter Property="Foreground" Value="{DynamicResource MainText}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource BorderBrush}"/>
             <Setter Property="BorderThickness" Value="0,0,0,1"/>
             <Style.Triggers>
                 <Trigger Property="IsSelected" Value="True">
-                    <Setter Property="Background" Value="#39325F"/>
+                    <Setter Property="Background" Value="{DynamicResource AccentBrush}"/>
                     <Setter Property="Foreground" Value="White"/>
                 </Trigger>
             </Style.Triggers>
