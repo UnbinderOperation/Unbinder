@@ -4,6 +4,7 @@
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <AssemblyName>Unbinder.Core</AssemblyName>
+    <SixLaborsLicenseFile>../Unbinder.App/sixlabors.lic</SixLaborsLicenseFile>
     <RootNamespace>Unbinder</RootNamespace>
   </PropertyGroup>
   <ItemGroup>
