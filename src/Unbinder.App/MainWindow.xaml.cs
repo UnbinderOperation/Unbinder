@@ -13,6 +13,7 @@ using CUE4Parse.UE4.Versions;
 using Microsoft.Win32;
 using Unbinder.Models;
 using Unbinder.Services;
+using Unbinder.Models;
 
 namespace Unbinder;
 
@@ -33,6 +34,7 @@ public partial class MainWindow : Window
     private string? _operationKey;
     private string? _operationLabel;
     private string? _mappingFilePath;
+    private readonly GameProfileStore _profileStore = new();
 
     public MainWindow()
     {
@@ -55,6 +57,8 @@ public partial class MainWindow : Window
             catch (IOException) { }
             catch (UnauthorizedAccessException) { }
         }
+        ProfilesCombo.ItemsSource = _profileStore.LoadProfiles();
+        ThemeManager.TryApply(ThemeManager.Load(), out _);
         _operationTimer.Tick += (_, _) => UpdateOperationStatus();
     }
 
@@ -90,6 +94,72 @@ public partial class MainWindow : Window
         {
             StatusText.Text = $"Mapping selected, but its setting could not be saved: {ex.Message}";
         }
+    }
+
+    private void Themes_Click(object sender, RoutedEventArgs e)
+    {
+        var window = new ThemeSettingsWindow { Owner = this };
+        window.ShowDialog();
+    }
+
+    private void ProfilesCombo_SelectionChanged(object sender, SelectionChangedEventArgs e)
+    {
+        if (ProfilesCombo.SelectedItem is GameProfile profile)
+            ProfileNameText.Text = profile.Name;
+    }
+
+    private void SaveProfile_Click(object sender, RoutedEventArgs e)
+    {
+        var name = ProfileNameText.Text.Trim();
+        var directory = GameDirectoryText.Text.Trim();
+        if (string.IsNullOrWhiteSpace(name) || string.IsNullOrWhiteSpace(directory) || !Directory.Exists(directory) ||
+            EngineVersionCombo.SelectedItem is not ComboBoxItem engineItem || engineItem.Tag is not string engineTag)
+        {
+            MessageBox.Show(this, "Enter a profile name, choose a valid game directory, and select the Unreal Engine version first.", "Unbinder - Game profile", MessageBoxButton.OK, MessageBoxImage.Information);
+            return;
+        }
+
+        var profile = new GameProfile(name, directory, engineTag, _mappingFilePath);
+        try
+        {
+            var profiles = _profileStore.SaveProfile(profile);
+            ProfilesCombo.ItemsSource = profiles;
+            ProfilesCombo.SelectedItem = profiles.FirstOrDefault(item => string.Equals(item.Name, name, StringComparison.OrdinalIgnoreCase));
+            StatusText.Text = $"Saved game profile '{name}'. It stores the game path and settings, not a duplicate copy of the game files.";
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or System.Text.Json.JsonException)
+        {
+            MessageBox.Show(this, $"Could not save game profile.\n{ex.Message}", "Unbinder - Profile error", MessageBoxButton.OK, MessageBoxImage.Error);
+        }
+    }
+
+    private void LoadProfile_Click(object sender, RoutedEventArgs e)
+    {
+        if (ProfilesCombo.SelectedItem is not GameProfile profile)
+            return;
+        GameDirectoryText.Text = profile.GameDirectory;
+        _mappingFilePath = profile.MappingFilePath;
+        MappingFileText.Text = string.IsNullOrWhiteSpace(_mappingFilePath) ? "No mapping file selected" : _mappingFilePath;
+        for (var index = 0; index < EngineVersionCombo.Items.Count; index++)
+        {
+            if (EngineVersionCombo.Items[index] is ComboBoxItem item && string.Equals(item.Tag?.ToString(), profile.EngineVersion, StringComparison.OrdinalIgnoreCase))
+            {
+                EngineVersionCombo.SelectedIndex = index;
+                break;
+            }
+        }
+        StatusText.Text = $"Loaded profile '{profile.Name}'. Review its directory/version, then scan.";
+    }
+
+    private void DeleteProfile_Click(object sender, RoutedEventArgs e)
+    {
+        if (ProfilesCombo.SelectedItem is not GameProfile profile)
+            return;
+        if (MessageBox.Show(this, $"Delete profile '{profile.Name}'? This will not delete any game files.", "Unbinder - Delete profile", MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes)
+            return;
+        ProfilesCombo.ItemsSource = _profileStore.DeleteProfile(profile.Name);
+        ProfileNameText.Clear();
+        StatusText.Text = $"Deleted profile '{profile.Name}'. Game files were not touched.";
     }
 
     private void TryDemo_Click(object sender, RoutedEventArgs e)
