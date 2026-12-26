@@ -25,6 +25,7 @@ Early access / active development. Archive browsing, package inspection, CSV rep
 - Texture decoding and preview.
 - Static and skeletal mesh preview/export.
 - Blender-friendly export workflows.
+- MacOS Support
 
 ## Requirements
 - Windows 10/11 x64
