@@ -26,9 +26,12 @@ public partial class ThemeSettingsWindow : Window
         BackgroundImagePath.Text = theme.BackgroundImagePath ?? string.Empty;
         ImageModeCombo.SelectedValue = theme.BackgroundImageMode ?? "Fill";
         AnimateGifCheck.IsChecked = theme.AnimateGif;
+        PanelImagePath.Text = theme.PanelImagePath ?? string.Empty;
+        UiOpacitySlider.Value = Math.Clamp(theme.UiOpacity, 0.35, 1.0);
+        UpdateOpacityLabel();
     }
 
-    private ThemeSettings ReadSettings() => new(BackgroundColor.Text.Trim(), PanelColor.Text.Trim(), TextColor.Text.Trim(), MutedColor.Text.Trim(), AccentColor.Text.Trim(), ControlColor.Text.Trim(), BorderColor.Text.Trim(), AutoContrastCheck.IsChecked == true, BackgroundImagePath.Text.Trim(), ImageModeCombo.SelectedValue as string ?? "Fill", AnimateGifCheck.IsChecked == true);
+    private ThemeSettings ReadSettings() => new(BackgroundColor.Text.Trim(), PanelColor.Text.Trim(), TextColor.Text.Trim(), MutedColor.Text.Trim(), AccentColor.Text.Trim(), ControlColor.Text.Trim(), BorderColor.Text.Trim(), AutoContrastCheck.IsChecked == true, BackgroundImagePath.Text.Trim(), ImageModeCombo.SelectedValue as string ?? "Fill", AnimateGifCheck.IsChecked == true, PanelImagePath.Text.Trim(), UiOpacitySlider.Value);
     private void DarkPreset_Click(object sender, RoutedEventArgs e) => LoadSettings(ThemeSettings.Default);
     private void LightPreset_Click(object sender, RoutedEventArgs e) => LoadSettings(ThemeSettings.Light);
     private void MidnightPreset_Click(object sender, RoutedEventArgs e) => LoadSettings(ThemeSettings.Midnight);
@@ -43,6 +46,17 @@ public partial class ThemeSettingsWindow : Window
         if (dialog.ShowDialog(this) == true) BackgroundImagePath.Text = dialog.FileName;
     }
     private void ClearImage_Click(object sender, RoutedEventArgs e) => BackgroundImagePath.Text = string.Empty;
+    private void ChoosePanelImage_Click(object sender, RoutedEventArgs e)
+    {
+        var dialog = new OpenFileDialog { Title = "Choose panel background image", Filter = "Images|*.png;*.jpg;*.jpeg|PNG|*.png|JPEG|*.jpg;*.jpeg", CheckFileExists = true };
+        if (dialog.ShowDialog(this) == true) PanelImagePath.Text = dialog.FileName;
+    }
+    private void ClearPanelImage_Click(object sender, RoutedEventArgs e) => PanelImagePath.Text = string.Empty;
+    private void UiOpacitySlider_ValueChanged(object sender, RoutedPropertyChangedEventArgs<double> e) => UpdateOpacityLabel();
+    private void UpdateOpacityLabel()
+    {
+        if (UiOpacityLabel != null) UiOpacityLabel.Text = $"{UiOpacitySlider.Value:P0} opacity";
+    }
     private void PickBackgroundColor_Click(object sender, RoutedEventArgs e) => PickColor(BackgroundColor);
     private void PickPanelColor_Click(object sender, RoutedEventArgs e) => PickColor(PanelColor);
     private void PickTextColor_Click(object sender, RoutedEventArgs e) => PickColor(TextColor);
