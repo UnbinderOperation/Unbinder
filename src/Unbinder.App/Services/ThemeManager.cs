@@ -44,6 +44,7 @@ public static class ThemeManager
             SetBrush(resources, "AccentBrush", accent);
             SetBrush(resources, "ControlBackground", control);
             SetBrush(resources, "BorderBrush", border);
+            resources["ViewportBackgroundColor"] = control;
             var normalized = theme with { Background = Hex(background), Panel = Hex(panel), Text = Hex(text), MutedText = Hex(muted), Accent = Hex(accent), Control = Hex(control), Border = Hex(border) };
             Directory.CreateDirectory(Path.GetDirectoryName(SettingsPath)!);
             File.WriteAllText(SettingsPath, JsonSerializer.Serialize(normalized, Options));

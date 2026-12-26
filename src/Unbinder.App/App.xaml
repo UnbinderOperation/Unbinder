@@ -13,6 +13,7 @@
         <SolidColorBrush x:Key="GridBackground" Color="#111722"/>
         <SolidColorBrush x:Key="GridRowBackground" Color="#151C28"/>
         <SolidColorBrush x:Key="GridAlternateBackground" Color="#1B2432"/>
+        <Color x:Key="ViewportBackgroundColor">#0C111A</Color>
         <Style TargetType="Button">
             <Setter Property="Background" Value="{DynamicResource PanelBackground}"/>
             <Setter Property="Foreground" Value="{DynamicResource MainText}"/>
