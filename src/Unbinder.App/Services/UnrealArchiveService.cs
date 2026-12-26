@@ -185,26 +185,17 @@ public sealed class UnrealArchiveService : IDisposable
         string virtualPath,
         MappingException mappingException)
     {
-        string packageName = Path.GetFileNameWithoutExtension(virtualPath);
-        try
-        {
-            using var reader = provider[virtualPath].CreateReader();
-            packageName = IoPackage.GetIoPackageName(reader);
-        }
-        catch (Exception headerException)
-        {
-            // Preserve the original mapping diagnosis, but include why the raw
-            // header fallback could not identify the package.
-            throw new InvalidDataException(
-                $"Package inspection requires property mappings. Header-only fallback also failed: {headerException.Message}",
-                mappingException);
-        }
-
+        // Do not call IoPackage.GetIoPackageName here. That helper parses a
+        // UE5 Zen package summary; it is not a generic header reader for UE4
+        // IoStore packages. On UE4.26 packages it can read past the end of the
+        // archive. Until a version-aware metadata reader is available, identify
+        // the package from its virtual path and report the mapping limitation.
+        var packageName = Path.GetFileNameWithoutExtension(virtualPath);
         var isLevel = string.Equals(
             Path.GetExtension(virtualPath), ".umap", StringComparison.OrdinalIgnoreCase);
         var note = isLevel
-            ? "Level package header and package name were read. Export names, classes, references, and properties are not available without a compatible .usmap mapping."
-            : "Package header and package name were read. Export names, classes, references, and properties are not available without a compatible .usmap mapping.";
+            ? "Level package identified from its virtual path only. Export names, classes, references, and properties could not be read because this cooked package requires compatible property mappings."
+            : "Package identified from its virtual path only. Export names, classes, references, and properties could not be read because this cooked package requires compatible property mappings.";
 
         return new PackageInspectionResult(
             packageName,
