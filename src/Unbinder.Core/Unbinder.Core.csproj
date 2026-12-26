@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AssemblyName>Unbinder.Core</AssemblyName>
+    <RootNamespace>Unbinder</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="CUE4Parse" Version="1.2.2.202612" />
+    <PackageReference Include="CUE4Parse-Conversion" Version="1.2.2.202612" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="../Unbinder.App/Models/AssetFileEntry.cs" Link="Models/AssetFileEntry.cs" />
+    <Compile Include="../Unbinder.App/Models/GameProfile.cs" Link="Models/GameProfile.cs" />
+    <Compile Include="../Unbinder.App/Models/PackageInspectionResult.cs" Link="Models/PackageInspectionResult.cs" />
+    <Compile Include="../Unbinder.App/Models/MeshPreviewExportResult.cs" Link="Models/MeshPreviewExportResult.cs" />
+    <Compile Include="../Unbinder.App/Services/UnrealArchiveService.cs" Link="Services/UnrealArchiveService.cs" />
+  </ItemGroup>
+</Project>
