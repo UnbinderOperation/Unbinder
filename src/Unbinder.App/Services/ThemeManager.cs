@@ -3,10 +3,12 @@ using System.IO;
 using System.Text.Json;
 using System.Windows;
 using System.Windows.Media;
+using System.Windows.Media.Imaging;
+using System.Windows.Threading;
 
 namespace Unbinder.Services;
 
-public sealed record ThemeSettings(string Background, string Panel, string Text, string MutedText, string Accent, string Control, string Border, bool AutoContrast = true)
+public sealed record ThemeSettings(string Background, string Panel, string Text, string MutedText, string Accent, string Control, string Border, bool AutoContrast = true, string? BackgroundImagePath = null, string BackgroundImageMode = "Fill", bool AnimateGif = true)
 {
     public static ThemeSettings Default => new("#10131A", "#191E29", "#F2F4F8", "#9AA4B5", "#8B7CFF", "#111722", "#3A4354");
     public static ThemeSettings Light => new("#F4F6FA", "#FFFFFF", "#171B24", "#5B6472", "#5D4AE8", "#E9EDF4", "#C7CFDA");
@@ -17,6 +19,9 @@ public static class ThemeManager
 {
     private static readonly string SettingsPath = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Unbinder", "theme.json");
     private static readonly JsonSerializerOptions Options = new() { WriteIndented = true };
+    private static DispatcherTimer? _gifTimer;
+    private static BitmapFrame[] _gifFrames = Array.Empty<BitmapFrame>();
+    private static int _gifFrameIndex;
 
     public static ThemeSettings Load()
     {
@@ -37,7 +42,7 @@ public static class ThemeManager
             var control = Parse(theme.Control);
             var border = Parse(theme.Border);
             var resources = Application.Current.Resources;
-            SetBrush(resources, "WindowBackground", background);
+            ApplyBackground(resources, background, theme);
             SetBrush(resources, "PanelBackground", panel);
             SetBrush(resources, "MainText", text);
             SetBrush(resources, "MutedText", muted);
@@ -45,7 +50,7 @@ public static class ThemeManager
             SetBrush(resources, "ControlBackground", control);
             SetBrush(resources, "BorderBrush", border);
             resources["ViewportBackgroundColor"] = control;
-            var normalized = theme with { Background = Hex(background), Panel = Hex(panel), Text = Hex(text), MutedText = Hex(muted), Accent = Hex(accent), Control = Hex(control), Border = Hex(border) };
+            var normalized = theme with { Background = Hex(background), Panel = Hex(panel), Text = Hex(text), MutedText = Hex(muted), Accent = Hex(accent), Control = Hex(control), Border = Hex(border), BackgroundImageMode = theme.BackgroundImageMode ?? "Fill" };
             Directory.CreateDirectory(Path.GetDirectoryName(SettingsPath)!);
             File.WriteAllText(SettingsPath, JsonSerializer.Serialize(normalized, Options));
             error = "Theme applied and saved.";
@@ -55,6 +60,68 @@ public static class ThemeManager
         {
             error = ex.Message;
             return false;
+        }
+    }
+
+    private static void ApplyBackground(ResourceDictionary resources, Color color, ThemeSettings theme)
+    {
+        _gifTimer?.Stop();
+        _gifTimer = null;
+        _gifFrames = Array.Empty<BitmapFrame>();
+        _gifFrameIndex = 0;
+        var path = theme.BackgroundImagePath?.Trim();
+        if (string.IsNullOrWhiteSpace(path) || !File.Exists(path))
+        {
+            resources["WindowBackground"] = new SolidColorBrush(color);
+            return;
+        }
+        var stretch = theme.BackgroundImageMode switch
+        {
+            "Fit" => Stretch.Uniform,
+            "Stretch" => Stretch.Fill,
+            "Center" => Stretch.None,
+            _ => Stretch.UniformToFill
+        };
+        BitmapSource image;
+        if (string.Equals(Path.GetExtension(path), ".gif", StringComparison.OrdinalIgnoreCase))
+        {
+            var decoder = new GifBitmapDecoder(new Uri(path), BitmapCreateOptions.PreservePixelFormat, BitmapCacheOption.OnLoad);
+            if (theme.AnimateGif && decoder.Frames.Count > 1)
+            {
+                _gifFrames = decoder.Frames.ToArray();
+                image = _gifFrames[0];
+            }
+            else image = decoder.Frames[0];
+        }
+        else
+        {
+            var bitmap = new BitmapImage();
+            bitmap.BeginInit();
+            bitmap.UriSource = new Uri(path);
+            bitmap.CacheOption = BitmapCacheOption.OnLoad;
+            bitmap.CreateOptions = BitmapCreateOptions.IgnoreImageCache;
+            bitmap.EndInit();
+            bitmap.Freeze();
+            image = bitmap;
+        }
+        var brush = new ImageBrush(image) { Stretch = stretch };
+        if (string.Equals(theme.BackgroundImageMode, "Tile", StringComparison.OrdinalIgnoreCase))
+        {
+            brush.Stretch = Stretch.None;
+            brush.TileMode = TileMode.Tile;
+            brush.Viewport = new Rect(0, 0, image.PixelWidth, image.PixelHeight);
+            brush.ViewportUnits = BrushMappingMode.Absolute;
+        }
+        resources["WindowBackground"] = brush;
+        if (_gifFrames.Length > 1)
+        {
+            _gifTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(100) };
+            _gifTimer.Tick += (_, _) =>
+            {
+                _gifFrameIndex = (_gifFrameIndex + 1) % _gifFrames.Length;
+                resources["WindowBackground"] = new ImageBrush(_gifFrames[_gifFrameIndex]) { Stretch = stretch };
+            };
+            _gifTimer.Start();
         }
     }
 
