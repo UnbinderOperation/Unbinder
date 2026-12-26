@@ -23,13 +23,15 @@ jobs:
         run: dotnet publish src/Unbinder.Desktop/Unbinder.Desktop.csproj --configuration Release --runtime osx-arm64 --self-contained true -p:UseAppHost=true --output artifacts/publish/osx-arm64
       - name: Assemble macOS application bundle
         shell: bash
+        env:
+          RUN_NUMBER: $RUN_NUMBER
         run: |
           set -euo pipefail
           APP_DIR="artifacts/Unbinder.app"
           mkdir -p "$APP_DIR/Contents/MacOS" "$APP_DIR/Contents/Resources"
           cp -a artifacts/publish/osx-arm64/. "$APP_DIR/Contents/MacOS/"
           chmod +x "$APP_DIR/Contents/MacOS/Unbinder.Desktop"
-          cat > "$APP_DIR/Contents/Info.plist" <<'PLIST'
+          cat > "$APP_DIR/Contents/Info.plist" <<PLIST
           <?xml version="1.0" encoding="UTF-8"?>
           <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
           <plist version="1.0">
