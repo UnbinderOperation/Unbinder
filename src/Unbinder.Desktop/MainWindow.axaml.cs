@@ -36,7 +36,7 @@ public partial class MainWindow : Window
         EngineVersionCombo.SelectedItem = _engineOptions[8];
         FilesList.ItemsSource = _visibleFiles;
         ProfilesCombo.ItemsSource = _profiles;
-        ProfilesCombo.ItemTemplate = new FuncDataTemplate<GameProfile>((profile, _) => new TextBlock { Text = profile.Name });
+        ProfilesCombo.ItemTemplate = new FuncDataTemplate<GameProfile>((profile, _) => new TextBlock { Text = profile?.Name ?? string.Empty });
         LoadProfiles();
         Closed += (_, _) => _archiveService.Dispose();
     }
@@ -150,7 +150,24 @@ public partial class MainWindow : Window
 
     private void LoadProfiles()
     {
-        try { if (File.Exists(ProfileFilePath)) _profiles.AddRange(JsonSerializer.Deserialize<List<GameProfile>>(File.ReadAllText(ProfileFilePath)) ?? new()); }
+        try
+        {
+            if (!File.Exists(ProfileFilePath)) return;
+
+            var savedProfiles = JsonSerializer.Deserialize<List<GameProfile?>>(File.ReadAllText(ProfileFilePath));
+            if (savedProfiles is null) return;
+
+            foreach (var profile in savedProfiles)
+            {
+                if (profile is not null &&
+                    !string.IsNullOrWhiteSpace(profile.Name) &&
+                    !string.IsNullOrWhiteSpace(profile.GameDirectory) &&
+                    !string.IsNullOrWhiteSpace(profile.EngineVersion))
+                {
+                    _profiles.Add(profile);
+                }
+            }
+        }
         catch (Exception ex) when (ex is IOException or JsonException) { StatusText.Text = $"Could not load saved profiles: {ex.Message}"; }
     }
 
