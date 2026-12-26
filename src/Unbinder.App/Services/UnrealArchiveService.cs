@@ -362,35 +362,22 @@ public sealed class UnrealArchiveService : IDisposable
                 throw new InvalidOperationException(
                     "The package loaded, but it contains no supported UTexture exports.");
 
-            var successful = 0;
-            var failures = new List<string>();
+            var session = new ExportSession();
             foreach (var texture in textures)
-            {
-                try
-                {
-                    var bytes = DecodeTexturePng(texture);
-                    if (bytes is null || bytes.Length == 0)
-                    {
-                        failures.Add($"{texture.Name}: decoder returned no image data");
-                        continue;
-                    }
+                session.Add(texture);
 
-                    var fileName = MakeSafeFileName(texture.Name.ToString()) + ".png";
-                    var outputPath = Path.Combine(outputDirectory, fileName);
-                    await File.WriteAllBytesAsync(outputPath, bytes).ConfigureAwait(false);
-                    successful++;
-                }
-                catch (Exception ex)
-                {
-                    failures.Add($"{texture.Name}: {ex.GetType().Name}: {ex.Message}");
-                }
-            }
-
+            var results = await session.RunAsync(
+                outputDirectory, CreateTextureExportOptions()).ConfigureAwait(false);
+            var successful = results.Count(item => item.Success);
             if (successful == 0)
+            {
+                var details = results.Select(item => item.Exception?.Message)
+                    .Where(message => !string.IsNullOrWhiteSpace(message))
+                    .Take(5);
                 throw new InvalidOperationException(
-                    "No textures could be decoded. " +
-                    (failures.Count == 0 ? "The package contains no decodable texture data." :
-                        string.Join(Environment.NewLine, failures.Take(5))));
+                    "CUE4Parse could not export any textures. " +
+                    string.Join(Environment.NewLine, details));
+            }
 
             return successful;
         }
@@ -421,25 +408,31 @@ public sealed class UnrealArchiveService : IDisposable
                 Path.GetTempPath(), "Unbinder", "Preview", Guid.NewGuid().ToString("N"));
             Directory.CreateDirectory(_previewDirectory);
 
-            try
-            {
-                var bytes = DecodeTexturePng(texture);
-                if (bytes is null || bytes.Length == 0)
-                    throw new InvalidDataException(
-                        $"CUE4Parse returned no decoded pixel data for texture '{texture.Name}'.");
+            var session = new ExportSession();
+            session.Add(texture);
+            var results = await session.RunAsync(
+                _previewDirectory, CreateTextureExportOptions()).ConfigureAwait(false);
 
-                var outputPath = Path.Combine(
-                    _previewDirectory, MakeSafeFileName(texture.Name.ToString()) + ".png");
-                await File.WriteAllBytesAsync(outputPath, bytes).ConfigureAwait(false);
-                return outputPath;
-            }
-            catch (Exception ex) when (ex is not OperationCanceledException)
+            var result = results.FirstOrDefault(item => item.Success);
+            var outputPath = result?.DiskFilePaths?.FirstOrDefault(File.Exists)
+                ?? Directory.EnumerateFiles(
+                    _previewDirectory, "*.png", SearchOption.AllDirectories).FirstOrDefault();
+
+            if (outputPath is null)
             {
+                var detail = result?.Exception?.Message
+                    ?? "The exporter did not produce a PNG file.";
                 throw new InvalidOperationException(
-                    $"Texture '{texture.Name}' was loaded, but its image data could not be decoded. " +
-                    $"Engine profile: {EngineVersion}; texture platform: {new VersionContainer(EngineVersion).Platform}. " +
-                    $"Decoder error: {ex.GetType().Name}: {ex.Message}", ex);
+                    $"Texture '{texture.Name}' was loaded, but export failed: {detail}");
             }
+
+            return outputPath;
+        }
+        catch (MappingException ex)
+        {
+            throw new InvalidOperationException(
+                "This cooked package uses unversioned properties and cannot be deserialized without a compatible .usmap mapping file. " +
+                "Select a mapping file in Unbinder's main window, then scan the archives again.", ex);
         }
         finally
         {
@@ -461,24 +454,6 @@ public sealed class UnrealArchiveService : IDisposable
                 "Select a mapping file in Unbinder's main window, then scan the archives again.",
                 ex);
         }
-    }
-
-    private byte[]? DecodeTexturePng(UTexture texture)
-    {
-        var bitmap = texture.Decode(new VersionContainer(EngineVersion).Platform);
-        if (bitmap is null)
-            return null;
-
-        using (bitmap)
-            return bitmap.Encode(ETextureFormat.Png, false, out _);
-    }
-
-    private static string MakeSafeFileName(string name)
-    {
-        var invalid = Path.GetInvalidFileNameChars();
-        var safe = new string(name.Select(character =>
-            invalid.Contains(character) ? '_' : character).ToArray()).Trim();
-        return string.IsNullOrWhiteSpace(safe) ? "Texture" : safe;
     }
 
     public async Task<string?> PreviewMaterialTextureAsync(string virtualPath, string meshName, string textureName)
