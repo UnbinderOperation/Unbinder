@@ -1,4 +1,4 @@
-<Window xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+<Window xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:models="using:Unbinder.Models"
         x:Class="Unbinder.MainWindow" Title="Unbinder" Width="1280" Height="820" MinWidth="920" MinHeight="620"
         Background="#10141C" WindowStartupLocation="CenterScreen">
   <Grid RowDefinitions="Auto,Auto,*" Margin="18" RowSpacing="12">
@@ -21,7 +21,7 @@
       <Grid RowDefinitions="Auto,Auto" ColumnDefinitions="*,220,Auto,Auto" ColumnSpacing="8" RowSpacing="9">
         <StackPanel Grid.Row="0" Spacing="4">
           <TextBlock Text="GAME DIRECTORY" FontSize="10" FontWeight="Bold" Foreground="#9AA8BA"/>
-          <TextBox x:Name="GameDirectoryText" IsReadOnly="True" Watermark="Choose a local Unreal game directory"/>
+          <TextBox x:Name="GameDirectoryText" IsReadOnly="True" PlaceholderText="Choose a local Unreal game directory"/>
         </StackPanel>
         <StackPanel Grid.Row="0" Grid.Column="1" Spacing="4">
           <TextBlock Text="ENGINE VERSION" FontSize="10" FontWeight="Bold" Foreground="#9AA8BA"/>
@@ -35,7 +35,7 @@
           <Button x:Name="BrowseMappingsButton" Grid.Column="2" Content="Browse .usmap…" Click="BrowseMappings_Click"/>
           <TextBox x:Name="ProfileNameText" Grid.Column="3" Watermark="Profile name"/>
           <ComboBox x:Name="ProfilesCombo" Grid.Column="4" ToolTip.Tip="Saved game profiles" SelectionChanged="ProfilesCombo_SelectionChanged">
-            <ComboBox.ItemTemplate><DataTemplate><TextBlock Text="{Binding Name}"/></DataTemplate></ComboBox.ItemTemplate>
+            <ComboBox.ItemTemplate><DataTemplate x:DataType="models:GameProfile"><TextBlock Text="{Binding Name}"/></DataTemplate></ComboBox.ItemTemplate>
           </ComboBox>
           <Button Grid.Column="5" Content="Save profile" Click="SaveProfile_Click"/>
           <Button Grid.Column="6" Content="Delete" Click="DeleteProfile_Click"/>
@@ -63,7 +63,7 @@
               <TextBlock x:Name="FileCountText" Grid.Column="2" Text="0 files" Foreground="#9AA8BA" VerticalAlignment="Center"/>
             </Grid>
             <ListBox x:Name="FilesList" Grid.Row="1" Background="#111720" SelectionChanged="FilesList_SelectionChanged" DoubleTapped="FilesList_DoubleTapped">
-              <ListBox.ItemTemplate><DataTemplate>
+              <ListBox.ItemTemplate><DataTemplate x:DataType="models:AssetFileEntry">
                 <Grid ColumnDefinitions="*,120,90" ColumnSpacing="8" Margin="4,3">
                   <TextBlock Text="{Binding VirtualPath}" Foreground="#E7EDF5" TextTrimming="CharacterEllipsis"/>
                   <TextBlock Grid.Column="1" Text="{Binding Category}" Foreground="#AAB8C9"/>
