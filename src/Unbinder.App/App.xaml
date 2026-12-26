@@ -4,7 +4,8 @@
              StartupUri="MainWindow.xaml">
     <Application.Resources>
         <SolidColorBrush x:Key="WindowBackground" Color="#10131A"/>
-        <SolidColorBrush x:Key="PanelBackground" Color="#191E29"/>\n        <SolidColorBrush x:Key="OuterFrameBackground" Color="#191E29"/>
+        <SolidColorBrush x:Key="PanelBackground" Color="#191E29"/>
+        <SolidColorBrush x:Key="OuterFrameBackground" Color="#191E29"/>
         <SolidColorBrush x:Key="AccentBrush" Color="#8B7CFF"/>
         <SolidColorBrush x:Key="MainText" Color="#F2F4F8"/>
         <SolidColorBrush x:Key="MutedText" Color="#9AA4B5"/>
