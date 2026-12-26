@@ -1,5 +1,6 @@
 using System;
 using System.IO;
+using System.Numerics;
 using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
@@ -19,6 +20,7 @@ public partial class MeshPreviewWindow : Window
     private readonly string _virtualPath;
     private readonly string _meshName;
     private int _texturePreviewRequestId;
+    private bool _isDemoPreview;
 
     public MeshPreviewWindow(
         MeshPreviewExportResult preview,
@@ -30,6 +32,7 @@ public partial class MeshPreviewWindow : Window
         _modelPath = preview.ModelPath;
         _meshName = meshName;
         _virtualPath = virtualPath;
+        _isDemoPreview = virtualPath.StartsWith("DEMO/", StringComparison.OrdinalIgnoreCase);
         _archiveService = archiveService;
         MeshNameText.Text = meshName;
         Title = $"Unbinder - {meshName}";
@@ -116,7 +119,25 @@ public partial class MeshPreviewWindow : Window
     {
         try
         {
-            MeshStatusText.Text = "Loading exported mesh into the 3D viewport...";
+            MeshStatusText.Text = _isDemoPreview
+                ? "Building the built-in demo cube..."
+                : "Loading exported mesh into the 3D viewport...";
+
+            if (_isDemoPreview)
+            {
+                var builder = new MeshBuilder();
+                builder.AddBox(Vector3.Zero, 2, 2, 2);
+                var cube = new MeshGeometryModel3D
+                {
+                    Geometry = builder.ToMeshGeometry3D(),
+                    Material = PhongMaterials.Silver
+                };
+                MeshViewport.Items.Add(cube);
+                MeshViewport.ZoomExtents();
+                MeshStatusText.Text = "Demo cube loaded. Drag to orbit, right-drag to pan, and use the mouse wheel to zoom.";
+                return;
+            }
+
             var scene = await Task.Run(() => new Importer().Load(_modelPath));
             if (scene?.Root is null)
                 throw new InvalidOperationException("The mesh importer did not return a scene.");

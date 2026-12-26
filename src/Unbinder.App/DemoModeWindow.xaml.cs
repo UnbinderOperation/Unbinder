@@ -89,18 +89,8 @@ public partial class DemoModeWindow : Window
         {
             var directory = Path.Combine(Path.GetTempPath(), "Unbinder", "Demo");
             Directory.CreateDirectory(directory);
-            var modelPath = Path.Combine(directory, "DemoCube.obj");
-            var materialPath = Path.Combine(directory, "DemoCube.mtl");
-            File.WriteAllText(materialPath,
-                "newmtl DemoMaterial\nKa 0.15 0.15 0.18\nKd 0.45 0.55 0.78\nKs 0.25 0.25 0.25\nNs 24\n");
-            File.WriteAllText(modelPath,
-                "mtllib DemoCube.mtl\n" +
-                "o DemoCube\n" +
-                "v -1 -1 -1\nv 1 -1 -1\nv 1 1 -1\nv -1 1 -1\n" +
-                "v -1 -1 1\nv 1 -1 1\nv 1 1 1\nv -1 1 1\n" +
-                "usemtl DemoMaterial\n" +
-                "f 1 2 3 4\nf 5 8 7 6\nf 1 5 6 2\n" +
-                "f 2 6 7 3\nf 3 7 8 4\nf 5 1 4 8\n");
+            // Demo geometry is generated directly in HelixToolkit; no temporary OBJ or Assimp import is needed.
+            var modelPath = Path.Combine(directory, "DemoCube.demo");
 
             var preview = new MeshPreviewExportResult(
                 modelPath,
