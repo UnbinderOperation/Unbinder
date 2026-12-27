@@ -140,7 +140,7 @@ public static class ThemeManager
 
     private static void ApplyPanelBackground(ResourceDictionary resources, Color color, double opacity)
     {
-        // The smaller cards remain fully opaque; only the outer frame gets the transparency setting.
+        // Apply the shared container opacity to foreground panels and frame surfaces.
         resources["PanelBackground"] = new SolidColorBrush(color) { Opacity = Math.Clamp(opacity, 0.0, 1.0) };
     }
 
@@ -162,7 +162,7 @@ public static class ThemeManager
         {
             brush = new SolidColorBrush(color);
         }
-        brush.Opacity = Math.Clamp(theme.UiOpacity, 0.0, 1.0) * Math.Clamp(theme.ContainerOpacity, 0.0, 1.0);
+        brush.Opacity = Math.Clamp(theme.UiOpacity, 0.0, 1.0);
         resources["OuterFrameBackground"] = brush;
     }
 
@@ -171,7 +171,7 @@ public static class ThemeManager
     private static void SetBrush(ResourceDictionary resources, string key, Color color, double opacity = 1.0)
     {
         // WPF resource brushes may be frozen (read-only). Replace the resource instead of mutating it.
-        resources[key] = new SolidColorBrush(color) { Opacity = Math.Clamp(opacity, 0.35, 1.0) };
+        resources[key] = new SolidColorBrush(color) { Opacity = Math.Clamp(opacity, 0.0, 1.0) };
     }
     private static Color ContrastText(Color background)
     {
