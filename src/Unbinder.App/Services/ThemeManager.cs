@@ -29,7 +29,13 @@ public static class ThemeManager
         catch { return ThemeSettings.Default; }
     }
 
-    public static bool TryApply(ThemeSettings theme, out string error)
+    public static bool TryApply(ThemeSettings theme, out string error) =>
+        TryApplyInternal(theme, save: true, out error);
+
+    public static bool TryPreview(ThemeSettings theme, out string error) =>
+        TryApplyInternal(theme, save: false, out error);
+
+    private static bool TryApplyInternal(ThemeSettings theme, bool save, out string error)
     {
         error = string.Empty;
         try
@@ -51,10 +57,13 @@ public static class ThemeManager
             SetBrush(resources, "ControlBackground", control);
             SetBrush(resources, "BorderBrush", border);
             resources["ViewportBackgroundColor"] = control;
-            var normalized = theme with { Background = Hex(background), Panel = Hex(panel), Text = Hex(text), MutedText = Hex(muted), Accent = Hex(accent), Control = Hex(control), Border = Hex(border), BackgroundImageMode = theme.BackgroundImageMode ?? "Fill", UiOpacity = Math.Clamp(theme.UiOpacity, 0.35, 1.0) };
-            Directory.CreateDirectory(Path.GetDirectoryName(SettingsPath)!);
-            File.WriteAllText(SettingsPath, JsonSerializer.Serialize(normalized, Options));
-            error = "Theme applied and saved.";
+            var normalized = theme with { Background = Hex(background), Panel = Hex(panel), Text = Hex(text), MutedText = Hex(muted), Accent = Hex(accent), Control = Hex(control), Border = Hex(border), BackgroundImageMode = theme.BackgroundImageMode ?? "Fill", UiOpacity = Math.Clamp(theme.UiOpacity, 0.0, 1.0) };
+            if (save)
+            {
+                Directory.CreateDirectory(Path.GetDirectoryName(SettingsPath)!);
+                File.WriteAllText(SettingsPath, JsonSerializer.Serialize(normalized, Options));
+            }
+            error = save ? "Theme applied and saved." : "Theme preview applied.";
             return true;
         }
         catch (Exception ex)
@@ -150,7 +159,7 @@ public static class ThemeManager
         {
             brush = new SolidColorBrush(color);
         }
-        brush.Opacity = Math.Clamp(theme.UiOpacity, 0.35, 1.0);
+        brush.Opacity = Math.Clamp(theme.UiOpacity, 0.0, 1.0);
         resources["OuterFrameBackground"] = brush;
     }
 
