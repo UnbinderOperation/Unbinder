@@ -23,7 +23,7 @@
                 <TextBlock Text="{DynamicResource Description}" Foreground="{StaticResource MainText}" FontSize="12" TextWrapping="Wrap" MaxWidth="680" Margin="0,5,0,0"/>
             </StackPanel>
         </DockPanel>
-        <Border Grid.Row="1" Background="{StaticResource PanelBackground}" CornerRadius="8" Padding="12" Margin="0,0,0,12">
+        <Border Grid.Row="1" Background="{DynamicResource PanelBackground}" CornerRadius="8" Padding="12" Margin="0,0,0,12">
             <Grid>
                 <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
                 <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="190"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
@@ -54,7 +54,7 @@
         </Border>
         <Border Grid.Row="2" Background="{DynamicResource OuterFrameBackground}" CornerRadius="10" Padding="8">
             <Grid Margin="8"><Grid.ColumnDefinitions><ColumnDefinition Width="300"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
-            <Border Grid.Column="0" Background="{StaticResource PanelBackground}" CornerRadius="8" Padding="12" Margin="0,0,10,0">
+            <Border Grid.Column="0" Background="{DynamicResource PanelBackground}" CornerRadius="8" Padding="12" Margin="0,0,10,0">
                 <DockPanel><StackPanel DockPanel.Dock="Top">
                     <TextBlock Text="{DynamicResource Library}" FontWeight="Bold" FontSize="13" Margin="2,2,2,10"/>
                     <TextBlock x:Name="ArchiveSummary" Text="{DynamicResource NoDirectoryScanned}" Foreground="{StaticResource MutedText}" TextWrapping="Wrap" Margin="2,0,2,12"/>
@@ -63,11 +63,11 @@
                 </StackPanel><StackPanel>
                     <TextBlock Text="{DynamicResource TexturePreview}" FontWeight="Bold" FontSize="11" Foreground="{StaticResource MutedText}" Margin="0,0,0,8"/>
                     <ComboBox x:Name="TextureSelectorCombo" IsEnabled="False" Margin="0,0,0,8" ToolTip="{DynamicResource ChooseTextureTooltip}" SelectionChanged="TextureSelectorCombo_SelectionChanged"/>
-                    <Border Background="{StaticResource ControlBackground}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="5" MinHeight="220" Padding="6"><Image x:Name="TexturePreviewImage" Stretch="Uniform" MaxHeight="280"/></Border>
+                    <Border Background="{DynamicResource ControlBackground}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="5" MinHeight="220" Padding="6"><Image x:Name="TexturePreviewImage" Stretch="Uniform" MaxHeight="280"/></Border>
                     <TextBlock x:Name="TexturePreviewStatus" Text="{DynamicResource SelectPackageTexture}" Foreground="{StaticResource MutedText}" TextWrapping="Wrap" FontSize="11" Margin="0,8,0,0"/>
                 </StackPanel></DockPanel>
             </Border>
-            <Border Grid.Column="1" Background="{StaticResource PanelBackground}" CornerRadius="8" Padding="12">
+            <Border Grid.Column="1" Background="{DynamicResource PanelBackground}" CornerRadius="8" Padding="12">
                 <DockPanel><StackPanel DockPanel.Dock="Top">
                     <DockPanel Margin="2,0,2,10"><TextBlock Text="{DynamicResource VirtualFileIndex}" FontWeight="Bold" FontSize="13" VerticalAlignment="Center"/><TextBlock x:Name="FileCountText" Text="0 files" Foreground="{StaticResource MutedText}" HorizontalAlignment="Right" VerticalAlignment="Center"/></DockPanel>
                     <Grid Margin="0,0,0,10"><Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="150"/></Grid.ColumnDefinitions>
@@ -77,7 +77,7 @@
                         </ComboBox>
                     </Grid>
                 </StackPanel>
-                <Border DockPanel.Dock="Bottom" Background="{StaticResource ControlBackground}" CornerRadius="6" Padding="10" Margin="0,10,0,0"><DockPanel>
+                <Border DockPanel.Dock="Bottom" Background="{DynamicResource ControlBackground}" CornerRadius="6" Padding="10" Margin="0,10,0,0"><DockPanel>
                     <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,0,0,8">
                         <Button x:Name="OpenAssetButton" Content="{DynamicResource OpenAsset}" Margin="0,0,8,0" IsEnabled="False" Click="OpenAsset_Click"/>
                         <ComboBox x:Name="StaticMeshSelectorCombo" Width="230" Margin="0,0,8,0" IsEnabled="False" ToolTip="{DynamicResource ChooseStaticMesh}"/>
@@ -88,14 +88,14 @@
                     <StackPanel DockPanel.Dock="Bottom" Margin="0,0,0,6"><TextBlock Text="Package Details" FontWeight="Bold" Foreground="{StaticResource MainText}" Margin="0,0,0,6"/></StackPanel>
                     <ScrollViewer MaxHeight="160" VerticalScrollBarVisibility="Auto"><TextBlock x:Name="PackageDetailsText" Text="{DynamicResource SelectPackageInstruction}" Foreground="{StaticResource MutedText}" TextWrapping="Wrap" FontSize="12"/></ScrollViewer>
                 </DockPanel></Border>
-                                <DataGrid x:Name="FilesGrid" AutoGenerateColumns="False" IsReadOnly="True" Background="{StaticResource GridBackground}" Foreground="{StaticResource MainText}" RowBackground="{StaticResource GridRowBackground}" AlternatingRowBackground="{StaticResource GridAlternateBackground}" GridLinesVisibility="Horizontal" HorizontalGridLinesBrush="{StaticResource BorderBrush}" BorderBrush="{StaticResource BorderBrush}" HeadersVisibility="Column" CanUserAddRows="False" CanUserResizeRows="False" CanUserSortColumns="True" SelectionMode="Single" SelectionUnit="FullRow" SelectionChanged="FilesGrid_SelectionChanged" MouseDoubleClick="FilesGrid_MouseDoubleClick">
+                                <DataGrid x:Name="FilesGrid" AutoGenerateColumns="False" IsReadOnly="True" Background="{DynamicResource GridBackground}" Foreground="{StaticResource MainText}" RowBackground="{DynamicResource GridRowBackground}" AlternatingRowBackground="{DynamicResource GridAlternateBackground}" GridLinesVisibility="Horizontal" HorizontalGridLinesBrush="{StaticResource BorderBrush}" BorderBrush="{StaticResource BorderBrush}" HeadersVisibility="Column" CanUserAddRows="False" CanUserResizeRows="False" CanUserSortColumns="True" SelectionMode="Single" SelectionUnit="FullRow" SelectionChanged="FilesGrid_SelectionChanged" MouseDoubleClick="FilesGrid_MouseDoubleClick">
                     <DataGrid.Columns><DataGridTextColumn Header="{DynamicResource VirtualPath}" Binding="{Binding VirtualPath}" Width="*"/><DataGridTextColumn Header="{DynamicResource Type}" Binding="{Binding Category}" Width="120"/><DataGridTextColumn Header="{DynamicResource Extension}" Binding="{Binding Extension}" Width="100"/></DataGrid.Columns>
                 </DataGrid>
 </DockPanel>
             </Border>
         </Grid>
         </Border>
-        <Border Grid.Row="3" Background="{StaticResource PanelBackground}" CornerRadius="6" Padding="9" Margin="0,12,0,0"><DockPanel>
+        <Border Grid.Row="3" Background="{DynamicResource PanelBackground}" CornerRadius="6" Padding="9" Margin="0,12,0,0"><DockPanel>
             <TextBlock x:Name="StatusText" Text="{DynamicResource ReadySelectDirectory}" Foreground="{StaticResource MutedText}" VerticalAlignment="Center"/>
             <ProgressBar x:Name="ScanProgress" Width="130" Height="6" IsIndeterminate="False" Visibility="Collapsed" HorizontalAlignment="Right"/>
         </DockPanel></Border>
