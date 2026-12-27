@@ -41,9 +41,7 @@ public partial class ThemeSettingsWindow : Window
     private void Apply_Click(object sender, RoutedEventArgs e)
     {
         if (ThemeManager.TryApply(ReadSettings(), out var message)) StatusText.Text = message;
-        else MessageBox.Show(this, $"Theme values are invalid or could not be saved. Check each color value.
-
-{message}", "Unbinder - Theme error", MessageBoxButton.OK, MessageBoxImage.Warning);
+        else MessageBox.Show(this, $"Theme values are invalid or could not be saved. Check each color value.\n\n{message}", "Unbinder - Theme error", MessageBoxButton.OK, MessageBoxImage.Warning);
     }
     private void ChooseImage_Click(object sender, RoutedEventArgs e)
     {
