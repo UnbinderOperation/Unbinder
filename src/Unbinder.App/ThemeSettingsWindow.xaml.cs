@@ -29,6 +29,7 @@ public partial class ThemeSettingsWindow : Window
         PanelImagePath.Text = theme.PanelImagePath ?? string.Empty;
         UiOpacitySlider.Value = Math.Clamp(theme.UiOpacity, 0.35, 1.0);
         UpdateOpacityLabel();
+        PreviewSettings();
     }
 
     private ThemeSettings ReadSettings() => new(BackgroundColor.Text.Trim(), PanelColor.Text.Trim(), TextColor.Text.Trim(), MutedColor.Text.Trim(), AccentColor.Text.Trim(), ControlColor.Text.Trim(), BorderColor.Text.Trim(), AutoContrastCheck.IsChecked == true, BackgroundImagePath.Text.Trim(), ImageModeCombo.SelectedValue as string ?? "Fill", AnimateGifCheck.IsChecked == true, PanelImagePath.Text.Trim(), UiOpacitySlider.Value);
@@ -52,7 +53,20 @@ public partial class ThemeSettingsWindow : Window
         if (dialog.ShowDialog(this) == true) PanelImagePath.Text = dialog.FileName;
     }
     private void ClearPanelImage_Click(object sender, RoutedEventArgs e) => PanelImagePath.Text = string.Empty;
-    private void UiOpacitySlider_ValueChanged(object sender, RoutedPropertyChangedEventArgs<double> e) => UpdateOpacityLabel();
+    private void UiOpacitySlider_ValueChanged(object sender, RoutedPropertyChangedEventArgs<double> e)
+    {
+        UpdateOpacityLabel();
+        if (IsInitialized) PreviewSettings();
+    }
+
+    private void PreviewSettings()
+    {
+        if (ThemeManager.TryPreview(ReadSettings(), out var message))
+            StatusText.Text = "Live preview — " + message;
+        else
+            StatusText.Text = "Preview could not be applied: " + message;
+    }
+
     private void UpdateOpacityLabel()
     {
         if (UiOpacityLabel != null) UiOpacityLabel.Text = $"{UiOpacitySlider.Value:P0} opacity";
@@ -70,5 +84,10 @@ public partial class ThemeSettingsWindow : Window
         if (picker.ShowDialog() == true) box.Text = picker.SelectedHex;
     }
 
-    private void Close_Click(object sender, RoutedEventArgs e) => Close();
+    private void Close_Click(object sender, RoutedEventArgs e)
+    {
+        // Closing without Apply & Save restores the last saved theme.
+        ThemeManager.TryPreview(ThemeManager.Load(), out _);
+        Close();
+    }
 }
