@@ -8,7 +8,7 @@ using System.Windows.Threading;
 
 namespace Unbinder.Services;
 
-public sealed record ThemeSettings(string Background, string Panel, string Text, string MutedText, string Accent, string Control, string Border, bool AutoContrast = true, string? BackgroundImagePath = null, string BackgroundImageMode = "Fill", bool AnimateGif = true, string? PanelImagePath = null, double UiOpacity = 0.94)
+public sealed record ThemeSettings(string Background, string Panel, string Text, string MutedText, string Accent, string Control, string Border, bool AutoContrast = true, string? BackgroundImagePath = null, string BackgroundImageMode = "Fill", bool AnimateGif = true, string? PanelImagePath = null, double UiOpacity = 0.94, double ContainerOpacity = 1.0)
 {
     public static ThemeSettings Default => new("#10131A", "#191E29", "#F2F4F8", "#9AA4B5", "#8B7CFF", "#111722", "#3A4354");
     public static ThemeSettings Light => new("#F4F6FA", "#FFFFFF", "#171B24", "#5B6472", "#5D4AE8", "#E9EDF4", "#C7CFDA");
@@ -49,15 +49,18 @@ public static class ThemeManager
             var border = Parse(theme.Border);
             var resources = Application.Current.Resources;
             ApplyBackground(resources, background, theme);
-            ApplyPanelBackground(resources, panel);
+            ApplyPanelBackground(resources, panel, theme.ContainerOpacity);
             ApplyOuterFrameBackground(resources, panel, theme);
             SetBrush(resources, "MainText", text);
             SetBrush(resources, "MutedText", muted);
             SetBrush(resources, "AccentBrush", accent);
-            SetBrush(resources, "ControlBackground", control);
+            SetBrush(resources, "ControlBackground", control, theme.ContainerOpacity);
+            SetBrush(resources, "GridBackground", control, theme.ContainerOpacity);
+            SetBrush(resources, "GridRowBackground", Parse(theme.Panel), theme.ContainerOpacity);
+            SetBrush(resources, "GridAlternateBackground", Parse(theme.Panel), theme.ContainerOpacity);
             SetBrush(resources, "BorderBrush", border);
             resources["ViewportBackgroundColor"] = control;
-            var normalized = theme with { Background = Hex(background), Panel = Hex(panel), Text = Hex(text), MutedText = Hex(muted), Accent = Hex(accent), Control = Hex(control), Border = Hex(border), BackgroundImageMode = theme.BackgroundImageMode ?? "Fill", UiOpacity = Math.Clamp(theme.UiOpacity, 0.0, 1.0) };
+            var normalized = theme with { Background = Hex(background), Panel = Hex(panel), Text = Hex(text), MutedText = Hex(muted), Accent = Hex(accent), Control = Hex(control), Border = Hex(border), BackgroundImageMode = theme.BackgroundImageMode ?? "Fill", UiOpacity = Math.Clamp(theme.UiOpacity, 0.0, 1.0), ContainerOpacity = Math.Clamp(theme.ContainerOpacity, 0.0, 1.0) };
             if (save)
             {
                 Directory.CreateDirectory(Path.GetDirectoryName(SettingsPath)!);
@@ -135,10 +138,10 @@ public static class ThemeManager
         }
     }
 
-    private static void ApplyPanelBackground(ResourceDictionary resources, Color color)
+    private static void ApplyPanelBackground(ResourceDictionary resources, Color color, double opacity)
     {
         // The smaller cards remain fully opaque; only the outer frame gets the transparency setting.
-        resources["PanelBackground"] = new SolidColorBrush(color);
+        resources["PanelBackground"] = new SolidColorBrush(color) { Opacity = Math.Clamp(opacity, 0.0, 1.0) };
     }
 
     private static void ApplyOuterFrameBackground(ResourceDictionary resources, Color color, ThemeSettings theme)
@@ -159,7 +162,7 @@ public static class ThemeManager
         {
             brush = new SolidColorBrush(color);
         }
-        brush.Opacity = Math.Clamp(theme.UiOpacity, 0.0, 1.0);
+        brush.Opacity = Math.Clamp(theme.UiOpacity, 0.0, 1.0) * Math.Clamp(theme.ContainerOpacity, 0.0, 1.0);
         resources["OuterFrameBackground"] = brush;
     }
 
