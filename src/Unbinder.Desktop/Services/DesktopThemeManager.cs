@@ -64,8 +64,8 @@ public static class DesktopThemeManager
         var raised = dark ? Color.Parse("#202A38") : Color.Parse("#E5EBF2");
         var text = dark ? Color.Parse("#F3F6FB") : Color.Parse("#17202C");
         var muted = dark ? Color.Parse("#9AA8BA") : Color.Parse("#586779");
-        var panelAlpha = (byte)Math.Clamp(Current.PanelOpacity * 255, 0, 255);
-        var frameAlpha = (byte)Math.Clamp(Current.FrameOpacity * 255, 0, 255);
+        var panelAlpha = (byte)Math.Clamp(Current.PanelOpacity * (glass ? 0.78 : 1.0) * 255, 0, 255);
+        var frameAlpha = (byte)Math.Clamp(Current.FrameOpacity * (glass ? 0.82 : 1.0) * 255, 0, 255);
 
         app.Resources["AppBackgroundBrush"] = LoadBackgroundBrush(Current.BackgroundImagePath, Current.BackgroundImageMode)
             ?? new SolidColorBrush(background);
@@ -78,6 +78,7 @@ public static class DesktopThemeManager
         app.Resources["SecondaryTextBrush"] = new SolidColorBrush(muted);
         app.Resources["AccentTextBrush"] = new SolidColorBrush(dark ? Color.Parse("#75B7FF") : Color.Parse("#1769AA"));
         app.Resources["GlassMode"] = glass;
+        app.Resources["GlassEnabled"] = glass;
     }
 
     private static IBrush? LoadBackgroundBrush(string? path, string mode)
