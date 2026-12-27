@@ -71,7 +71,7 @@ public static class DesktopThemeManager
             ?? new SolidColorBrush(background);
         app.Resources["HeaderBrush"] = new SolidColorBrush(surface);
         app.Resources["SurfaceBrush"] = new SolidColorBrush(Color.FromArgb(panelAlpha, surface.R, surface.G, surface.B));
-        app.Resources["RaisedBrush"] = LoadBackgroundBrush(Current.FrameImagePath, "Fill")
+        app.Resources["RaisedBrush"] = LoadBackgroundBrush(Current.FrameImagePath, "Fill", Current.FrameOpacity)
             ?? new SolidColorBrush(Color.FromArgb(frameAlpha, raised.R, raised.G, raised.B));
         app.Resources["InputBrush"] = new SolidColorBrush(dark ? Color.Parse("#111720") : Color.Parse("#F7F9FC"));
         app.Resources["PrimaryTextBrush"] = new SolidColorBrush(text);
@@ -81,7 +81,7 @@ public static class DesktopThemeManager
         app.Resources["GlassEnabled"] = glass;
     }
 
-    private static IBrush? LoadBackgroundBrush(string? path, string mode)
+    private static IBrush? LoadBackgroundBrush(string? path, string mode, double opacity = 1.0)
     {
         if (string.IsNullOrWhiteSpace(path) || !File.Exists(path)) return null;
         try
@@ -95,7 +95,13 @@ public static class DesktopThemeManager
                 "Center" or "Tile" => Stretch.None,
                 _ => Stretch.UniformToFill
             };
-            return new ImageBrush { Source = bitmap, Stretch = stretch };
+            return new ImageBrush
+            {
+                Source = bitmap,
+                Stretch = stretch,
+                TileMode = mode == "Tile" ? TileMode.Tile : TileMode.None,
+                Opacity = Math.Clamp(opacity, 0, 1)
+            };
         }
         catch (Exception ex) when (ex is IOException or ArgumentException or UnauthorizedAccessException)
         {
