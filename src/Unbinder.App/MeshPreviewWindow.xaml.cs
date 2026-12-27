@@ -8,6 +8,7 @@ using System.Windows.Media.Imaging;
 using Unbinder.Services;
 using HelixToolkit.Wpf.SharpDX;
 using HelixToolkit.SharpDX;
+using HelixToolkit.Geometry;
 using HelixToolkit.SharpDX.Assimp;
 using Unbinder.Models;
 
