@@ -41,6 +41,12 @@ public partial class MainWindow : Window
         Closed += (_, _) => _archiveService.Dispose();
     }
 
+    private async void Themes_Click(object? sender, RoutedEventArgs e)
+    {
+        var window = new ThemeSettingsWindow(this);
+        await window.ShowDialog(this);
+    }
+
     private async void Browse_Click(object? sender, RoutedEventArgs e)
     {
         var folders = await StorageProvider.OpenFolderPickerAsync(new FolderPickerOpenOptions { Title = "Choose Unreal game directory", AllowMultiple = false });
