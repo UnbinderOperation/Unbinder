@@ -1,23 +1,23 @@
 <Window xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:models="using:Unbinder.Models"
         x:Class="Unbinder.MainWindow" Title="Unbinder" Width="1280" Height="820" MinWidth="920" MinHeight="620"
-        Background="#10141C" WindowStartupLocation="CenterScreen">
+        Background="{DynamicResource AppBackgroundBrush}" WindowStartupLocation="CenterScreen">
   <Grid RowDefinitions="Auto,Auto,*" Margin="18" RowSpacing="12">
-    <Border Grid.Row="0" Background="#171E29" CornerRadius="10" Padding="16">
+    <Border Grid.Row="0" Background="{DynamicResource SurfaceBrush}" CornerRadius="10" Padding="16">
       <Grid ColumnDefinitions="*,Auto,Auto,Auto" ColumnSpacing="12">
         <StackPanel Spacing="3">
-          <TextBlock Text="UNBINDER" FontSize="26" FontWeight="Bold" Foreground="#F3F6FB"/>
-          <TextBlock Text="Unbind the Impossible." FontSize="12" Foreground="#9AA8BA"/>
-          <TextBlock Text="Browse Unreal archives, inspect packages, and explore supported assets." FontSize="12" Foreground="#D6DEE9" TextWrapping="Wrap"/>
+          <TextBlock Text="UNBINDER" FontSize="26" FontWeight="Bold" Foreground="{DynamicResource PrimaryTextBrush}"/>
+          <TextBlock Text="Unbind the Impossible." FontSize="12" Foreground="{DynamicResource SecondaryTextBrush}"/>
+          <TextBlock Text="Browse Unreal archives, inspect packages, and explore supported assets." FontSize="12" Foreground="{DynamicResource PrimaryTextBrush}" TextWrapping="Wrap"/>
         </StackPanel>
-        <Button Grid.Column="1" Content="Themes &amp; UI" VerticalAlignment="Center" IsEnabled="False" ToolTip.Tip="Theme editor is being ported."/>
+        <Button Grid.Column="1" Content="Themes &amp; UI" VerticalAlignment="Center" Click="Themes_Click"/>
         <Button Grid.Column="2" Content="Try Demo" VerticalAlignment="Center" IsEnabled="False" ToolTip.Tip="Demo mode will be ported after the core browser."/>
         <StackPanel Grid.Column="3" VerticalAlignment="Center" Spacing="2">
-          <TextBlock Text="EARLY ACCESS" Foreground="#75B7FF" FontWeight="Bold" HorizontalAlignment="Right"/>
+          <TextBlock Text="EARLY ACCESS" Foreground="{DynamicResource AccentTextBrush}" FontWeight="Bold" HorizontalAlignment="Right"/>
           <TextBlock Text="macOS / Windows" Foreground="#9AA8BA" FontSize="11" HorizontalAlignment="Right"/>
         </StackPanel>
       </Grid>
     </Border>
-    <Border Grid.Row="1" Background="#1B2431" CornerRadius="10" Padding="12">
+    <Border Grid.Row="1" Background="{DynamicResource SurfaceBrush}" CornerRadius="10" Padding="12">
       <Grid RowDefinitions="Auto,Auto" ColumnDefinitions="*,220,Auto,Auto" ColumnSpacing="8" RowSpacing="9">
         <StackPanel Grid.Row="0" Spacing="4">
           <TextBlock Text="GAME DIRECTORY" FontSize="10" FontWeight="Bold" Foreground="#9AA8BA"/>
@@ -42,7 +42,7 @@
         </Grid>
       </Grid>
     </Border>
-    <Border Grid.Row="2" Background="#202A38" CornerRadius="12" Padding="8">
+    <Border Grid.Row="2" Background="{DynamicResource RaisedBrush}" CornerRadius="12" Padding="8">
       <Grid ColumnDefinitions="300,*" ColumnSpacing="10">
         <Border Grid.Column="0" Background="#171E29" CornerRadius="8" Padding="12">
           <Grid RowDefinitions="Auto,Auto,Auto,Auto,*">
@@ -62,11 +62,11 @@
               </ComboBox>
               <TextBlock x:Name="FileCountText" Grid.Column="2" Text="0 files" Foreground="#9AA8BA" VerticalAlignment="Center"/>
             </Grid>
-            <ListBox x:Name="FilesList" Grid.Row="1" Background="#111720" SelectionChanged="FilesList_SelectionChanged" DoubleTapped="FilesList_DoubleTapped">
+            <ListBox x:Name="FilesList" Grid.Row="1" Background="{DynamicResource InputBrush}" SelectionChanged="FilesList_SelectionChanged" DoubleTapped="FilesList_DoubleTapped">
               <ListBox.ItemTemplate><DataTemplate x:DataType="models:AssetFileEntry">
                 <Grid ColumnDefinitions="*,120,90" ColumnSpacing="8" Margin="4,3">
-                  <TextBlock Text="{Binding VirtualPath}" Foreground="#E7EDF5" TextTrimming="CharacterEllipsis"/>
-                  <TextBlock Grid.Column="1" Text="{Binding Category}" Foreground="#AAB8C9"/>
+                  <TextBlock Text="{Binding VirtualPath}" Foreground="{DynamicResource PrimaryTextBrush}" TextTrimming="CharacterEllipsis"/>
+                  <TextBlock Grid.Column="1" Text="{Binding Category}" Foreground="{DynamicResource SecondaryTextBrush}"/>
                   <TextBlock Grid.Column="2" Text="{Binding Extension}" Foreground="#75B7FF"/>
                 </Grid>
               </DataTemplate></ListBox.ItemTemplate>
