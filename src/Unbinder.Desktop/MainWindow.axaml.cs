@@ -36,7 +36,6 @@ public partial class MainWindow : Window
         EngineVersionCombo.SelectedItem = _engineOptions[8];
         FilesList.ItemsSource = _visibleFiles;
         ProfilesCombo.ItemsSource = _profiles;
-        ProfilesCombo.ItemTemplate = new FuncDataTemplate<GameProfile>((profile, _) => new TextBlock { Text = profile?.Name ?? string.Empty });
         LoadProfiles();
         Closed += (_, _) => _archiveService.Dispose();
     }
