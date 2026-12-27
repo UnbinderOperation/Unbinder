@@ -27,12 +27,12 @@ public partial class ThemeSettingsWindow : Window
         ImageModeCombo.SelectedValue = theme.BackgroundImageMode ?? "Fill";
         AnimateGifCheck.IsChecked = theme.AnimateGif;
         PanelImagePath.Text = theme.PanelImagePath ?? string.Empty;
-        UiOpacitySlider.Value = Math.Clamp(theme.UiOpacity, 0.35, 1.0);
+        UiOpacitySlider.Value = Math.Clamp(theme.UiOpacity, 0.35, 1.0);\n        ContainerOpacitySlider.Value = Math.Clamp(theme.ContainerOpacity, 0.0, 1.0);\n        UpdateContainerOpacityLabel();
         UpdateOpacityLabel();
         PreviewSettings();
     }
 
-    private ThemeSettings ReadSettings() => new(BackgroundColor.Text.Trim(), PanelColor.Text.Trim(), TextColor.Text.Trim(), MutedColor.Text.Trim(), AccentColor.Text.Trim(), ControlColor.Text.Trim(), BorderColor.Text.Trim(), AutoContrastCheck.IsChecked == true, BackgroundImagePath.Text.Trim(), ImageModeCombo.SelectedValue as string ?? "Fill", AnimateGifCheck.IsChecked == true, PanelImagePath.Text.Trim(), UiOpacitySlider.Value);
+    private ThemeSettings ReadSettings() => new(BackgroundColor.Text.Trim(), PanelColor.Text.Trim(), TextColor.Text.Trim(), MutedColor.Text.Trim(), AccentColor.Text.Trim(), ControlColor.Text.Trim(), BorderColor.Text.Trim(), AutoContrastCheck.IsChecked == true, BackgroundImagePath.Text.Trim(), ImageModeCombo.SelectedValue as string ?? "Fill", AnimateGifCheck.IsChecked == true, PanelImagePath.Text.Trim(), UiOpacitySlider.Value, ContainerOpacitySlider.Value);
     private void DarkPreset_Click(object sender, RoutedEventArgs e) => LoadSettings(ThemeSettings.Default);
     private void LightPreset_Click(object sender, RoutedEventArgs e) => LoadSettings(ThemeSettings.Light);
     private void MidnightPreset_Click(object sender, RoutedEventArgs e) => LoadSettings(ThemeSettings.Midnight);
@@ -59,7 +59,7 @@ public partial class ThemeSettingsWindow : Window
         if (IsInitialized) PreviewSettings();
     }
 
-    private void PreviewSettings()
+    private void ContainerOpacitySlider_ValueChanged(object sender, RoutedPropertyChangedEventArgs<double> e)\n    {\n        UpdateContainerOpacityLabel();\n        if (IsInitialized) PreviewSettings();\n    }\n\n    private void UpdateContainerOpacityLabel()\n    {\n        if (ContainerOpacityLabel != null) ContainerOpacityLabel.Text = $"{ContainerOpacitySlider.Value:P0} opacity";\n    }\n\n    private void PreviewSettings()
     {
         if (ThemeManager.TryPreview(ReadSettings(), out var message))
             StatusText.Text = "Live preview — " + message;
