@@ -27,7 +27,9 @@ public partial class ThemeSettingsWindow : Window
         ImageModeCombo.SelectedValue = theme.BackgroundImageMode ?? "Fill";
         AnimateGifCheck.IsChecked = theme.AnimateGif;
         PanelImagePath.Text = theme.PanelImagePath ?? string.Empty;
-        UiOpacitySlider.Value = Math.Clamp(theme.UiOpacity, 0.35, 1.0);\n        ContainerOpacitySlider.Value = Math.Clamp(theme.ContainerOpacity, 0.0, 1.0);\n        UpdateContainerOpacityLabel();
+        UiOpacitySlider.Value = Math.Clamp(theme.UiOpacity, 0.35, 1.0);
+        ContainerOpacitySlider.Value = Math.Clamp(theme.ContainerOpacity, 0.0, 1.0);
+        UpdateContainerOpacityLabel();
         UpdateOpacityLabel();
         PreviewSettings();
     }
@@ -39,7 +41,9 @@ public partial class ThemeSettingsWindow : Window
     private void Apply_Click(object sender, RoutedEventArgs e)
     {
         if (ThemeManager.TryApply(ReadSettings(), out var message)) StatusText.Text = message;
-        else MessageBox.Show(this, $"Theme values are invalid or could not be saved. Check each color value.\n\n{message}", "Unbinder - Theme error", MessageBoxButton.OK, MessageBoxImage.Warning);
+        else MessageBox.Show(this, $"Theme values are invalid or could not be saved. Check each color value.
+
+{message}", "Unbinder - Theme error", MessageBoxButton.OK, MessageBoxImage.Warning);
     }
     private void ChooseImage_Click(object sender, RoutedEventArgs e)
     {
@@ -59,7 +63,18 @@ public partial class ThemeSettingsWindow : Window
         if (IsInitialized) PreviewSettings();
     }
 
-    private void ContainerOpacitySlider_ValueChanged(object sender, RoutedPropertyChangedEventArgs<double> e)\n    {\n        UpdateContainerOpacityLabel();\n        if (IsInitialized) PreviewSettings();\n    }\n\n    private void UpdateContainerOpacityLabel()\n    {\n        if (ContainerOpacityLabel != null) ContainerOpacityLabel.Text = $"{ContainerOpacitySlider.Value:P0} opacity";\n    }\n\n    private void PreviewSettings()
+    private void ContainerOpacitySlider_ValueChanged(object sender, RoutedPropertyChangedEventArgs<double> e)
+    {
+        UpdateContainerOpacityLabel();
+        if (IsInitialized) PreviewSettings();
+    }
+
+    private void UpdateContainerOpacityLabel()
+    {
+        if (ContainerOpacityLabel != null) ContainerOpacityLabel.Text = $"{ContainerOpacitySlider.Value:P0} opacity";
+    }
+
+    private void PreviewSettings()
     {
         if (ThemeManager.TryPreview(ReadSettings(), out var message))
             StatusText.Text = "Live preview — " + message;
