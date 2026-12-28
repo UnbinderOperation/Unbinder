@@ -1,7 +1,7 @@
 <Window x:Class="Unbinder.DemoModeWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="Unbinder - Demo Mode" Height="760" Width="1080"
+        Title="{DynamicResource DemoTitle}" Height="760" Width="1080"
         MinHeight="600" MinWidth="860" Background="{DynamicResource WindowBackground}"
         WindowStartupLocation="CenterOwner">
     <Grid Margin="18">
@@ -13,8 +13,8 @@
         <Border Grid.Row="0" Background="{DynamicResource PanelBackground}" BorderBrush="{DynamicResource AccentBrush}" BorderThickness="1"
                 CornerRadius="7" Padding="12" Margin="0,0,0,14">
             <StackPanel>
-                <TextBlock Text="DEMO MODE" Foreground="{DynamicResource MainText}" FontSize="15" FontWeight="Bold"/>
-                <TextBlock Text="Explore fictional sample assets. Nothing here is extracted from a game or represents real Unreal package data."
+                <TextBlock Text="{DynamicResource DemoHeading}" Foreground="{DynamicResource MainText}" FontSize="15" FontWeight="Bold"/>
+                <TextBlock Text="{DynamicResource DemoIntro}"
                            Foreground="{DynamicResource MainText}" TextWrapping="Wrap" Margin="0,4,0,0"/>
             </StackPanel>
         </Border>
@@ -25,7 +25,7 @@
             </Grid.ColumnDefinitions>
             <Border Grid.Column="0" Background="{DynamicResource PanelBackground}" CornerRadius="8" Padding="12" Margin="0,0,12,0">
                 <DockPanel>
-                    <TextBlock DockPanel.Dock="Top" Text="SAMPLE ASSET LIBRARY"
+                    <TextBlock DockPanel.Dock="Top" Text="{DynamicResource DemoLibrary}"
                                Foreground="{DynamicResource MainText}" FontSize="13" FontWeight="Bold" Margin="2,2,2,12"/>
                     <ListBox x:Name="SampleAssetsList" Background="{DynamicResource ControlBackground}" Foreground="{DynamicResource MainText}"
                              BorderBrush="{DynamicResource BorderBrush}" SelectionChanged="SampleAssetsList_SelectionChanged"
@@ -40,30 +40,30 @@
                         <RowDefinition Height="Auto"/>
                     </Grid.RowDefinitions>
                     <StackPanel Grid.Row="0" Margin="2,0,2,12">
-                        <TextBlock x:Name="AssetNameText" Text="Select a sample asset"
+                        <TextBlock x:Name="AssetNameText" Text="{DynamicResource DemoSelectAsset}"
                                    Foreground="{DynamicResource MainText}" FontSize="19" FontWeight="Bold"/>
-                        <TextBlock x:Name="AssetMetadataText" Text="Demo content"
+                        <TextBlock x:Name="AssetMetadataText" Text="{DynamicResource DemoContent}"
                                    Foreground="{DynamicResource MutedText}" Margin="0,5,0,0" TextWrapping="Wrap"/>
                     </StackPanel>
                     <Border Grid.Row="1" Background="{DynamicResource ControlBackground}" BorderBrush="{DynamicResource BorderBrush}"
                             BorderThickness="1" CornerRadius="6" Padding="10">
                         <Grid>
                             <Image x:Name="SampleTextureImage" Stretch="Uniform"/>
-                            <TextBlock x:Name="PreviewPlaceholderText" Text="Choose a texture sample to preview it."
+                            <TextBlock x:Name="PreviewPlaceholderText" Text="{DynamicResource DemoChooseTexture}"
                                        Foreground="{DynamicResource MutedText}" HorizontalAlignment="Center"
                                        VerticalAlignment="Center" TextWrapping="Wrap"/>
                         </Grid>
                     </Border>
                     <StackPanel Grid.Row="2" Margin="0,12,0,0">
-                        <Button x:Name="PreviewSampleMeshButton" Content="Open sample 3D model"
+                        <Button x:Name="PreviewSampleMeshButton" Content="{DynamicResource DemoOpenMesh}"
                                 HorizontalAlignment="Left" Click="PreviewSampleMesh_Click"/>
-                        <TextBlock x:Name="DemoStatusText" Text="All sample content is generated locally by Unbinder."
+                        <TextBlock x:Name="DemoStatusText" Text="{DynamicResource DemoGeneratedLocally}"
                                    Foreground="{DynamicResource MutedText}" FontSize="11" TextWrapping="Wrap" Margin="4,7,4,0"/>
                     </StackPanel>
                 </Grid>
             </Border>
         </Grid>
-        <TextBlock Grid.Row="2" Text="DEMO DATA ONLY  •  Real game archives are never modified"
+        <TextBlock Grid.Row="2" Text="{DynamicResource DemoFooter}"
                    Foreground="{DynamicResource MutedText}" FontSize="10" Margin="4,12,4,0"/>
     </Grid>
 </Window>
