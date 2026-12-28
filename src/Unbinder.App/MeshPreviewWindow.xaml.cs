@@ -44,7 +44,7 @@ public partial class MeshPreviewWindow : Window
         {
             MaterialList.SelectedIndex = 0;
             MaterialInspectorStatus.Text =
-                $"{preview.Materials.Count:N0} material slot(s) found. Texture references are listed for the selected slot.";
+                $"{preview.Materials.Count:N0} {LocalizationManager.GetText("MaterialSlots").ToLowerInvariant()}.";
         }
         else
         {
@@ -68,7 +68,7 @@ public partial class MeshPreviewWindow : Window
         MaterialTextureList.ItemsSource = material.TextureNames;
         MaterialTextureList.SelectedIndex = -1;
         MaterialTexturePreviewImage.Source = null;
-        MaterialTexturePreviewStatus.Text = "Select a texture reference to preview it.";
+        MaterialTexturePreviewStatus.Text = LocalizationManager.GetText("SelectTexture");
         MaterialInspectorStatus.Text = material.TextureNames.Count == 0
             ? LocalizationManager.GetText("NoTextureRefs")
             : $"{material.TextureNames.Count:N0}{LocalizationManager.GetText("TextureRefsFound")}";
@@ -154,7 +154,7 @@ public partial class MeshPreviewWindow : Window
             var details = ex.ToString();
             MeshStatusText.Text = $"{LocalizationManager.GetText("MeshDisplayFailed")}{ex.GetType().Name}: {ex.Message}";
             MessageBox.Show(this,
-                $LocalizationManager.GetText("MeshErrorIntro") + details,
+                LocalizationManager.GetText("MeshErrorIntro") + details,
                 LocalizationManager.GetText("MeshViewerTitle"), MessageBoxButton.OK, MessageBoxImage.Warning);
         }
     }
