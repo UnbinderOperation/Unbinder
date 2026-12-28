@@ -35,7 +35,7 @@
                                           FieldOfView="45"/>
                 </hx:Viewport3DX.Camera>
                 <hx:AmbientLight3D Color="White"/>
-                <hx:DirectionalLight3D Direction="-1,-1,-1" Color="{DynamicResource MainText}"/>
+                <hx:DirectionalLight3D Direction="-1,-1,-1" Color="#F2F4F8"/>
             </hx:Viewport3DX>
         </Border>
         <Border Grid.Row="1" Grid.Column="1" Background="{DynamicResource PanelBackground}" BorderBrush="{DynamicResource BorderBrush}"
