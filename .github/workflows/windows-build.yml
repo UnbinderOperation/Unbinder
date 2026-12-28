@@ -210,30 +210,46 @@ jobs:
           $hash = (Get-FileHash -LiteralPath $setup -Algorithm SHA256).Hash.ToLowerInvariant()
           Set-Content -LiteralPath "$setup.sha256" -Value "$hash  Unbinder-Setup.exe" -Encoding ascii
 
-      - name: Scan release payload with Microsoft Defender
-        shell: pwsh
+      - name: Upload release payload for security scanning
+        uses: actions/upload-artifact@v4
+        with:
+          name: Unbinder-Windows-Release-Staging
+          path: artifacts/
+          if-no-files-found: error
+          retention-days: 1
+
+  security-scan:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download Windows release payload
+        uses: actions/download-artifact@v4
+        with:
+          name: Unbinder-Windows-Release-Staging
+          path: artifacts/
+
+      - name: Install ClamAV
         run: |
-          $status = Get-MpComputerStatus -ErrorAction Stop
-          if (-not $status.AntivirusEnabled -or -not $status.RealTimeProtectionEnabled) {
-            throw "Microsoft Defender antivirus is not enabled on this runner; refusing to publish unscanned artifacts."
-          }
+          sudo apt-get update
+          sudo apt-get install --yes clamav
 
-          Update-MpSignature -ErrorAction Stop
-          $scanTargets = @(
-            (Resolve-Path "artifacts/Unbinder-win-x64").Path,
-            (Resolve-Path "artifacts/release").Path
-          )
-          foreach ($target in $scanTargets) {
-            Write-Host "Scanning release payload: $target"
-            Start-MpScan -ScanType CustomScan -ScanPath $target -ErrorAction Stop
-          }
+      - name: Update ClamAV signatures
+        run: |
+          sudo systemctl stop clamav-freshclam || true
+          sudo freshclam
 
-          $detections = @(Get-MpThreatDetection -ErrorAction SilentlyContinue)
-          if ($detections.Count -gt 0) {
-            $detections | Format-List ThreatID, InitialDetectionTime, ActionSuccess, Resources
-            throw "Microsoft Defender reported one or more threat detections. Release artifacts will not be uploaded."
-          }
-          Write-Host "Microsoft Defender reported no threat detections in the release payload."
+      - name: Scan Windows release payload
+        run: |
+          if [ ! -d "artifacts/Unbinder-win-x64" ] || [ ! -d "artifacts/release" ]; then
+            echo "Expected Windows application and release directories are missing."
+            exit 2
+          fi
+
+          echo "Scanning unpacked Windows application..."
+          clamscan --recursive --infected --no-summary artifacts/Unbinder-win-x64
+
+          echo "Scanning installer and portable archive..."
+          clamscan --recursive --infected --no-summary artifacts/release
 
       - name: Upload portable ZIP
         uses: actions/upload-artifact@v4
