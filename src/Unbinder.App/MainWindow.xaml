@@ -4,16 +4,31 @@
         Title="{DynamicResource AppTitle}" Height="820" Width="1280" MinHeight="620" MinWidth="920"
         Background="{DynamicResource WindowBackground}" Foreground="{StaticResource MainText}"
         WindowStartupLocation="CenterScreen">
-    <Grid Margin="18">
+    <Grid>
+        <Grid.ColumnDefinitions><ColumnDefinition Width="218"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+        <Border Grid.Column="0" Background="{DynamicResource PanelBackground}" Padding="18,22">
+            <DockPanel LastChildFill="True">
+                <StackPanel DockPanel.Dock="Top">
+                    <TextBlock Text="UNBINDER" FontSize="23" FontWeight="Bold" Foreground="{DynamicResource MainText}" Margin="2,0,0,2"/>
+                    <TextBlock Text="ASSET EXPLORER" FontSize="9" FontWeight="Bold" Foreground="{DynamicResource MutedText}" Margin="3,0,0,28"/>
+                    <Button Content="⌂   Home" HorizontalContentAlignment="Left" Padding="14,12" Margin="0,3" Click="NavigateHome_Click" Background="{DynamicResource ControlBackground}"/>
+                    <Button Content="▷   Demo Mode" HorizontalContentAlignment="Left" Padding="14,12" Margin="0,3" Click="TryDemo_Click"/>
+                    <Button Content="▦   Catalog" HorizontalContentAlignment="Left" Padding="14,12" Margin="0,3" IsEnabled="False" Opacity="0.48" ToolTip="Coming soon"/>
+                </StackPanel>
+                <StackPanel DockPanel.Dock="Bottom">
+                    <Separator Background="{DynamicResource BorderBrush}" Margin="0,10,0,12"/>
+                    <Button Content="⚙   Settings" HorizontalContentAlignment="Left" Padding="14,12" Margin="0,3" Click="NavigateSettings_Click"/>
+                    <TextBlock Text="{DynamicResource EarlyAccess}" Foreground="{StaticResource AccentBrush}" FontWeight="Bold" FontSize="10" Margin="4,16,0,2"/>
+                    <TextBlock Text="v0.1.0" Foreground="{StaticResource MutedText}" FontSize="10" Margin="4,0,0,0"/>
+                </StackPanel>
+            </DockPanel>
+        </Border>
+        <Grid Grid.Column="1">
+            <Grid x:Name="HomeContent" Margin="18">
         <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
         <DockPanel Grid.Row="0" Margin="4,0,4,18">
             <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
-                <TextBlock Text="{DynamicResource Language}" Foreground="{StaticResource MutedText}" VerticalAlignment="Center" Margin="4"/>
-                <ComboBox x:Name="LanguageCombo" Width="145" SelectedValuePath="Tag" SelectionChanged="LanguageCombo_SelectionChanged" VerticalAlignment="Center">
-                    <ComboBoxItem Content="English" Tag="en"/><ComboBoxItem Content="Deutsch" Tag="de"/><ComboBoxItem Content="Français" Tag="fr"/><ComboBoxItem Content="Español" Tag="es"/><ComboBoxItem Content="Português (Brasil)" Tag="pt-BR"/><ComboBoxItem Content="Polski" Tag="pl"/><ComboBoxItem Content="日本語" Tag="ja"/><ComboBoxItem Content="简体中文" Tag="zh-CN"/>
-                </ComboBox>
-                <Button Content="Themes &amp; UI" Click="Themes_Click" Margin="4,0,8,0"/>
-                <Button Content="{DynamicResource TryDemo}" Click="TryDemo_Click" Margin="4,0,12,0"/>
+                
                 <TextBlock Text="{DynamicResource EarlyAccess}" Foreground="{StaticResource AccentBrush}" FontWeight="Bold" VerticalAlignment="Center" Margin="8"/>
                 <TextBlock Text="v0.1.0" Foreground="{StaticResource MutedText}" VerticalAlignment="Center"/>
             </StackPanel>
@@ -99,5 +114,29 @@
             <TextBlock x:Name="StatusText" Text="{DynamicResource ReadySelectDirectory}" Foreground="{StaticResource MutedText}" VerticalAlignment="Center"/>
             <ProgressBar x:Name="ScanProgress" Width="130" Height="6" IsIndeterminate="False" Visibility="Collapsed" HorizontalAlignment="Right"/>
         </DockPanel></Border>
+    </Grid>
+            <Grid x:Name="SettingsPage" Margin="34" Visibility="Collapsed">
+                <StackPanel MaxWidth="760" HorizontalAlignment="Left">
+                    <TextBlock Text="Settings" FontSize="30" FontWeight="Bold" Foreground="{DynamicResource MainText}"/>
+                    <TextBlock Text="Customize the Unbinder experience." FontSize="13" Foreground="{DynamicResource MutedText}" Margin="0,6,0,26"/>
+                    <Border Background="{DynamicResource PanelBackground}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="10" Padding="22" Margin="0,0,0,16">
+                        <StackPanel>
+                            <TextBlock Text="Appearance" FontSize="17" FontWeight="SemiBold" Foreground="{DynamicResource MainText}"/>
+                            <TextBlock Text="Themes, interface colors, backgrounds, and transparency." Foreground="{DynamicResource MutedText}" TextWrapping="Wrap" Margin="0,6,0,14"/>
+                            <Button Content="Open Themes &amp; Appearance" HorizontalAlignment="Left" Click="Themes_Click" Background="{StaticResource AccentBrush}" BorderBrush="{StaticResource AccentBrush}"/>
+                        </StackPanel>
+                    </Border>
+                    <Border Background="{DynamicResource PanelBackground}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="10" Padding="22">
+                        <StackPanel>
+                            <TextBlock Text="Language" FontSize="17" FontWeight="SemiBold" Foreground="{DynamicResource MainText}"/>
+                            <TextBlock Text="Choose the language used throughout Unbinder." Foreground="{DynamicResource MutedText}" Margin="0,6,0,12"/>
+                            <ComboBox x:Name="LanguageCombo" Width="220" HorizontalAlignment="Left" SelectedValuePath="Tag" SelectionChanged="LanguageCombo_SelectionChanged">
+                                <ComboBoxItem Content="English" Tag="en"/><ComboBoxItem Content="Deutsch" Tag="de"/><ComboBoxItem Content="Français" Tag="fr"/><ComboBoxItem Content="Español" Tag="es"/><ComboBoxItem Content="Português (Brasil)" Tag="pt-BR"/><ComboBoxItem Content="Polski" Tag="pl"/><ComboBoxItem Content="日本語" Tag="ja"/><ComboBoxItem Content="简体中文" Tag="zh-CN"/>
+                            </ComboBox>
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </Grid>
+        </Grid>
     </Grid>
 </Window>
