@@ -11,13 +11,13 @@
                 <StackPanel DockPanel.Dock="Top">
                     <TextBlock Text="UNBINDER" FontSize="23" FontWeight="Bold" Foreground="{DynamicResource MainText}" Margin="2,0,0,2"/>
                     <TextBlock Text="ASSET EXPLORER" FontSize="9" FontWeight="Bold" Foreground="{DynamicResource MutedText}" Margin="3,0,0,28"/>
-                    <Button Content="⌂   Home" HorizontalContentAlignment="Left" Padding="14,12" Margin="0,3" Click="NavigateHome_Click" Background="{DynamicResource ControlBackground}"/>
-                    <Button Content="▷   Demo Mode" HorizontalContentAlignment="Left" Padding="14,12" Margin="0,3" Click="TryDemo_Click"/>
-                    <Button Content="▦   Catalog" HorizontalContentAlignment="Left" Padding="14,12" Margin="0,3" IsEnabled="False" Opacity="0.48" ToolTip="Coming soon"/>
+                    <Button Content="{DynamicResource Home}" HorizontalContentAlignment="Left" Padding="14,12" Margin="0,3" Click="NavigateHome_Click" Background="{DynamicResource ControlBackground}"/>
+                    <Button Content="{DynamicResource DemoMode}" HorizontalContentAlignment="Left" Padding="14,12" Margin="0,3" Click="TryDemo_Click"/>
+                    <Button Content="{DynamicResource Catalog}" HorizontalContentAlignment="Left" Padding="14,12" Margin="0,3" IsEnabled="False" Opacity="0.48" ToolTip="{DynamicResource CatalogComingSoon}"/>
                 </StackPanel>
                 <StackPanel DockPanel.Dock="Bottom">
                     <Separator Background="{DynamicResource BorderBrush}" Margin="0,10,0,12"/>
-                    <Button Content="⚙   Settings" HorizontalContentAlignment="Left" Padding="14,12" Margin="0,3" Click="NavigateSettings_Click"/>
+                    <Button Content="{DynamicResource SidebarSettings}" HorizontalContentAlignment="Left" Padding="14,12" Margin="0,3" Click="NavigateSettings_Click"/>
                     <TextBlock Text="{DynamicResource EarlyAccess}" Foreground="{StaticResource AccentBrush}" FontWeight="Bold" FontSize="10" Margin="4,16,0,2"/>
                     <TextBlock Text="v0.1.0" Foreground="{StaticResource MutedText}" FontSize="10" Margin="4,0,0,0"/>
                 </StackPanel>
@@ -117,27 +117,27 @@
     </Grid>
             <Grid x:Name="SettingsPage" Margin="34" Visibility="Collapsed">
                 <StackPanel MaxWidth="760" HorizontalAlignment="Left">
-                    <TextBlock Text="Settings" FontSize="30" FontWeight="Bold" Foreground="{DynamicResource MainText}"/>
-                    <TextBlock Text="Customize the Unbinder experience." FontSize="13" Foreground="{DynamicResource MutedText}" Margin="0,6,0,26"/>
+                    <TextBlock Text="{DynamicResource Settings}" FontSize="30" FontWeight="Bold" Foreground="{DynamicResource MainText}"/>
+                    <TextBlock Text="{DynamicResource SettingsSubtitle}" FontSize="13" Foreground="{DynamicResource MutedText}" Margin="0,6,0,26"/>
                     <Border Background="{DynamicResource PanelBackground}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="10" Padding="22" Margin="0,0,0,16">
                         <StackPanel>
-                            <TextBlock Text="Appearance" FontSize="17" FontWeight="SemiBold" Foreground="{DynamicResource MainText}"/>
-                            <TextBlock Text="Themes, interface colors, backgrounds, and transparency." Foreground="{DynamicResource MutedText}" TextWrapping="Wrap" Margin="0,6,0,14"/>
-                            <Button Content="Open Themes &amp; Appearance" HorizontalAlignment="Left" Click="Themes_Click" Background="{StaticResource AccentBrush}" BorderBrush="{StaticResource AccentBrush}"/>
+                            <TextBlock Text="{DynamicResource Appearance}" FontSize="17" FontWeight="SemiBold" Foreground="{DynamicResource MainText}"/>
+                            <TextBlock Text="{DynamicResource AppearanceDescription}" Foreground="{DynamicResource MutedText}" TextWrapping="Wrap" Margin="0,6,0,14"/>
+                            <Button Content="{DynamicResource OpenThemes}" HorizontalAlignment="Left" Click="Themes_Click" Background="{StaticResource AccentBrush}" BorderBrush="{StaticResource AccentBrush}"/>
                         </StackPanel>
                     </Border>
                     <Border Background="{DynamicResource PanelBackground}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="10" Padding="22" Margin="0,0,0,16">
                         <StackPanel>
-                            <TextBlock Text="Software Updates" FontSize="17" FontWeight="SemiBold" Foreground="{DynamicResource MainText}"/>
-                            <TextBlock Text="Check GitHub for the latest Unbinder release." Foreground="{DynamicResource MutedText}" TextWrapping="Wrap" Margin="0,6,0,12"/>
-                            <Button x:Name="CheckUpdatesButton" Content="Check for Updates" HorizontalAlignment="Left" Click="CheckForUpdates_Click"/>
+                            <TextBlock Text="{DynamicResource SoftwareUpdates}" FontSize="17" FontWeight="SemiBold" Foreground="{DynamicResource MainText}"/>
+                            <TextBlock Text="{DynamicResource UpdateDescription}" Foreground="{DynamicResource MutedText}" TextWrapping="Wrap" Margin="0,6,0,12"/>
+                            <Button x:Name="CheckUpdatesButton" Content="{DynamicResource CheckUpdates}" HorizontalAlignment="Left" Click="CheckForUpdates_Click"/>
                             <TextBlock x:Name="UpdateStatusText" Foreground="{DynamicResource MutedText}" TextWrapping="Wrap" Margin="0,10,0,0"/>
                         </StackPanel>
                     </Border>
                     <Border Background="{DynamicResource PanelBackground}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="10" Padding="22">
                         <StackPanel>
-                            <TextBlock Text="Language" FontSize="17" FontWeight="SemiBold" Foreground="{DynamicResource MainText}"/>
-                            <TextBlock Text="Choose the language used throughout Unbinder." Foreground="{DynamicResource MutedText}" Margin="0,6,0,12"/>
+                            <TextBlock Text="{DynamicResource Language}" FontSize="17" FontWeight="SemiBold" Foreground="{DynamicResource MainText}"/>
+                            <TextBlock Text="{DynamicResource LanguageDescription}" Foreground="{DynamicResource MutedText}" Margin="0,6,0,12"/>
                             <ComboBox x:Name="LanguageCombo" Width="220" HorizontalAlignment="Left" SelectedValuePath="Tag" SelectionChanged="LanguageCombo_SelectionChanged">
                                 <ComboBoxItem Content="English" Tag="en"/><ComboBoxItem Content="Deutsch" Tag="de"/><ComboBoxItem Content="Français" Tag="fr"/><ComboBoxItem Content="Español" Tag="es"/><ComboBoxItem Content="Português (Brasil)" Tag="pt-BR"/><ComboBoxItem Content="Polski" Tag="pl"/><ComboBoxItem Content="日本語" Tag="ja"/><ComboBoxItem Content="简体中文" Tag="zh-CN"/>
                             </ComboBox>
