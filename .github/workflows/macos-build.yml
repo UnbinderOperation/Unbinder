@@ -19,9 +19,9 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          test -f "${GITHUB_WORKSPACE}/src/Unbinder.App/sixlabors.lic"
+          test -f "${GITHUB_WORKSPACE}/src/Unbinder.Core/sixlabors.lic"
       - name: Restore
-        run: dotnet restore src/Unbinder.Desktop/Unbinder.Desktop.csproj -p:SixLaborsLicenseFile="${{ github.workspace }}/src/Unbinder.App/sixlabors.lic"
+        run: dotnet restore src/Unbinder.Desktop/Unbinder.Desktop.csproj
       - name: Build cross-platform desktop app
         run: dotnet build src/Unbinder.Desktop/Unbinder.Desktop.csproj --configuration Release --no-restore -p:SixLaborsLicenseFile="${{ github.workspace }}/src/Unbinder.App/sixlabors.lic"
       - name: Publish self-contained Apple Silicon app
