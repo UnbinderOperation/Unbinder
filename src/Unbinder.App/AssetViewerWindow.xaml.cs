@@ -30,10 +30,10 @@ public partial class AssetViewerWindow : Window
         AssetList.ItemsSource = _assets;
 
         foreach (var name in inspection.TextureNames)
-            _assets.Add(new AssetViewerItem(name, "Texture", "Texture"));
+            _assets.Add(new AssetViewerItem(name, LocalizationManager.GetText("TextureLabel"), "Texture"));
 
         foreach (var name in inspection.StaticMeshNames)
-            _assets.Add(new AssetViewerItem(name, "Static mesh", "StaticMesh"));
+            _assets.Add(new AssetViewerItem(name, LocalizationManager.GetText("StaticMeshLabel"), "StaticMesh"));
 
         var knownNames = inspection.TextureNames
             .Concat(inspection.StaticMeshNames)
@@ -43,16 +43,16 @@ public partial class AssetViewerWindow : Window
         {
             var parts = export.Split(" — ", 2, StringSplitOptions.TrimEntries);
             var name = parts[0];
-            var kind = parts.Length > 1 ? parts[1] : "Unclassified export";
+            var kind = parts.Length > 1 ? parts[1] : LocalizationManager.GetText("AssetInfoLabel");
             if (!knownNames.Contains(name))
                 _assets.Add(new AssetViewerItem(name, kind, "Other"));
         }
 
-        Title = $"Unbinder - {inspection.PackageName}";
+        Title = $"{LocalizationManager.GetText("AssetViewerTitle")} - {inspection.PackageName}";
         if (_assets.Count > 0)
             AssetList.SelectedIndex = 0;
         else
-            AssetDetailsText.Text = "This package did not expose any inspectable exports.";
+            AssetDetailsText.Text = LocalizationManager.GetText("AssetEmpty");
     }
 
     private async void AssetList_SelectionChanged(object sender, SelectionChangedEventArgs e)
@@ -65,8 +65,8 @@ public partial class AssetViewerWindow : Window
 
         if (AssetList.SelectedItem is not AssetViewerItem asset)
         {
-            SelectedAssetTitle.Text = "Select an asset";
-            AssetDetailsText.Text = "Choose an asset from the package contents.";
+            SelectedAssetTitle.Text = LocalizationManager.GetText("SelectAsset");
+            AssetDetailsText.Text = LocalizationManager.GetText("ChooseAssetStatus");
             ViewerStatusText.Text = string.Empty;
             return;
         }
@@ -75,7 +75,7 @@ public partial class AssetViewerWindow : Window
         if (asset.Category == "Texture")
         {
             AssetDetailsText.Text = $"Texture asset\n\nName: {asset.Name}\nClass: {asset.Kind}\n\nDecoding texture preview...";
-            ViewerStatusText.Text = "Loading texture preview...";
+            ViewerStatusText.Text = LocalizationManager.GetText("LoadingTexture");
             try
             {
                 var previewPath = await Task.Run(() =>
@@ -87,7 +87,7 @@ public partial class AssetViewerWindow : Window
 
                 if (previewPath is null || !File.Exists(previewPath))
                 {
-                    ViewerStatusText.Text = "The texture could not be decoded by the current export pipeline.";
+                    ViewerStatusText.Text = LocalizationManager.GetText("TextureDecodeFailed");
                     return;
                 }
 
@@ -101,7 +101,7 @@ public partial class AssetViewerWindow : Window
                 TextureImage.Visibility = Visibility.Visible;
                 DetailsScroll.Visibility = Visibility.Collapsed;
                 AssetDetailsText.Text = $"Texture: {asset.Name}\nDimensions: {bitmap.PixelWidth} × {bitmap.PixelHeight}\nFormat: PNG preview";
-                ViewerStatusText.Text = "Texture decoded successfully.";
+                ViewerStatusText.Text = LocalizationManager.GetText("TextureDecoded");
             }
             catch (Exception ex)
             {
@@ -117,18 +117,17 @@ public partial class AssetViewerWindow : Window
         if (asset.Category == "StaticMesh")
         {
             AssetDetailsText.Text =
-                $"Static mesh\n\nName: {asset.Name}\nClass: {asset.Kind}\n\n" +
-                "This asset can be exported to an intermediate glTF model and opened in the 3D viewport.";
+                $"{LocalizationManager.GetText("StaticMeshLabel")}\n\n{LocalizationManager.GetText("NameLabel")}: {asset.Name}\n{LocalizationManager.GetText("ClassLabel")}: {asset.Kind}\n\n" +
+                LocalizationManager.GetText("StaticMeshHelp");
             PreviewMeshButton.IsEnabled = true;
-            ViewerStatusText.Text = "Ready to prepare the 3D preview.";
+            ViewerStatusText.Text = LocalizationManager.GetText("Ready3D");
             return;
         }
 
         AssetDetailsText.Text =
-            $"Asset information\n\nName: {asset.Name}\nClass: {asset.Kind}\n\n" +
-            "Unbinder can identify this export, but does not yet have a dedicated preview for this asset type. " +
-            "It remains listed here so it can be inspected as viewer support expands.";
-        ViewerStatusText.Text = "No dedicated preview is available for this asset type yet.";
+            $"{LocalizationManager.GetText("AssetInfoLabel")}\n\n{LocalizationManager.GetText("NameLabel")}: {asset.Name}\n{LocalizationManager.GetText("ClassLabel")}: {asset.Kind}\n\n" +
+            LocalizationManager.GetText("UnsupportedAsset");
+        ViewerStatusText.Text = LocalizationManager.GetText("NoDedicatedPreview");
     }
 
     private async void PreviewMesh_Click(object sender, RoutedEventArgs e)
@@ -137,28 +136,28 @@ public partial class AssetViewerWindow : Window
             return;
 
         PreviewMeshButton.IsEnabled = false;
-        ViewerStatusText.Text = $"Preparing 3D preview for {asset.Name}...";
+        ViewerStatusText.Text = LocalizationManager.GetText("Preparing3D") + asset.Name + "...";
         try
         {
             var preview = await Task.Run(() =>
                 _archiveService.ExportStaticMeshPreviewAsync(_virtualPath, asset.Name));
             if (preview is null || string.IsNullOrWhiteSpace(preview.ModelPath) ||
                 !File.Exists(preview.ModelPath))
-                throw new InvalidOperationException("CUE4Parse did not produce a GLB mesh preview.");
+                throw new InvalidOperationException(LocalizationManager.GetText("GlbPreviewError"));
 
             var window = new MeshPreviewWindow(preview, asset.Name, _virtualPath, _archiveService)
             {
                 Owner = this
             };
             window.ShowDialog();
-            ViewerStatusText.Text = $"Closed 3D preview for {asset.Name}.";
+            ViewerStatusText.Text = LocalizationManager.GetText("Closed3D") + asset.Name + ".";
         }
         catch (Exception ex)
         {
-            ViewerStatusText.Text = $"3D preview failed: {ex.Message}";
+            ViewerStatusText.Text = LocalizationManager.GetText("PreviewFailed") + ex.Message;
             MessageBox.Show(this,
                 $"Could not open the 3D preview for {asset.Name}.\n\n{ex.Message}",
-                "Unbinder - Asset Viewer", MessageBoxButton.OK, MessageBoxImage.Warning);
+                LocalizationManager.GetText("AssetViewerTitle"), MessageBoxButton.OK, MessageBoxImage.Warning);
         }
         finally
         {
