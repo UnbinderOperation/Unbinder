@@ -48,7 +48,7 @@ public partial class AssetViewerWindow : Window
                 _assets.Add(new AssetViewerItem(name, kind, "Other"));
         }
 
-        Title = $"{LocalizationManager.GetText("AssetViewerTitle")} - {inspection.PackageName}";
+        Title = LocalizationManager.GetText("AssetViewerTitle");
         if (_assets.Count > 0)
             AssetList.SelectedIndex = 0;
         else
