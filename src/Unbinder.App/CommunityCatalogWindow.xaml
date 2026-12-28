@@ -67,10 +67,6 @@
                                             CornerRadius="6" ClipToBounds="True">
                                         <Grid>
                                             <Image Source="{Binding PreviewUrl}" Stretch="UniformToFill"/>
-                                            <TextBlock Text="UNBINDER COMMUNITY" FontSize="9"
-                                                       Foreground="{DynamicResource MutedText}"
-                                                       HorizontalAlignment="Center" VerticalAlignment="Center"
-                                                       Visibility="{Binding PreviewUrl, Converter={x:Static BooleanToVisibilityConverter.Instance}}"/>
                                         </Grid>
                                     </Border>
                                     <TextBlock Text="{Binding Title}" FontSize="14" FontWeight="SemiBold"
