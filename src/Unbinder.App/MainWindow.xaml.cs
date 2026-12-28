@@ -119,6 +119,12 @@ public partial class MainWindow : Window
         ApplyCatalogFilter();
     }
 
+    private void NavigateCommunityCatalog_Click(object sender, RoutedEventArgs e)
+    {
+        var window = new CommunityCatalogWindow { Owner = this };
+        window.ShowDialog();
+    }
+
     private void NavigateSettings_Click(object sender, RoutedEventArgs e)
     {
         HomeContent.Visibility = Visibility.Collapsed;
