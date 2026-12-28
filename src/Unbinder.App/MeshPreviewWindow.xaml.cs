@@ -36,7 +36,7 @@ public partial class MeshPreviewWindow : Window
         _isDemoPreview = virtualPath.StartsWith("DEMO/", StringComparison.OrdinalIgnoreCase);
         _archiveService = archiveService;
         MeshNameText.Text = meshName;
-        Title = $"{LocalizationManager.GetText("MeshViewerTitle")} - {meshName}";
+        Title = LocalizationManager.GetText("MeshViewerTitle");
         MeshViewport.EffectsManager = new DefaultEffectsManager();
 
         MaterialList.ItemsSource = preview.Materials;
