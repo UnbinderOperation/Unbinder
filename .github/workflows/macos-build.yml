@@ -23,9 +23,9 @@ jobs:
       - name: Restore
         run: dotnet restore src/Unbinder.Desktop/Unbinder.Desktop.csproj
       - name: Build cross-platform desktop app
-        run: dotnet build src/Unbinder.Desktop/Unbinder.Desktop.csproj --configuration Release --no-restore -p:SixLaborsLicenseFile="${{ github.workspace }}/src/Unbinder.App/sixlabors.lic"
+        run: dotnet build src/Unbinder.Desktop/Unbinder.Desktop.csproj --configuration Release --no-restore -p:SixLaborsLicenseFile="${{ github.workspace }}/src/Unbinder.Core/sixlabors.lic"
       - name: Publish self-contained Apple Silicon app
-        run: dotnet publish src/Unbinder.Desktop/Unbinder.Desktop.csproj --configuration Release --runtime osx-arm64 --self-contained true -p:UseAppHost=true -p:SixLaborsLicenseFile="${{ github.workspace }}/src/Unbinder.App/sixlabors.lic" --output artifacts/publish/osx-arm64
+        run: dotnet publish src/Unbinder.Desktop/Unbinder.Desktop.csproj --configuration Release --runtime osx-arm64 --self-contained true -p:UseAppHost=true -p:SixLaborsLicenseFile="${{ github.workspace }}/src/Unbinder.Core/sixlabors.lic" --output artifacts/publish/osx-arm64
       - name: Assemble macOS application bundle
         shell: bash
         env:
