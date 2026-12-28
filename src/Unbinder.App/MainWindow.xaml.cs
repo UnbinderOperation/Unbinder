@@ -113,6 +113,64 @@ public partial class MainWindow : Window
         window.ShowDialog();
     }
 
+    private async void CheckForUpdates_Click(object sender, RoutedEventArgs e)
+    {
+        CheckUpdatesButton.IsEnabled = false;
+        UpdateStatusText.Text = "Checking GitHub for updates...";
+        try
+        {
+            using var client = new System.Net.Http.HttpClient();
+            client.DefaultRequestHeaders.UserAgent.ParseAdd("Unbinder-Desktop");
+            client.DefaultRequestHeaders.Accept.ParseAdd("application/vnd.github+json");
+            using var response = await client.GetAsync("https://api.github.com/repos/UnbinderOperation/Unbinder/releases/latest");
+            if (response.StatusCode == System.Net.HttpStatusCode.NotFound)
+            {
+                UpdateStatusText.Text = "No published release is available yet.";
+                MessageBox.Show(this, "There are no published Unbinder releases yet.", "Unbinder updates",
+                    MessageBoxButton.OK, MessageBoxImage.Information);
+                return;
+            }
+
+            response.EnsureSuccessStatusCode();
+            using var document = System.Text.Json.JsonDocument.Parse(await response.Content.ReadAsStringAsync());
+            var root = document.RootElement;
+            var tag = root.TryGetProperty("tag_name", out var tagElement) ? tagElement.GetString() : null;
+            var releaseName = root.TryGetProperty("name", out var nameElement) ? nameElement.GetString() : null;
+            var releaseUrl = root.TryGetProperty("html_url", out var urlElement) ? urlElement.GetString() : null;
+            if (string.IsNullOrWhiteSpace(tag) || string.IsNullOrWhiteSpace(releaseUrl))
+                throw new InvalidOperationException("GitHub returned incomplete release information.");
+
+            var currentVersion = typeof(MainWindow).Assembly.GetName().Version ?? new Version(0, 0);
+            var latestText = tag.TrimStart('v', 'V');
+            var isNewer = Version.TryParse(latestText, out var latestVersion) && latestVersion > currentVersion;
+            if (isNewer)
+            {
+                UpdateStatusText.Text = $"Update available: {tag}";
+                var result = MessageBox.Show(this,
+                    $"A newer version of Unbinder is available: {releaseName ?? tag} ({tag}).\n\nYou are using {currentVersion}. Open the release page?",
+                    "Unbinder update available", MessageBoxButton.YesNo, MessageBoxImage.Information);
+                if (result == MessageBoxResult.Yes)
+                    System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(releaseUrl) { UseShellExecute = true });
+            }
+            else
+            {
+                UpdateStatusText.Text = $"You are up to date ({currentVersion}).";
+                MessageBox.Show(this, $"You are using the latest published version ({tag}).",
+                    "Unbinder is up to date", MessageBoxButton.OK, MessageBoxImage.Information);
+            }
+        }
+        catch (Exception ex) when (ex is System.Net.Http.HttpRequestException or System.Threading.Tasks.TaskCanceledException or System.Text.Json.JsonException or InvalidOperationException or System.ComponentModel.Win32Exception)
+        {
+            UpdateStatusText.Text = "Could not check for updates. Check your internet connection and try again.";
+            MessageBox.Show(this, $"Could not check for updates.\n\n{ex.Message}",
+                "Unbinder update check", MessageBoxButton.OK, MessageBoxImage.Warning);
+        }
+        finally
+        {
+            CheckUpdatesButton.IsEnabled = true;
+        }
+    }
+
     private void ProfilesCombo_SelectionChanged(object sender, SelectionChangedEventArgs e)
     {
         if (ProfilesCombo.SelectedItem is GameProfile profile)
