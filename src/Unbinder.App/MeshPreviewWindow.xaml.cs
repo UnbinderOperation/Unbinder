@@ -36,7 +36,7 @@ public partial class MeshPreviewWindow : Window
         _isDemoPreview = virtualPath.StartsWith("DEMO/", StringComparison.OrdinalIgnoreCase);
         _archiveService = archiveService;
         MeshNameText.Text = meshName;
-        Title = $"Unbinder - {meshName}";
+        Title = $"{LocalizationManager.GetText("MeshViewerTitle")} - {meshName}";
         MeshViewport.EffectsManager = new DefaultEffectsManager();
 
         MaterialList.ItemsSource = preview.Materials;
@@ -48,8 +48,8 @@ public partial class MeshPreviewWindow : Window
         }
         else
         {
-            MaterialNameText.Text = "No material slots were found for this mesh.";
-            MaterialInspectorStatus.Text = "This mesh may not contain material assignments, or its material data may not be available in the selected package.";
+            MaterialNameText.Text = LocalizationManager.GetText("NoMaterialSlots");
+            MaterialInspectorStatus.Text = LocalizationManager.GetText("NoMaterialSlots");
         }
     }
 
@@ -57,10 +57,10 @@ public partial class MeshPreviewWindow : Window
     {
         if (MaterialList.SelectedItem is not MeshMaterialInfo material)
         {
-            MaterialNameText.Text = "Select a material slot";
+            MaterialNameText.Text = LocalizationManager.GetText("SelectMaterial");
             MaterialTextureList.ItemsSource = null;
             MaterialTexturePreviewImage.Source = null;
-            MaterialTexturePreviewStatus.Text = "Select a texture reference to preview it.";
+            MaterialTexturePreviewStatus.Text = LocalizationManager.GetText("SelectTexture");
             return;
         }
 
@@ -70,8 +70,8 @@ public partial class MeshPreviewWindow : Window
         MaterialTexturePreviewImage.Source = null;
         MaterialTexturePreviewStatus.Text = "Select a texture reference to preview it.";
         MaterialInspectorStatus.Text = material.TextureNames.Count == 0
-            ? "No texture references were resolved for this material."
-            : $"{material.TextureNames.Count:N0} texture reference(s) found.";
+            ? LocalizationManager.GetText("NoTextureRefs")
+            : $"{material.TextureNames.Count:N0}{LocalizationManager.GetText("TextureRefsFound")}";
     }
 
     private async void MaterialTextureList_SelectionChanged(object sender, SelectionChangedEventArgs e)
@@ -81,7 +81,7 @@ public partial class MeshPreviewWindow : Window
 
         var requestId = ++_texturePreviewRequestId;
         MaterialTexturePreviewImage.Source = null;
-        MaterialTexturePreviewStatus.Text = $"Decoding {textureName}...";
+        MaterialTexturePreviewStatus.Text = LocalizationManager.GetText("DecodingTextureName") + textureName + "...";
 
         try
         {
@@ -96,7 +96,7 @@ public partial class MeshPreviewWindow : Window
             if (previewPath is null || !File.Exists(previewPath))
             {
                 MaterialTexturePreviewStatus.Text =
-                    "The referenced texture could not be resolved or decoded from the loaded archives.";
+                    LocalizationManager.GetText("TextureUnresolved");
                 return;
             }
 
@@ -107,12 +107,12 @@ public partial class MeshPreviewWindow : Window
             bitmap.EndInit();
             bitmap.Freeze();
             MaterialTexturePreviewImage.Source = bitmap;
-            MaterialTexturePreviewStatus.Text = $"Preview: {textureName}";
+            MaterialTexturePreviewStatus.Text = LocalizationManager.GetText("PreviewLabel") + textureName;
         }
         catch (Exception ex)
         {
             if (requestId == _texturePreviewRequestId)
-                MaterialTexturePreviewStatus.Text = $"Texture preview failed: {ex.Message}";
+                MaterialTexturePreviewStatus.Text = LocalizationManager.GetText("MeshTextureFailed") + ex.Message;
         }
     }
 
@@ -121,8 +121,8 @@ public partial class MeshPreviewWindow : Window
         try
         {
             MeshStatusText.Text = _isDemoPreview
-                ? "Building the built-in demo cube..."
-                : "Loading exported mesh into the 3D viewport...";
+                ? LocalizationManager.GetText("BuildingDemo")
+                : LocalizationManager.GetText("LoadingMesh");
 
             if (_isDemoPreview)
             {
@@ -135,27 +135,27 @@ public partial class MeshPreviewWindow : Window
                 };
                 MeshViewport.Items.Add(cube);
                 MeshViewport.ZoomExtents();
-                MeshStatusText.Text = "Demo cube loaded. Drag to orbit, right-drag to pan, and use the mouse wheel to zoom.";
+                MeshStatusText.Text = LocalizationManager.GetText("DemoCubeLoaded");
                 return;
             }
 
             var scene = await Task.Run(() => new Importer().Load(_modelPath));
             if (scene?.Root is null)
-                throw new InvalidOperationException("The mesh importer did not return a scene.");
+                throw new InvalidOperationException(LocalizationManager.GetText("ImporterNoScene"));
 
             var sceneGroup = new SceneNodeGroupModel3D();
             sceneGroup.AddNode(scene.Root);
             MeshViewport.Items.Add(sceneGroup);
             MeshViewport.ZoomExtents();
-            MeshStatusText.Text = "Mesh loaded. Drag to orbit, right-drag to pan, and use the mouse wheel to zoom.";
+            MeshStatusText.Text = LocalizationManager.GetText("MeshLoaded");
         }
         catch (Exception ex)
         {
             var details = ex.ToString();
-            MeshStatusText.Text = $"Could not display this mesh: {ex.GetType().Name}: {ex.Message}";
+            MeshStatusText.Text = $"{LocalizationManager.GetText("MeshDisplayFailed")}{ex.GetType().Name}: {ex.Message}";
             MessageBox.Show(this,
-                $"Unbinder could not load this exported mesh into the viewport.\n\nFull diagnostic details (including inner exceptions):\n\n{details}",
-                "Unbinder - Mesh preview error", MessageBoxButton.OK, MessageBoxImage.Warning);
+                $LocalizationManager.GetText("MeshErrorIntro") + details,
+                LocalizationManager.GetText("MeshViewerTitle"), MessageBoxButton.OK, MessageBoxImage.Warning);
         }
     }
 
