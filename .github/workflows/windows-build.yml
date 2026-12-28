@@ -114,6 +114,37 @@ jobs:
           Get-ChildItem -LiteralPath $nativeDirectory -File | ForEach-Object {
             Write-Host "Native dependency: $($_.Name)"
           }
+
+      - name: Sign published application
+        if: ${{ secrets.WINDOWS_CODESIGN_CERT_BASE64 != '' && secrets.WINDOWS_CODESIGN_CERT_PASSWORD != '' }}
+        shell: pwsh
+        env:
+          WINDOWS_CODESIGN_CERT_BASE64: ${{ secrets.WINDOWS_CODESIGN_CERT_BASE64 }}
+          WINDOWS_CODESIGN_CERT_PASSWORD: ${{ secrets.WINDOWS_CODESIGN_CERT_PASSWORD }}
+        run: |
+          $app = (Resolve-Path "artifacts/Unbinder-win-x64/Unbinder.exe").Path
+          $signTool = Get-ChildItem "${env:ProgramFiles(x86)}\Windows Kits\10\bin" -Filter signtool.exe -Recurse -ErrorAction Stop |
+            Where-Object { $_.FullName -match "\\x64\\signtool.exe$" } |
+            Sort-Object FullName -Descending |
+            Select-Object -First 1
+          if (-not $signTool) { throw "Windows SDK SignTool was not found on the runner." }
+
+          $certificatePath = Join-Path $env:RUNNER_TEMP "unbinder-codesign.pfx"
+          [IO.File]::WriteAllBytes($certificatePath, [Convert]::FromBase64String($env:WINDOWS_CODESIGN_CERT_BASE64))
+          try {
+            & $signTool.FullName sign /fd SHA256 /tr http://timestamp.digicert.com /td SHA256 /f $certificatePath /p $env:WINDOWS_CODESIGN_CERT_PASSWORD $app
+            if ($LASTEXITCODE -ne 0) { throw "Signing Unbinder.exe failed." }
+            & $signTool.FullName verify /pa /v $app
+            if ($LASTEXITCODE -ne 0) { throw "Unbinder.exe signature verification failed." }
+          }
+          finally {
+            Remove-Item -LiteralPath $certificatePath -Force -ErrorAction SilentlyContinue
+          }
+
+      - name: Report unsigned application build
+        if: ${{ secrets.WINDOWS_CODESIGN_CERT_BASE64 == '' || secrets.WINDOWS_CODESIGN_CERT_PASSWORD == '' }}
+        run: Write-Host "No Windows signing certificate secrets are configured; this build will remain unsigned."
+
       - name: Create portable ZIP and SHA-256 checksum
         shell: pwsh
         run: |
@@ -143,8 +174,64 @@ jobs:
           if (-not (Test-Path -LiteralPath $setup)) {
             throw "Installer output was not created."
           }
+
+      - name: Sign Windows installer
+        if: ${{ secrets.WINDOWS_CODESIGN_CERT_BASE64 != '' && secrets.WINDOWS_CODESIGN_CERT_PASSWORD != '' }}
+        shell: pwsh
+        env:
+          WINDOWS_CODESIGN_CERT_BASE64: ${{ secrets.WINDOWS_CODESIGN_CERT_BASE64 }}
+          WINDOWS_CODESIGN_CERT_PASSWORD: ${{ secrets.WINDOWS_CODESIGN_CERT_PASSWORD }}
+        run: |
+          $setup = (Resolve-Path "artifacts/release/Unbinder-Setup.exe").Path
+          $signTool = Get-ChildItem "${env:ProgramFiles(x86)}\Windows Kits\10\bin" -Filter signtool.exe -Recurse -ErrorAction Stop |
+            Where-Object { $_.FullName -match "\\x64\\signtool.exe$" } |
+            Sort-Object FullName -Descending |
+            Select-Object -First 1
+          if (-not $signTool) { throw "Windows SDK SignTool was not found on the runner." }
+
+          $certificatePath = Join-Path $env:RUNNER_TEMP "unbinder-codesign.pfx"
+          [IO.File]::WriteAllBytes($certificatePath, [Convert]::FromBase64String($env:WINDOWS_CODESIGN_CERT_BASE64))
+          try {
+            & $signTool.FullName sign /fd SHA256 /tr http://timestamp.digicert.com /td SHA256 /f $certificatePath /p $env:WINDOWS_CODESIGN_CERT_PASSWORD $setup
+            if ($LASTEXITCODE -ne 0) { throw "Signing Unbinder-Setup.exe failed." }
+            & $signTool.FullName verify /pa /v $setup
+            if ($LASTEXITCODE -ne 0) { throw "Unbinder-Setup.exe signature verification failed." }
+          }
+          finally {
+            Remove-Item -LiteralPath $certificatePath -Force -ErrorAction SilentlyContinue
+          }
+
+      - name: Create installer SHA-256 checksum
+        shell: pwsh
+        run: |
+          $setup = "artifacts/release/Unbinder-Setup.exe"
           $hash = (Get-FileHash -LiteralPath $setup -Algorithm SHA256).Hash.ToLowerInvariant()
           Set-Content -LiteralPath "$setup.sha256" -Value "$hash  Unbinder-Setup.exe" -Encoding ascii
+
+      - name: Scan release payload with Microsoft Defender
+        shell: pwsh
+        run: |
+          $status = Get-MpComputerStatus -ErrorAction Stop
+          if (-not $status.AntivirusEnabled -or -not $status.RealTimeProtectionEnabled) {
+            throw "Microsoft Defender antivirus is not enabled on this runner; refusing to publish unscanned artifacts."
+          }
+
+          Update-MpSignature -ErrorAction Stop
+          $scanTargets = @(
+            (Resolve-Path "artifacts/Unbinder-win-x64").Path,
+            (Resolve-Path "artifacts/release").Path
+          )
+          foreach ($target in $scanTargets) {
+            Write-Host "Scanning release payload: $target"
+            Start-MpScan -ScanType CustomScan -ScanPath $target -ErrorAction Stop
+          }
+
+          $detections = @(Get-MpThreatDetection -ErrorAction SilentlyContinue)
+          if ($detections.Count -gt 0) {
+            $detections | Format-List ThreatID, InitialDetectionTime, ActionSuccess, Resources
+            throw "Microsoft Defender reported one or more threat detections. Release artifacts will not be uploaded."
+          }
+          Write-Host "Microsoft Defender reported no threat detections in the release payload."
 
       - name: Upload portable ZIP
         uses: actions/upload-artifact@v4
