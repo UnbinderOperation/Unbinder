@@ -144,9 +144,6 @@ jobs:
             Remove-Item -LiteralPath $certificatePath -Force -ErrorAction SilentlyContinue
           }
 
-      - name: Report unsigned application build
-        run: Write-Host "No Windows signing certificate secrets are configured; this build will remain unsigned."
-
       - name: Create portable ZIP and SHA-256 checksum
         shell: pwsh
         run: |
