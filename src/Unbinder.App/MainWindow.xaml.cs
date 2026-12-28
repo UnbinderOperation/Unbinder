@@ -95,6 +95,18 @@ public partial class MainWindow : Window
         }
     }
 
+    private void NavigateHome_Click(object sender, RoutedEventArgs e)
+    {
+        HomeContent.Visibility = Visibility.Visible;
+        SettingsPage.Visibility = Visibility.Collapsed;
+    }
+
+    private void NavigateSettings_Click(object sender, RoutedEventArgs e)
+    {
+        HomeContent.Visibility = Visibility.Collapsed;
+        SettingsPage.Visibility = Visibility.Visible;
+    }
+
     private void Themes_Click(object sender, RoutedEventArgs e)
     {
         var window = new ThemeSettingsWindow { Owner = this };
