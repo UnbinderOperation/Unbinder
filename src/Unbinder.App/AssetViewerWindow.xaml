@@ -1,7 +1,7 @@
 <Window x:Class="Unbinder.AssetViewerWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="Unbinder - Asset Viewer" Height="760" Width="1120"
+        Title="{DynamicResource AssetViewerTitle}" Height="760" Width="1120"
         MinHeight="560" MinWidth="820" Background="{DynamicResource WindowBackground}"
         WindowStartupLocation="CenterOwner">
     <Grid Margin="14">
@@ -11,7 +11,7 @@
             <RowDefinition Height="Auto"/>
         </Grid.RowDefinitions>
         <StackPanel Grid.Row="0" Margin="2,0,2,12">
-            <TextBlock Text="ASSET VIEWER" Foreground="{DynamicResource MainText}" FontSize="16" FontWeight="Bold"/>
+            <TextBlock Text="{DynamicResource AssetViewerHeading}" Foreground="{DynamicResource MainText}" FontSize="16" FontWeight="Bold"/>
             <TextBlock x:Name="PackagePathText" Foreground="{DynamicResource MutedText}" FontSize="11"
                        TextWrapping="Wrap" Margin="0,4,0,0"/>
         </StackPanel>
@@ -23,7 +23,7 @@
             <Border Grid.Column="0" Background="{DynamicResource PanelBackground}" BorderBrush="{DynamicResource BorderBrush}"
                     BorderThickness="1" CornerRadius="7" Padding="10" Margin="0,0,12,0">
                 <DockPanel>
-                    <TextBlock DockPanel.Dock="Top" Text="PACKAGE CONTENTS"
+                    <TextBlock DockPanel.Dock="Top" Text="{DynamicResource PackageContents}"
                                Foreground="{DynamicResource MutedText}" FontSize="11" FontWeight="Bold" Margin="2,0,0,9"/>
                     <ListBox x:Name="AssetList" Background="{DynamicResource ControlBackground}" Foreground="{DynamicResource MainText}"
                              BorderBrush="{DynamicResource BorderBrush}" SelectionChanged="AssetList_SelectionChanged">
@@ -49,11 +49,11 @@
                         <RowDefinition Height="Auto"/>
                     </Grid.RowDefinitions>
                     <DockPanel Grid.Row="0" Margin="0,0,0,10">
-                        <TextBlock x:Name="SelectedAssetTitle" Text="Select an asset"
+                        <TextBlock x:Name="SelectedAssetTitle" Text="{DynamicResource SelectAsset}"
                                    Foreground="{DynamicResource MainText}" FontSize="14" FontWeight="Bold"
                                    VerticalAlignment="Center"/>
                         <Button x:Name="PreviewMeshButton" DockPanel.Dock="Right"
-                                Content="Open 3D Preview" IsEnabled="False"
+                                Content="{DynamicResource Open3DPreview}" IsEnabled="False"
                                 Click="PreviewMesh_Click"/>
                     </DockPanel>
                     <Grid Grid.Row="1">
@@ -64,13 +64,13 @@
                         </ScrollViewer>
                     </Grid>
                     <TextBlock Grid.Row="2" x:Name="ViewerStatusText"
-                               Text="Choose an asset from the package contents."
+                               Text="{DynamicResource ChooseAssetStatus}"
                                Foreground="{DynamicResource MutedText}" FontSize="10" Margin="0,10,0,0"
                                TextWrapping="Wrap"/>
                 </Grid>
             </Border>
         </Grid>
-        <TextBlock Grid.Row="2" Text="Preview support depends on the asset type and Unreal Engine version."
+        <TextBlock Grid.Row="2" Text="{DynamicResource AssetFooter}"
                    Foreground="{DynamicResource MutedText}" FontSize="10" Margin="2,10,2,0"/>
     </Grid>
 </Window>
