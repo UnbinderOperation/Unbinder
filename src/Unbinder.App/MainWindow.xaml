@@ -126,6 +126,14 @@
                             <Button Content="Open Themes &amp; Appearance" HorizontalAlignment="Left" Click="Themes_Click" Background="{StaticResource AccentBrush}" BorderBrush="{StaticResource AccentBrush}"/>
                         </StackPanel>
                     </Border>
+                    <Border Background="{DynamicResource PanelBackground}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="10" Padding="22" Margin="0,0,0,16">
+                        <StackPanel>
+                            <TextBlock Text="Software Updates" FontSize="17" FontWeight="SemiBold" Foreground="{DynamicResource MainText}"/>
+                            <TextBlock Text="Check GitHub for the latest Unbinder release." Foreground="{DynamicResource MutedText}" TextWrapping="Wrap" Margin="0,6,0,12"/>
+                            <Button x:Name="CheckUpdatesButton" Content="Check for Updates" HorizontalAlignment="Left" Click="CheckForUpdates_Click"/>
+                            <TextBlock x:Name="UpdateStatusText" Foreground="{DynamicResource MutedText}" TextWrapping="Wrap" Margin="0,10,0,0"/>
+                        </StackPanel>
+                    </Border>
                     <Border Background="{DynamicResource PanelBackground}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="10" Padding="22">
                         <StackPanel>
                             <TextBlock Text="Language" FontSize="17" FontWeight="SemiBold" Foreground="{DynamicResource MainText}"/>
