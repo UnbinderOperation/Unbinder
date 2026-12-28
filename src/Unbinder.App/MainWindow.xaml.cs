@@ -34,6 +34,7 @@ public partial class MainWindow : Window
     private string? _operationLabel;
     private string? _mappingFilePath;
     private readonly GameProfileStore _profileStore = new();
+    private readonly RecentProjectStore _recentProjectStore = new();
 
     public MainWindow()
     {
@@ -57,6 +58,7 @@ public partial class MainWindow : Window
             catch (UnauthorizedAccessException) { }
         }
         ProfilesCombo.ItemsSource = _profileStore.LoadProfiles();
+        RefreshRecentProjects();
         ThemeManager.TryApply(ThemeManager.Load(), out _);
         _operationTimer.Tick += (_, _) => UpdateOperationStatus();
     }
@@ -257,6 +259,72 @@ public partial class MainWindow : Window
         }
     }
 
+    private void RefreshRecentProjects()
+    {
+        var projects = _recentProjectStore.Load();
+        RecentProjectsList.ItemsSource = projects;
+        RecentProjectsEmptyText.Visibility = projects.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
+        RecentProjectsList.Visibility = projects.Count == 0 ? Visibility.Collapsed : Visibility.Visible;
+        OpenRecentButton.IsEnabled = false;
+    }
+
+    private void RecentProjectsList_SelectionChanged(object sender, SelectionChangedEventArgs e)
+    {
+        OpenRecentButton.IsEnabled = RecentProjectsList.SelectedItem is RecentProject;
+    }
+
+    private void OpenRecentProject_Click(object sender, RoutedEventArgs e)
+    {
+        if (RecentProjectsList.SelectedItem is not RecentProject project)
+            return;
+
+        if (!Directory.Exists(project.GameDirectory))
+        {
+            MessageBox.Show(this,
+                "This game directory no longer exists. Browse for the correct directory and scan it again.",
+                "Unbinder - Recent project unavailable",
+                MessageBoxButton.OK,
+                MessageBoxImage.Information);
+            return;
+        }
+
+        GameDirectoryText.Text = project.GameDirectory;
+        _mappingFilePath = project.MappingFilePath;
+        MappingFileText.Text = string.IsNullOrWhiteSpace(_mappingFilePath)
+            ? "No mapping file selected"
+            : _mappingFilePath;
+
+        var versionFound = false;
+        for (var index = 0; index < EngineVersionCombo.Items.Count; index++)
+        {
+            if (EngineVersionCombo.Items[index] is ComboBoxItem item &&
+                string.Equals(item.Tag?.ToString(), project.EngineVersion, StringComparison.OrdinalIgnoreCase))
+            {
+                EngineVersionCombo.SelectedIndex = index;
+                versionFound = true;
+                break;
+            }
+        }
+
+        if (!versionFound)
+        {
+            MessageBox.Show(this,
+                "The Unreal Engine version saved for this recent project is no longer available.",
+                "Unbinder - Recent project unavailable",
+                MessageBoxButton.OK,
+                MessageBoxImage.Warning);
+            return;
+        }
+
+        Scan_Click(sender, e);
+    }
+
+    private void RecentProjectsList_MouseDoubleClick(object sender, System.Windows.Input.MouseButtonEventArgs e)
+    {
+        if (RecentProjectsList.SelectedItem is RecentProject)
+            OpenRecentProject_Click(sender, e);
+    }
+
     private async void Scan_Click(object sender, RoutedEventArgs e)
     {
         var directory = GameDirectoryText.Text;
@@ -286,6 +354,15 @@ public partial class MainWindow : Window
             ArchiveSummary.Text = $"Directory: {directory}\nEngine profile: {selected.Content}\nIndexed paths: {files.Count:N0}\n{_archiveService.MappingSummary}";
             EncryptionSummaryText.Text = _archiveService.EncryptionSummary;
             StatusText.Text = $"Scan complete. CUE4Parse exposed {files.Count:N0} virtual file paths.";
+            try
+            {
+                _recentProjectStore.Add(directory, versionName, _mappingFilePath);
+                RefreshRecentProjects();
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or System.Text.Json.JsonException)
+            {
+                Debug.WriteLine($"Could not save recent project: {ex.Message}");
+            }
         }
         catch (Exception ex)
         {
