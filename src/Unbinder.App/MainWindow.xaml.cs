@@ -63,8 +63,13 @@ public partial class MainWindow : Window
 
     private void LanguageCombo_SelectionChanged(object sender, SelectionChangedEventArgs e)
     {
-        if (IsLoaded && LanguageCombo.SelectedItem is ComboBoxItem item && item.Tag is string code)
+        // SelectedValue is resolved through SelectedValuePath="Tag" in MainWindow.xaml.
+        // Read it directly instead of relying on the selected container being a ComboBoxItem.
+        if (LanguageCombo.SelectedValue is string code &&
+            !string.Equals(code, LocalizationManager.CurrentLanguage, StringComparison.Ordinal))
+        {
             LocalizationManager.SetLanguage(code);
+        }
     }
 
     private void BrowseMappings_Click(object sender, RoutedEventArgs e)
