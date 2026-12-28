@@ -20,6 +20,7 @@ public partial class MainWindow : Window
 {
     private readonly UnrealArchiveService _archiveService = new();
     private readonly ObservableCollection<AssetFileEntry> _visibleFiles = new();
+    private readonly ObservableCollection<AssetFileEntry> _catalogVisibleFiles = new();
     private IReadOnlyList<AssetFileEntry> _allFiles = Array.Empty<AssetFileEntry>();
     private PackageInspectionResult? _lastInspection;
     private int _inspectionRequestId;
@@ -42,6 +43,7 @@ public partial class MainWindow : Window
         InitializeComponent();
         LanguageCombo.SelectedValue = LocalizationManager.CurrentLanguage;
         FilesGrid.ItemsSource = _visibleFiles;
+        CatalogFilesGrid.ItemsSource = _catalogVisibleFiles;
         var mappingSettingsPath = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Unbinder", "mapping.txt");
         if (File.Exists(mappingSettingsPath))
         {
@@ -105,12 +107,22 @@ public partial class MainWindow : Window
     private void NavigateHome_Click(object sender, RoutedEventArgs e)
     {
         HomeContent.Visibility = Visibility.Visible;
+        CatalogPage.Visibility = Visibility.Collapsed;
         SettingsPage.Visibility = Visibility.Collapsed;
+    }
+
+    private void NavigateCatalog_Click(object sender, RoutedEventArgs e)
+    {
+        HomeContent.Visibility = Visibility.Collapsed;
+        CatalogPage.Visibility = Visibility.Visible;
+        SettingsPage.Visibility = Visibility.Collapsed;
+        ApplyCatalogFilter();
     }
 
     private void NavigateSettings_Click(object sender, RoutedEventArgs e)
     {
         HomeContent.Visibility = Visibility.Collapsed;
+        CatalogPage.Visibility = Visibility.Collapsed;
         SettingsPage.Visibility = Visibility.Visible;
     }
 
@@ -351,6 +363,7 @@ public partial class MainWindow : Window
             if (_isClosing) return;
             _allFiles = files;
             ApplyFilter();
+            ApplyCatalogFilter();
             ArchiveSummary.Text = $"Directory: {directory}\nEngine profile: {selected.Content}\nIndexed paths: {files.Count:N0}\n{_archiveService.MappingSummary}";
             EncryptionSummaryText.Text = _archiveService.EncryptionSummary;
             StatusText.Text = $"Scan complete. CUE4Parse exposed {files.Count:N0} virtual file paths.";
@@ -369,6 +382,7 @@ public partial class MainWindow : Window
             if (_isClosing) return;
             _allFiles = Array.Empty<AssetFileEntry>();
             _visibleFiles.Clear();
+            ApplyCatalogFilter();
             ArchiveSummary.Text = "Scan failed. See the error for details.";
             EncryptionSummaryText.Text = "Encryption status unavailable because archive scanning failed.";
             StatusText.Text = "Archive scan failed.";
@@ -792,6 +806,78 @@ public partial class MainWindow : Window
         FileCountText.Text = results.Length == _allFiles.Count
             ? $"{_allFiles.Count:N0} files"
             : $"{results.Length:N0} matches";
+    }
+
+    private void CatalogSearch_TextChanged(object sender, TextChangedEventArgs e) => ApplyCatalogFilter();
+
+    private void CatalogCategory_SelectionChanged(object sender, SelectionChangedEventArgs e)
+    {
+        if (IsInitialized)
+            ApplyCatalogFilter();
+    }
+
+    private void ApplyCatalogFilter()
+    {
+        var query = CatalogSearchTextBox?.Text?.Trim();
+        var category = (CatalogCategoryCombo?.SelectedItem as ComboBoxItem)?.Tag?.ToString();
+        IEnumerable<AssetFileEntry> filtered = _allFiles;
+
+        if (!string.IsNullOrWhiteSpace(category) && category != "All")
+            filtered = filtered.Where(file => file.Category == category);
+        if (!string.IsNullOrWhiteSpace(query))
+            filtered = filtered.Where(file =>
+                file.Name.Contains(query, StringComparison.OrdinalIgnoreCase) ||
+                file.VirtualPath.Contains(query, StringComparison.OrdinalIgnoreCase) ||
+                file.Extension.Contains(query, StringComparison.OrdinalIgnoreCase) ||
+                file.Category.Contains(query, StringComparison.OrdinalIgnoreCase));
+
+        var results = filtered.ToArray();
+        _catalogVisibleFiles.Clear();
+        foreach (var file in results.Take(100_000))
+            _catalogVisibleFiles.Add(file);
+
+        CatalogCountText.Text = _allFiles.Count == 0
+            ? LocalizationManager.GetText("CatalogNoIndex")
+            : string.IsNullOrWhiteSpace(query) && (string.IsNullOrWhiteSpace(category) || category == "All")
+                ? $"{results.Length:N0} {LocalizationManager.GetText("CatalogIndexedFiles")}"
+                : $"{results.Length:N0} {LocalizationManager.GetText("CatalogMatches")}";
+    }
+
+    private void CatalogFilesGrid_MouseDoubleClick(object sender, System.Windows.Input.MouseButtonEventArgs e)
+    {
+        OpenCatalogAsset_Click(sender, e);
+    }
+
+    private void OpenCatalogAsset_Click(object sender, RoutedEventArgs e)
+    {
+        if (CatalogFilesGrid.SelectedItem is not AssetFileEntry selected)
+            return;
+
+        FilesGrid.SelectedItem = selected;
+        if (selected.Extension is not ("UASSET" or "UMAP"))
+        {
+            OpenSelectedAsset();
+            return;
+        }
+
+        if (_lastInspection is not null &&
+            FilesGrid.SelectedItem is AssetFileEntry current &&
+            current.VirtualPath == selected.VirtualPath)
+        {
+            OpenSelectedAsset();
+            return;
+        }
+
+        if (_inspectionInProgress)
+        {
+            _openWhenInspectionCompletes = true;
+            StatusText.Text = $"Opening {selected.Name} when package inspection finishes...";
+        }
+        else
+        {
+            _openWhenInspectionCompletes = true;
+            StatusText.Text = $"Inspecting {selected.Name} from the Asset Catalog...";
+        }
     }
 
     private void StartOperationTimer(string key, string label)
