@@ -78,7 +78,7 @@
             </ScrollViewer>
         </Border>
         <TextBlock Grid.Row="2" Grid.ColumnSpan="2" x:Name="MeshStatusText"
-                   Text="Preparing mesh preview..."
+                   Text="{DynamicResource LoadingMesh}"
                    Foreground="{DynamicResource MutedText}" FontSize="11" Margin="4,9,4,0"
                    TextWrapping="Wrap"/>
     </Grid>
