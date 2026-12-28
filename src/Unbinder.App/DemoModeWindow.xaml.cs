@@ -13,10 +13,10 @@ public partial class DemoModeWindow : Window
 {
     private readonly IReadOnlyList<DemoAsset> _assets =
     [
-        new("T_AncientStone_Albedo", "Texture2D", "2048 × 2048 • Albedo • Fictional stone surface", "stone"),
-        new("T_CopperPanel_Albedo", "Texture2D", "1024 × 1024 • Albedo • Fictional metal surface", "copper"),
-        new("T_ForestMoss_Albedo", "Texture2D", "1024 × 1024 • Albedo • Fictional moss surface", "moss"),
-        new("SM_Demo_Cube", "StaticMesh", "Sample mesh • 1 material slot • Generated OBJ", "mesh")
+        new("T_AncientStone_Albedo", "DemoTextureType", "DemoStoneDesc", "stone"),
+        new("T_CopperPanel_Albedo", "DemoTextureType", "DemoCopperDesc", "copper"),
+        new("T_ForestMoss_Albedo", "DemoTextureType", "DemoMossDesc", "moss"),
+        new("SM_Demo_Cube", "DemoMeshType", "DemoMeshDesc", "mesh")
     ];
 
     public DemoModeWindow()
@@ -32,17 +32,17 @@ public partial class DemoModeWindow : Window
             return;
 
         AssetNameText.Text = asset.DisplayName;
-        AssetMetadataText.Text = $"TYPE: {asset.Type}\n{asset.Description}\n\nSOURCE: Built-in demonstration data";
+        AssetMetadataText.Text = $"{LocalizationManager.GetText("DemoTypeLabel")}: {LocalizationManager.GetText(asset.Type)}\n{LocalizationManager.GetText(asset.Description)}\n\n{LocalizationManager.GetText("DemoSourceLabel")}: {LocalizationManager.GetText("DemoBuiltinSource")}";
         var isTexture = asset.Kind != "mesh";
         SampleTextureImage.Source = isTexture ? CreateSampleTexture(asset.Kind) : null;
         PreviewPlaceholderText.Visibility = isTexture ? Visibility.Collapsed : Visibility.Visible;
         PreviewPlaceholderText.Text = isTexture
             ? string.Empty
-            : "This sample is a 3D mesh. Use the button below to open it in the model viewer.";
+            : LocalizationManager.GetText("DemoMeshPlaceholder");
         PreviewSampleMeshButton.IsEnabled = asset.Kind == "mesh";
         DemoStatusText.Text = isTexture
-            ? "Procedural preview generated locally. This is not an extracted Unreal texture."
-            : "Select Open sample 3D model to test the 3D viewport.";
+            ? LocalizationManager.GetText("DemoTexturePreview")
+            : LocalizationManager.GetText("DemoMeshStatus");
     }
 
     private static BitmapSource CreateSampleTexture(string kind)
@@ -101,11 +101,11 @@ public partial class DemoModeWindow : Window
                 Owner = this
             };
             viewer.ShowDialog();
-            DemoStatusText.Text = "Sample model viewer closed. The real archive reader was not used.";
+            DemoStatusText.Text = LocalizationManager.GetText("DemoMeshClosed");
         }
         catch (Exception ex)
         {
-            DemoStatusText.Text = $"Could not open the sample model: {ex.Message}";
+            DemoStatusText.Text = $"{LocalizationManager.GetText("DemoOpenError")} {ex.Message}";
         }
     }
 
