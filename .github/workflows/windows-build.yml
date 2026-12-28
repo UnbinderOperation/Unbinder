@@ -116,12 +116,15 @@ jobs:
           }
 
       - name: Sign published application
-        if: ${{ secrets.WINDOWS_CODESIGN_CERT_BASE64 != '' && secrets.WINDOWS_CODESIGN_CERT_PASSWORD != '' }}
         shell: pwsh
         env:
           WINDOWS_CODESIGN_CERT_BASE64: ${{ secrets.WINDOWS_CODESIGN_CERT_BASE64 }}
           WINDOWS_CODESIGN_CERT_PASSWORD: ${{ secrets.WINDOWS_CODESIGN_CERT_PASSWORD }}
         run: |
+          if ([string]::IsNullOrWhiteSpace($env:WINDOWS_CODESIGN_CERT_BASE64) -or [string]::IsNullOrWhiteSpace($env:WINDOWS_CODESIGN_CERT_PASSWORD)) {
+            Write-Host "No Windows signing certificate secrets are configured; leaving Unbinder.exe unsigned."
+            exit 0
+          }
           $app = (Resolve-Path "artifacts/Unbinder-win-x64/Unbinder.exe").Path
           $signTool = Get-ChildItem "${env:ProgramFiles(x86)}\Windows Kits\10\bin" -Filter signtool.exe -Recurse -ErrorAction Stop |
             Where-Object { $_.FullName -match "\\x64\\signtool.exe$" } |
@@ -142,7 +145,6 @@ jobs:
           }
 
       - name: Report unsigned application build
-        if: ${{ secrets.WINDOWS_CODESIGN_CERT_BASE64 == '' || secrets.WINDOWS_CODESIGN_CERT_PASSWORD == '' }}
         run: Write-Host "No Windows signing certificate secrets are configured; this build will remain unsigned."
 
       - name: Create portable ZIP and SHA-256 checksum
@@ -176,12 +178,15 @@ jobs:
           }
 
       - name: Sign Windows installer
-        if: ${{ secrets.WINDOWS_CODESIGN_CERT_BASE64 != '' && secrets.WINDOWS_CODESIGN_CERT_PASSWORD != '' }}
         shell: pwsh
         env:
           WINDOWS_CODESIGN_CERT_BASE64: ${{ secrets.WINDOWS_CODESIGN_CERT_BASE64 }}
           WINDOWS_CODESIGN_CERT_PASSWORD: ${{ secrets.WINDOWS_CODESIGN_CERT_PASSWORD }}
         run: |
+          if ([string]::IsNullOrWhiteSpace($env:WINDOWS_CODESIGN_CERT_BASE64) -or [string]::IsNullOrWhiteSpace($env:WINDOWS_CODESIGN_CERT_PASSWORD)) {
+            Write-Host "No Windows signing certificate secrets are configured; leaving Unbinder-Setup.exe unsigned."
+            exit 0
+          }
           $setup = (Resolve-Path "artifacts/release/Unbinder-Setup.exe").Path
           $signTool = Get-ChildItem "${env:ProgramFiles(x86)}\Windows Kits\10\bin" -Filter signtool.exe -Recurse -ErrorAction Stop |
             Where-Object { $_.FullName -match "\\x64\\signtool.exe$" } |
