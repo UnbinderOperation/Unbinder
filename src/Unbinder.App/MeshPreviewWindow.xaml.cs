@@ -159,6 +159,18 @@ public partial class MeshPreviewWindow : Window
         }
     }
 
+    private void FitModel_Click(object sender, RoutedEventArgs e)
+    {
+        MeshViewport.ZoomExtents();
+        MeshStatusText.Text = LocalizationManager.GetText("MeshLoaded");
+    }
+
+    private void DisplayOptions_Changed(object sender, RoutedEventArgs e)
+    {
+        MeshViewport.ShowCoordinateSystem = ShowAxesToggle.IsChecked == true;
+        MeshViewport.ShowViewCube = ShowViewCubeToggle.IsChecked == true;
+    }
+
     private void Window_Closed(object? sender, EventArgs e)
     {
         var directory = Path.GetDirectoryName(_modelPath);

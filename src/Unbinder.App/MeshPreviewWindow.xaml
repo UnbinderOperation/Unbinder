@@ -8,6 +8,7 @@
     <Grid Margin="12">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
             <RowDefinition Height="*"/>
             <RowDefinition Height="Auto"/>
         </Grid.RowDefinitions>
@@ -22,7 +23,21 @@
             <TextBlock DockPanel.Dock="Right" Text="{DynamicResource MeshControls}"
                        Foreground="{DynamicResource MutedText}" VerticalAlignment="Center" FontSize="11"/>
         </DockPanel>
-        <Border Grid.Row="1" Grid.Column="0" Background="{DynamicResource ControlBackground}" BorderBrush="{DynamicResource BorderBrush}"
+        <DockPanel Grid.Row="1" Grid.ColumnSpan="2" Margin="0,0,0,9" LastChildFill="False">
+            <Button Content="{DynamicResource FitModel}" Click="FitModel_Click"
+                    Padding="14,6" Margin="0,0,8,0"
+                    Background="{DynamicResource ControlBackground}"
+                    Foreground="{DynamicResource MainText}"
+                    BorderBrush="{DynamicResource BorderBrush}"/>
+            <CheckBox x:Name="ShowAxesToggle" Content="{DynamicResource ShowAxes}"
+                      IsChecked="True" Checked="DisplayOptions_Changed" Unchecked="DisplayOptions_Changed"
+                      VerticalAlignment="Center" Margin="4,0,14,0"
+                      Foreground="{DynamicResource MainText}"/>
+            <CheckBox x:Name="ShowViewCubeToggle" Content="{DynamicResource ShowViewCube}"
+                      IsChecked="True" Checked="DisplayOptions_Changed" Unchecked="DisplayOptions_Changed"
+                      VerticalAlignment="Center" Foreground="{DynamicResource MainText}"/>
+        </DockPanel>
+        <Border Grid.Row="2" Grid.Column="0" Background="{DynamicResource ControlBackground}" BorderBrush="{DynamicResource BorderBrush}"
                 BorderThickness="1" CornerRadius="7" ClipToBounds="True" Margin="0,0,10,0">
             <hx:Viewport3DX x:Name="MeshViewport" BackgroundColor="{DynamicResource ViewportBackgroundColor}"
                             CameraMode="Inspect" ShowCoordinateSystem="True"
@@ -38,7 +53,7 @@
                 <hx:DirectionalLight3D Direction="-1,-1,-1" Color="#F2F4F8"/>
             </hx:Viewport3DX>
         </Border>
-        <Border Grid.Row="1" Grid.Column="1" Background="{DynamicResource PanelBackground}" BorderBrush="{DynamicResource BorderBrush}"
+        <Border Grid.Row="2" Grid.Column="1" Background="{DynamicResource PanelBackground}" BorderBrush="{DynamicResource BorderBrush}"
                 BorderThickness="1" CornerRadius="7" Padding="12">
             <ScrollViewer VerticalScrollBarVisibility="Auto">
                 <StackPanel>
@@ -77,7 +92,7 @@
                 </StackPanel>
             </ScrollViewer>
         </Border>
-        <TextBlock Grid.Row="2" Grid.ColumnSpan="2" x:Name="MeshStatusText"
+        <TextBlock Grid.Row="3" Grid.ColumnSpan="2" x:Name="MeshStatusText"
                    Text="{DynamicResource LoadingMesh}"
                    Foreground="{DynamicResource MutedText}" FontSize="11" Margin="4,9,4,0"
                    TextWrapping="Wrap"/>
