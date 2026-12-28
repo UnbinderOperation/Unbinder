@@ -74,7 +74,7 @@ public partial class AssetViewerWindow : Window
         SelectedAssetTitle.Text = asset.Name;
         if (asset.Category == "Texture")
         {
-            AssetDetailsText.Text = $"Texture asset\n\nName: {asset.Name}\nClass: {asset.Kind}\n\nDecoding texture preview...";
+            AssetDetailsText.Text = $"{LocalizationManager.GetText("TextureLabel")}\n\n{LocalizationManager.GetText("NameLabel")}: {asset.Name}\n{LocalizationManager.GetText("ClassLabel")}: {asset.Kind}\n\n{LocalizationManager.GetText("LoadingTexture")}";
             ViewerStatusText.Text = LocalizationManager.GetText("LoadingTexture");
             try
             {
@@ -100,15 +100,15 @@ public partial class AssetViewerWindow : Window
                 TextureImage.Source = bitmap;
                 TextureImage.Visibility = Visibility.Visible;
                 DetailsScroll.Visibility = Visibility.Collapsed;
-                AssetDetailsText.Text = $"Texture: {asset.Name}\nDimensions: {bitmap.PixelWidth} × {bitmap.PixelHeight}\nFormat: PNG preview";
+                AssetDetailsText.Text = $"{LocalizationManager.GetText("TextureLabel")}: {asset.Name}\n{LocalizationManager.GetText("DimensionsLabel")}: {bitmap.PixelWidth} × {bitmap.PixelHeight}\n{LocalizationManager.GetText("FormatLabel")}: PNG";
                 ViewerStatusText.Text = LocalizationManager.GetText("TextureDecoded");
             }
             catch (Exception ex)
             {
                 if (requestId == _previewRequestId)
                 {
-                    AssetDetailsText.Text = $"Texture: {asset.Name}\nClass: {asset.Kind}\n\nPreview error: {ex.Message}";
-                    ViewerStatusText.Text = "Texture preview failed.";
+                    AssetDetailsText.Text = $"{LocalizationManager.GetText("TextureLabel")}: {asset.Name}\n{LocalizationManager.GetText("ClassLabel")}: {asset.Kind}\n\n{LocalizationManager.GetText("TexturePreviewError")}{ex.Message}";
+                    ViewerStatusText.Text = LocalizationManager.GetText("MeshTextureFailed");
                 }
             }
             return;
@@ -156,7 +156,7 @@ public partial class AssetViewerWindow : Window
         {
             ViewerStatusText.Text = LocalizationManager.GetText("PreviewFailed") + ex.Message;
             MessageBox.Show(this,
-                $"Could not open the 3D preview for {asset.Name}.\n\n{ex.Message}",
+                $"{LocalizationManager.GetText("CouldNotOpen3D")}{asset.Name}.\n\n{ex.Message}",
                 LocalizationManager.GetText("AssetViewerTitle"), MessageBoxButton.OK, MessageBoxImage.Warning);
         }
         finally
