@@ -24,7 +24,7 @@
         </DockPanel>
         <Border Grid.Row="1" Grid.Column="0" Background="{DynamicResource ControlBackground}" BorderBrush="{DynamicResource BorderBrush}"
                 BorderThickness="1" CornerRadius="7" ClipToBounds="True" Margin="0,0,10,0">
-            <hx:Viewport3DX x:Name="MeshViewport" BackgroundColor="{DynamicResource ControlBackground}"
+            <hx:Viewport3DX x:Name="MeshViewport" BackgroundColor="{DynamicResource ViewportBackgroundColor}"
                             CameraMode="Inspect" ShowCoordinateSystem="True"
                             ShowViewCube="True" IsPanEnabled="True"
                             IsRotationEnabled="True" IsZoomEnabled="True">
