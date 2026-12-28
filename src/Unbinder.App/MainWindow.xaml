@@ -14,6 +14,7 @@
                     <Button Content="{DynamicResource Home}" HorizontalContentAlignment="Left" Padding="14,12" Margin="0,3" Click="NavigateHome_Click" Background="{DynamicResource ControlBackground}"/>
                     <Button Content="{DynamicResource DemoMode}" HorizontalContentAlignment="Left" Padding="14,12" Margin="0,3" Click="TryDemo_Click"/>
                     <Button Content="{DynamicResource Catalog}" HorizontalContentAlignment="Left" Padding="14,12" Margin="0,3" Click="NavigateCatalog_Click"/>
+                    <Button Content="Community Catalog" HorizontalContentAlignment="Left" Padding="14,12" Margin="0,3" Click="NavigateCommunityCatalog_Click"/>
                 </StackPanel>
                 <StackPanel DockPanel.Dock="Bottom">
                     <Separator Background="{DynamicResource BorderBrush}" Margin="0,10,0,12"/>
