@@ -1,85 +1,99 @@
 <Window xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:models="using:Unbinder.Models"
         x:Class="Unbinder.MainWindow" Title="Unbinder" Width="1280" Height="820" MinWidth="920" MinHeight="620"
         Background="{DynamicResource AppBackgroundBrush}" WindowStartupLocation="CenterScreen">
-  <Grid RowDefinitions="Auto,Auto,*" Margin="18" RowSpacing="12">
-    <Border Grid.Row="0" Background="{DynamicResource SurfaceBrush}" CornerRadius="10" Padding="16">
-      <Grid ColumnDefinitions="*,Auto,Auto,Auto" ColumnSpacing="12">
-        <StackPanel Spacing="3">
-          <TextBlock Text="UNBINDER" FontSize="26" FontWeight="Bold" Foreground="{DynamicResource PrimaryTextBrush}"/>
-          <TextBlock Text="Unbind the Impossible." FontSize="12" Foreground="{DynamicResource SecondaryTextBrush}"/>
-          <TextBlock Text="Browse Unreal archives, inspect packages, and explore supported assets." FontSize="12" Foreground="{DynamicResource PrimaryTextBrush}" TextWrapping="Wrap"/>
+  <Grid ColumnDefinitions="210,*" Margin="14" ColumnSpacing="12">
+    <Border Grid.Column="0" Background="{DynamicResource SurfaceBrush}" CornerRadius="12" Padding="12">
+      <Grid RowDefinitions="Auto,Auto,*,Auto">
+        <StackPanel Spacing="4" Margin="4,8,4,22">
+          <TextBlock Text="UNBINDER" FontSize="23" FontWeight="Bold" Foreground="{DynamicResource PrimaryTextBrush}"/>
+          <TextBlock Text="Unbind the Impossible." FontSize="11" Foreground="{DynamicResource SecondaryTextBrush}"/>
         </StackPanel>
-        <Button Grid.Column="1" Content="Themes &amp; UI" VerticalAlignment="Center" Click="Themes_Click"/>
-        <Button Grid.Column="2" Content="Try Demo" VerticalAlignment="Center" IsEnabled="False" ToolTip.Tip="Demo mode will be ported after the core browser."/>
-        <StackPanel Grid.Column="3" VerticalAlignment="Center" Spacing="2">
-          <TextBlock Text="EARLY ACCESS" Foreground="{DynamicResource AccentTextBrush}" FontWeight="Bold" HorizontalAlignment="Right"/>
-          <TextBlock Text="macOS / Windows" Foreground="#9AA8BA" FontSize="11" HorizontalAlignment="Right"/>
+        <StackPanel Grid.Row="1" Spacing="6">
+          <Button Content="⌂   Home" HorizontalContentAlignment="Left" Click="Home_Click"/>
+          <Button Content="▧   Demo Mode" HorizontalContentAlignment="Left" Click="DemoMode_Click"/>
+          <Button Content="▦   Asset Catalog" HorizontalContentAlignment="Left" IsEnabled="False" ToolTip.Tip="Local Asset Catalog is planned for the next integration stage."/>
+          <Button Content="☁   Community Catalog" HorizontalContentAlignment="Left" IsEnabled="False" ToolTip.Tip="Community Catalog and Supabase are planned after the UI port."/>
+        </StackPanel>
+        <StackPanel Grid.Row="3" Spacing="6">
+          <Button Content="⚙   Settings" HorizontalContentAlignment="Left" Click="Themes_Click"/>
+          <TextBlock Text="EARLY ACCESS · macOS" FontSize="10" Foreground="{DynamicResource AccentTextBrush}" Margin="6,8,4,2"/>
         </StackPanel>
       </Grid>
     </Border>
-    <Border Grid.Row="1" Background="{DynamicResource SurfaceBrush}" CornerRadius="10" Padding="12">
-      <Grid RowDefinitions="Auto,Auto" ColumnDefinitions="*,220,Auto,Auto" ColumnSpacing="8" RowSpacing="9">
-        <StackPanel Grid.Row="0" Spacing="4">
-          <TextBlock Text="GAME DIRECTORY" FontSize="10" FontWeight="Bold" Foreground="#9AA8BA"/>
-          <TextBox x:Name="GameDirectoryText" IsReadOnly="True" PlaceholderText="Choose a local Unreal game directory"/>
-        </StackPanel>
-        <StackPanel Grid.Row="0" Grid.Column="1" Spacing="4">
-          <TextBlock Text="ENGINE VERSION" FontSize="10" FontWeight="Bold" Foreground="#9AA8BA"/>
-          <ComboBox x:Name="EngineVersionCombo"/>
-        </StackPanel>
-        <Button x:Name="BrowseButton" Grid.Row="0" Grid.Column="2" Content="Browse…" VerticalAlignment="Bottom" Click="Browse_Click"/>
-        <Button x:Name="ScanButton" Grid.Row="0" Grid.Column="3" Content="Scan archives" VerticalAlignment="Bottom" Background="#2878C8" Foreground="White" Click="Scan_Click"/>
-        <Grid Grid.Row="1" Grid.ColumnSpan="4" ColumnDefinitions="Auto,*,Auto,150,220,Auto,Auto" ColumnSpacing="8">
-          <TextBlock Text="Property mappings:" Foreground="#9AA8BA" VerticalAlignment="Center"/>
-          <TextBox x:Name="MappingFileText" Grid.Column="1" IsReadOnly="True" Watermark="No .usmap selected"/>
-          <Button x:Name="BrowseMappingsButton" Grid.Column="2" Content="Browse .usmap…" Click="BrowseMappings_Click"/>
-          <TextBox x:Name="ProfileNameText" Grid.Column="3" Watermark="Profile name"/>
-          <ComboBox x:Name="ProfilesCombo" Grid.Column="4" ToolTip.Tip="Saved game profiles" SelectionChanged="ProfilesCombo_SelectionChanged">
-            <ComboBox.ItemTemplate><DataTemplate x:DataType="models:GameProfile"><TextBlock Text="{Binding Name}"/></DataTemplate></ComboBox.ItemTemplate>
-          </ComboBox>
-          <Button Grid.Column="5" Content="Save profile" Click="SaveProfile_Click"/>
-          <Button Grid.Column="6" Content="Delete" Click="DeleteProfile_Click"/>
+    <Grid Grid.Column="1" RowDefinitions="Auto,Auto,*" RowSpacing="12">
+      <Border Grid.Row="0" Background="{DynamicResource SurfaceBrush}" CornerRadius="10" Padding="16">
+        <Grid ColumnDefinitions="*,Auto">
+          <StackPanel Spacing="3">
+            <TextBlock Text="HOME / ARCHIVE EXPLORER" FontSize="18" FontWeight="Bold" Foreground="{DynamicResource PrimaryTextBrush}"/>
+            <TextBlock Text="Browse Unreal archives, inspect packages, and explore supported assets." FontSize="12" Foreground="{DynamicResource SecondaryTextBrush}" TextWrapping="Wrap"/>
+          </StackPanel>
+          <TextBlock Grid.Column="1" Text="macOS / Windows" Foreground="#9AA8BA" FontSize="11" VerticalAlignment="Center"/>
         </Grid>
-      </Grid>
-    </Border>
-    <Border Grid.Row="2" Background="{DynamicResource RaisedBrush}" CornerRadius="12" Padding="8">
-      <Grid ColumnDefinitions="300,*" ColumnSpacing="10">
-        <Border Grid.Column="0" Background="#171E29" CornerRadius="8" Padding="12">
-          <Grid RowDefinitions="Auto,Auto,Auto,Auto,*">
-            <TextBlock Text="LIBRARY" FontSize="13" FontWeight="Bold" Foreground="#F3F6FB"/>
-            <TextBlock x:Name="ArchiveSummary" Grid.Row="1" Text="No directory scanned" Foreground="#9AA8BA" TextWrapping="Wrap" Margin="0,8,0,12"/>
-            <TextBlock x:Name="EncryptionSummaryText" Grid.Row="2" Text="Encryption status: not scanned." Foreground="#9AA8BA" FontSize="11" TextWrapping="Wrap" Margin="0,0,0,12"/>
-            <TextBlock Grid.Row="3" Text="PACKAGE DETAILS" FontSize="11" FontWeight="Bold" Foreground="#9AA8BA" Margin="0,0,0,8"/>
-            <ScrollViewer Grid.Row="4"><TextBlock x:Name="PackageDetailsText" Text="Select a .uasset or .umap package, then choose Open asset." Foreground="#D6DEE9" TextWrapping="Wrap"/></ScrollViewer>
+      </Border>
+      <Border Grid.Row="1" Background="{DynamicResource SurfaceBrush}" CornerRadius="10" Padding="12">
+        <Grid RowDefinitions="Auto,Auto" ColumnDefinitions="*,220,Auto,Auto" ColumnSpacing="8" RowSpacing="9">
+          <StackPanel Grid.Row="0" Spacing="4">
+            <TextBlock Text="GAME DIRECTORY" FontSize="10" FontWeight="Bold" Foreground="#9AA8BA"/>
+            <TextBox x:Name="GameDirectoryText" IsReadOnly="True" PlaceholderText="Choose a local Unreal game directory"/>
+          </StackPanel>
+          <StackPanel Grid.Row="0" Grid.Column="1" Spacing="4">
+            <TextBlock Text="ENGINE VERSION" FontSize="10" FontWeight="Bold" Foreground="#9AA8BA"/>
+            <ComboBox x:Name="EngineVersionCombo"/>
+          </StackPanel>
+          <Button x:Name="BrowseButton" Grid.Row="0" Grid.Column="2" Content="Browse…" VerticalAlignment="Bottom" Click="Browse_Click"/>
+          <Button x:Name="ScanButton" Grid.Row="0" Grid.Column="3" Content="Scan archives" VerticalAlignment="Bottom" Background="#2878C8" Foreground="White" Click="Scan_Click"/>
+          <Grid Grid.Row="1" Grid.ColumnSpan="4" ColumnDefinitions="Auto,*,Auto,150,220,Auto,Auto" ColumnSpacing="8">
+            <TextBlock Text="Property mappings:" Foreground="#9AA8BA" VerticalAlignment="Center"/>
+            <TextBox x:Name="MappingFileText" Grid.Column="1" IsReadOnly="True" Watermark="No .usmap selected"/>
+            <Button x:Name="BrowseMappingsButton" Grid.Column="2" Content="Browse .usmap…" Click="BrowseMappings_Click"/>
+            <TextBox x:Name="ProfileNameText" Grid.Column="3" Watermark="Profile name"/>
+            <ComboBox x:Name="ProfilesCombo" Grid.Column="4" ToolTip.Tip="Saved game profiles" SelectionChanged="ProfilesCombo_SelectionChanged">
+              <ComboBox.ItemTemplate><DataTemplate x:DataType="models:GameProfile"><TextBlock Text="{Binding Name}"/></DataTemplate></ComboBox.ItemTemplate>
+            </ComboBox>
+            <Button Grid.Column="5" Content="Save profile" Click="SaveProfile_Click"/>
+            <Button Grid.Column="6" Content="Delete" Click="DeleteProfile_Click"/>
           </Grid>
-        </Border>
-        <Border Grid.Column="1" Background="#171E29" CornerRadius="8" Padding="12">
-          <Grid RowDefinitions="Auto,*,Auto">
-            <Grid ColumnDefinitions="*,170,Auto" ColumnSpacing="8" Margin="0,0,0,10">
-              <TextBox x:Name="SearchTextBox" Watermark="Search virtual paths…" TextChanged="SearchTextBox_TextChanged"/>
-              <ComboBox x:Name="CategoryFilterCombo" Grid.Column="1" SelectedIndex="0" SelectionChanged="CategoryFilterCombo_SelectionChanged">
-                <ComboBoxItem Content="All file types"/><ComboBoxItem Content="Packages"/><ComboBoxItem Content="Export data"/><ComboBoxItem Content="Bulk data"/><ComboBoxItem Content="Containers"/><ComboBoxItem Content="Other"/>
-              </ComboBox>
-              <TextBlock x:Name="FileCountText" Grid.Column="2" Text="0 files" Foreground="#9AA8BA" VerticalAlignment="Center"/>
+        </Grid>
+      </Border>
+      <Border Grid.Row="2" Background="{DynamicResource RaisedBrush}" CornerRadius="12" Padding="8">
+        <Grid ColumnDefinitions="300,*" ColumnSpacing="10">
+          <Border Grid.Column="0" Background="#171E29" CornerRadius="8" Padding="12">
+            <Grid RowDefinitions="Auto,Auto,Auto,Auto,*">
+              <TextBlock Text="LIBRARY" FontSize="13" FontWeight="Bold" Foreground="#F3F6FB"/>
+              <TextBlock x:Name="ArchiveSummary" Grid.Row="1" Text="No directory scanned" Foreground="#9AA8BA" TextWrapping="Wrap" Margin="0,8,0,12"/>
+              <TextBlock x:Name="EncryptionSummaryText" Grid.Row="2" Text="Encryption status: not scanned." Foreground="#9AA8BA" FontSize="11" TextWrapping="Wrap" Margin="0,0,0,12"/>
+              <TextBlock Grid.Row="3" Text="PACKAGE DETAILS" FontSize="11" FontWeight="Bold" Foreground="#F3F6FB" Margin="0,0,0,8"/>
+              <ScrollViewer Grid.Row="4"><TextBlock x:Name="PackageDetailsText" Text="Select a .uasset or .umap package, then choose Open asset." Foreground="#D6DEE9" TextWrapping="Wrap"/></ScrollViewer>
             </Grid>
-            <ListBox x:Name="FilesList" Grid.Row="1" Background="{DynamicResource InputBrush}" SelectionChanged="FilesList_SelectionChanged" DoubleTapped="FilesList_DoubleTapped">
-              <ListBox.ItemTemplate><DataTemplate x:DataType="models:AssetFileEntry">
-                <Grid ColumnDefinitions="*,120,90" ColumnSpacing="8" Margin="4,3">
-                  <TextBlock Text="{Binding VirtualPath}" Foreground="{DynamicResource PrimaryTextBrush}" TextTrimming="CharacterEllipsis"/>
-                  <TextBlock Grid.Column="1" Text="{Binding Category}" Foreground="{DynamicResource SecondaryTextBrush}"/>
-                  <TextBlock Grid.Column="2" Text="{Binding Extension}" Foreground="#75B7FF"/>
-                </Grid>
-              </DataTemplate></ListBox.ItemTemplate>
-            </ListBox>
-            <Grid Grid.Row="2" ColumnDefinitions="*,Auto,Auto,Auto" ColumnSpacing="8" Margin="0,10,0,0">
-              <TextBlock x:Name="StatusText" Text="Ready — select a directory to begin." Foreground="#9AA8BA" VerticalAlignment="Center" TextWrapping="Wrap"/>
-              <Button Grid.Column="1" Content="Open asset" IsEnabled="False" x:Name="OpenAssetButton" Click="OpenAsset_Click"/>
-              <Button Grid.Column="2" Content="Preview mesh" IsEnabled="False" ToolTip.Tip="Mesh preview is being ported."/>
-              <Button Grid.Column="3" Content="Export textures" IsEnabled="False" ToolTip.Tip="Texture preview and export are next in the port."/>
+          </Border>
+          <Border Grid.Column="1" Background="#171E29" CornerRadius="8" Padding="12">
+            <Grid RowDefinitions="Auto,*,Auto">
+              <Grid ColumnDefinitions="*,170,Auto" ColumnSpacing="8" Margin="0,0,0,10">
+                <TextBox x:Name="SearchTextBox" Watermark="Search virtual paths…" TextChanged="SearchTextBox_TextChanged"/>
+                <ComboBox x:Name="CategoryFilterCombo" Grid.Column="1" SelectedIndex="0" SelectionChanged="CategoryFilterCombo_SelectionChanged">
+                  <ComboBoxItem Content="All file types"/><ComboBoxItem Content="Packages"/><ComboBoxItem Content="Export data"/><ComboBoxItem Content="Bulk data"/><ComboBoxItem Content="Containers"/><ComboBoxItem Content="Other"/>
+                </ComboBox>
+                <TextBlock x:Name="FileCountText" Grid.Column="2" Text="0 files" Foreground="#9AA8BA" VerticalAlignment="Center"/>
+              </Grid>
+              <ListBox x:Name="FilesList" Grid.Row="1" Background="{DynamicResource InputBrush}" SelectionChanged="FilesList_SelectionChanged" DoubleTapped="FilesList_DoubleTapped">
+                <ListBox.ItemTemplate><DataTemplate x:DataType="models:AssetFileEntry">
+                  <Grid ColumnDefinitions="*,120,90" ColumnSpacing="8" Margin="4,3">
+                    <TextBlock Text="{Binding VirtualPath}" Foreground="{DynamicResource PrimaryTextBrush}" TextTrimming="CharacterEllipsis"/>
+                    <TextBlock Grid.Column="1" Text="{Binding Category}" Foreground="{DynamicResource SecondaryTextBrush}"/>
+                    <TextBlock Grid.Column="2" Text="{Binding Extension}" Foreground="#75B7FF"/>
+                  </Grid>
+                </DataTemplate></ListBox.ItemTemplate>
+              </ListBox>
+              <Grid Grid.Row="2" ColumnDefinitions="*,Auto,Auto,Auto" ColumnSpacing="8" Margin="0,10,0,0">
+                <TextBlock x:Name="StatusText" Text="Ready — select a directory to begin." Foreground="#9AA8BA" VerticalAlignment="Center" TextWrapping="Wrap"/>
+                <Button Grid.Column="1" Content="Open asset" IsEnabled="False" x:Name="OpenAssetButton" Click="OpenAsset_Click"/>
+                <Button Grid.Column="2" Content="Preview mesh" IsEnabled="False" ToolTip.Tip="Mesh preview is being ported."/>
+                <Button Grid.Column="3" Content="Export textures" IsEnabled="False" ToolTip.Tip="Texture preview and export are next in the port."/>
+              </Grid>
             </Grid>
-          </Grid>
-        </Border>
-      </Grid>
-    </Border>
+          </Border>
+        </Grid>
+      </Border>
+    </Grid>
   </Grid>
 </Window>
