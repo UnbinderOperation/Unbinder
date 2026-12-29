@@ -66,6 +66,13 @@ public partial class CommunityCatalogWindow : Window
         CountText.Text = $"{filtered.Count:N0} assets";
     }
 
+    private async void SubmitAssetButton_Click(object sender, RoutedEventArgs e)
+    {
+        var submission = new CommunitySubmissionWindow { Owner = this };
+        if (submission.ShowDialog() == true)
+            await LoadAssetsAsync();
+    }
+
     private async void RefreshButton_Click(object sender, RoutedEventArgs e) => await LoadAssetsAsync();
 
     private void SearchBox_TextChanged(object sender, TextChangedEventArgs e) => ApplyFilters();
