@@ -15,9 +15,13 @@
         </Grid.RowDefinitions>
 
         <DockPanel Grid.Row="0" Margin="2,0,2,18">
-            <Button x:Name="RefreshButton" DockPanel.Dock="Right" Content="Refresh" Padding="18,9"
-                    Click="RefreshButton_Click" Background="{StaticResource AccentBrush}"
-                    BorderBrush="{StaticResource AccentBrush}"/>
+            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                <Button x:Name="SubmitAssetButton" Content="Submit an asset" Padding="18,9"
+                        Margin="0,0,8,0" Click="SubmitAssetButton_Click"
+                        Background="{StaticResource AccentBrush}" BorderBrush="{StaticResource AccentBrush}"/>
+                <Button x:Name="RefreshButton" Content="Refresh" Padding="18,9"
+                        Click="RefreshButton_Click"/>
+            </StackPanel>
             <StackPanel>
                 <TextBlock Text="COMMUNITY CATALOG" FontSize="26" FontWeight="Bold"
                            Foreground="{DynamicResource MainText}"/>
