@@ -40,6 +40,16 @@ public partial class MainWindow : Window
         Closed += (_, _) => _archiveService.Dispose();
     }
 
+    private void Home_Click(object? sender, RoutedEventArgs e)
+    {
+        StatusText.Text = "Home — choose a game directory to begin exploring Unreal archives.";
+    }
+
+    private void DemoMode_Click(object? sender, RoutedEventArgs e)
+    {
+        StatusText.Text = "Demo Mode is queued for the next UI feature integration; archive browsing remains available here.";
+    }
+
     private async void Themes_Click(object? sender, RoutedEventArgs e)
     {
         var window = new ThemeSettingsWindow(this);
