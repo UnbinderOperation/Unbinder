@@ -13,11 +13,19 @@ namespace Unbinder;
 public partial class CommunityCatalogWindow : Window
 {
     private readonly CommunityCatalogService _catalogService = new();
+    private readonly SupabaseAuthResult? _authSession;
+    private readonly string _creatorName;
     private IReadOnlyList<CommunityAsset> _assets = Array.Empty<CommunityAsset>();
 
-    public CommunityCatalogWindow()
+    public CommunityCatalogWindow(SupabaseAuthResult? authSession, string creatorName)
     {
         InitializeComponent();
+        _authSession = authSession;
+        _creatorName = creatorName;
+        SubmitAssetButton.IsEnabled = _authSession is not null;
+        StatusText.Text = _authSession is null
+            ? "Browsing as a guest. Sign in to submit community assets."
+            : $"Signed in as {_creatorName}.";
         Loaded += async (_, _) => await LoadAssetsAsync();
     }
 
@@ -68,7 +76,14 @@ public partial class CommunityCatalogWindow : Window
 
     private async void SubmitAssetButton_Click(object sender, RoutedEventArgs e)
     {
-        var submission = new CommunitySubmissionWindow { Owner = this };
+        if (_authSession is null)
+        {
+            MessageBox.Show(this, "Sign in or create an account to submit an asset. Guests can browse the catalog.",
+                "Account required", MessageBoxButton.OK, MessageBoxImage.Information);
+            return;
+        }
+
+        var submission = new CommunitySubmissionWindow(_authSession, _creatorName) { Owner = this };
         if (submission.ShowDialog() == true)
             await LoadAssetsAsync();
     }
