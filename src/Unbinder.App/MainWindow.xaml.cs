@@ -121,7 +121,11 @@ public partial class MainWindow : Window
 
     private void NavigateCommunityCatalog_Click(object sender, RoutedEventArgs e)
     {
-        var window = new CommunityCatalogWindow { Owner = this };
+        var access = new CommunityAccessWindow { Owner = this };
+        if (access.ShowDialog() != true)
+            return;
+
+        var window = new CommunityCatalogWindow(access.AuthSession, access.CreatorName) { Owner = this };
         window.ShowDialog();
     }
 
