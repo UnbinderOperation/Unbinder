@@ -15,9 +15,15 @@ public partial class CommunitySubmissionWindow : Window
     private string? _assetFilePath;
     private string? _previewFilePath;
 
-    public CommunitySubmissionWindow()
+    public CommunitySubmissionWindow(SupabaseAuthResult session, string creatorName)
     {
         InitializeComponent();
+        _session = session;
+        CreatorNameBox.Text = creatorName;
+        CreatorNameBox.IsReadOnly = true;
+        AccountPanel.Visibility = Visibility.Collapsed;
+        SubmitButton.IsEnabled = true;
+        SubmissionStatusText.Text = $"Submitting as {creatorName}.";
     }
 
     private async void SignInButton_Click(object sender, RoutedEventArgs e)
