@@ -31,8 +31,9 @@ public sealed class UnrealArchiveService : IDisposable
     public EGame EngineVersion { get; private set; }
     public string EncryptionSummary { get; private set; } = "Encryption status: not scanned.";
     public string MappingSummary { get; private set; } = "Property mappings: not configured.";
+    public string CompatibilityProfileSummary { get; private set; } = "Compatibility profile: not selected."
 
-    public IReadOnlyList<AssetFileEntry> Initialize(string gameDirectory, EGame engineVersion, string? mappingFilePath = null)
+    public IReadOnlyList<AssetFileEntry> Initialize(string gameDirectory, EGame engineVersion, string? mappingFilePath = null, string? compatibilityProfileId = null)
     {
         if (string.IsNullOrWhiteSpace(gameDirectory))
             throw new ArgumentException("Choose a game directory first.", nameof(gameDirectory));
@@ -45,6 +46,12 @@ public sealed class UnrealArchiveService : IDisposable
             ThrowIfDisposed();
             DisposeProvider();
 
+            var compatibilityProfile = UnrealCompatibilityProfileCatalog.Get(compatibilityProfileId);
+            var engineVersionTag = engineVersion.ToString();
+            if (!UnrealCompatibilityProfileCatalog.RequiresEngineVersion(compatibilityProfile.Id, engineVersionTag))
+                throw new InvalidOperationException($"The {compatibilityProfile.Name} profile requires {compatibilityProfile.RequiredEngineVersionTag}, but {engineVersionTag} was selected.");
+
+            CompatibilityProfileSummary = $"Compatibility profile: {compatibilityProfile.Name}.";
             var provider = new DefaultFileProvider(
                 gameDirectory,
                 SearchOption.AllDirectories,
@@ -61,7 +68,7 @@ public sealed class UnrealArchiveService : IDisposable
                         throw new InvalidDataException("The selected mapping file must use the .usmap extension.");
 
                     provider.MappingsContainer = new FileUsmapTypeMappingsProvider(mappingFilePath, StringComparer.OrdinalIgnoreCase);
-                    MappingSummary = $"Property mappings: loaded {Path.GetFileName(mappingFilePath)}.";
+                    MappingSummary = $"Property mappings: loaded {Path.GetFileName(mappingFilePath)}. Compatibility will be confirmed when cooked package properties are deserialized.";
                 }
                 else
                 {
@@ -271,7 +278,15 @@ public sealed class UnrealArchiveService : IDisposable
             var provider = _provider ?? throw new InvalidOperationException(
                 "Scan a game directory before previewing meshes.");
 
-            var package = provider.LoadPackage(virtualPath);
+            IPackage package;
+            try
+            {
+                package = provider.LoadPackage(virtualPath);
+            }
+            catch (MappingException ex)
+            {
+                throw CreateMappingRequiredException(ex);
+            }
             var mesh = package.GetExports().OfType<UStaticMesh>()
                 .FirstOrDefault(item => string.Equals(
                     item.Name.ToString(), meshName, StringComparison.OrdinalIgnoreCase));
@@ -514,6 +529,13 @@ public sealed class UnrealArchiveService : IDisposable
             _operationGate.Release();
         }
     }
+
+    private static InvalidOperationException CreateMappingRequiredException(MappingException innerException) =>
+        new(
+            "This cooked package uses unversioned properties and could not be decoded with the current mapping configuration. " +
+            "Select a .usmap generated for this exact game build, then scan the archives again. " +
+            "A mapping for the same Unreal Engine version may still be incompatible with a different game or release.",
+            innerException);
 
     private ExportOptions CreateTextureExportOptions() => new(
         texturePlatform: new VersionContainer(EngineVersion).Platform,
