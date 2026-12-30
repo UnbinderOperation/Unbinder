@@ -3,6 +3,7 @@ using System.Numerics;
 using System.Windows;
 using HelixToolkit.Wpf.SharpDX;
 using HelixToolkit.SharpDX;
+using HelixToolkit.Geometry;
 
 namespace Unbinder;
 
