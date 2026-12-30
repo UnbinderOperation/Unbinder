@@ -287,9 +287,7 @@ public sealed class UnrealArchiveService : IDisposable
             {
                 throw CreateMappingRequiredException(ex);
             }
-            var mesh = package.GetExports().OfType<UStaticMesh>()
-                .FirstOrDefault(item => string.Equals(
-                    item.Name.ToString(), meshName, StringComparison.OrdinalIgnoreCase));
+            var mesh = FindExport<UStaticMesh>(package, item => string.Equals(item.Name.ToString(), meshName, StringComparison.OrdinalIgnoreCase));
             if (mesh is null)
                 return null;
 
@@ -372,7 +370,7 @@ public sealed class UnrealArchiveService : IDisposable
 
             Directory.CreateDirectory(outputDirectory);
             var package = LoadTexturePackage(provider, virtualPath);
-            var textures = package.GetExports().OfType<UTexture>().ToArray();
+            var textures = GetExports<UTexture>(package);
             if (textures.Length == 0)
                 throw new InvalidOperationException(
                     "The package loaded, but it contains no supported UTexture exports.");
@@ -410,9 +408,7 @@ public sealed class UnrealArchiveService : IDisposable
 
             DeletePreviewDirectory();
             var package = LoadTexturePackage(provider, virtualPath);
-            var texture = package.GetExports().OfType<UTexture>()
-                .FirstOrDefault(item => string.Equals(
-                    item.Name.ToString(), textureName, StringComparison.OrdinalIgnoreCase));
+            var texture = FindExport<UTexture>(package, item => string.Equals(item.Name.ToString(), textureName, StringComparison.OrdinalIgnoreCase));
             if (texture is null)
                 return null;
 
@@ -478,9 +474,7 @@ public sealed class UnrealArchiveService : IDisposable
 
             DeletePreviewDirectory();
             var package = provider.LoadPackage(virtualPath);
-            var mesh = package.GetExports().OfType<UStaticMesh>()
-                .FirstOrDefault(item => string.Equals(
-                    item.Name.ToString(), meshName, StringComparison.OrdinalIgnoreCase));
+            var mesh = FindExport<UStaticMesh>(package, item => string.Equals(item.Name.ToString(), meshName, StringComparison.OrdinalIgnoreCase));
             if (mesh is null)
                 return null;
 
@@ -528,6 +522,18 @@ public sealed class UnrealArchiveService : IDisposable
         {
             _operationGate.Release();
         }
+    }
+
+    private static IReadOnlyList<T> GetExports<T>(IPackage package) where T : UObject
+    {
+        try { return package.GetExports().OfType<T>().ToArray(); }
+        catch (MappingException ex) { throw CreateMappingRequiredException(ex); }
+    }
+
+    private static T? FindExport<T>(IPackage package, Func<T, bool> predicate) where T : UObject
+    {
+        try { return package.GetExports().OfType<T>().FirstOrDefault(predicate); }
+        catch (MappingException ex) { throw CreateMappingRequiredException(ex); }
     }
 
     private static InvalidOperationException CreateMappingRequiredException(MappingException innerException) =>
