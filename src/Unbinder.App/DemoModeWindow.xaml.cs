@@ -85,18 +85,25 @@ public partial class DemoModeWindow : Window
 
     private void PreviewSampleMesh_Click(object sender, RoutedEventArgs e)
     {
+        var stage = "construct Helix demo window";
         try
         {
-            var viewer = new DemoMeshPreviewWindow
-            {
-                Owner = this
-            };
+            var viewer = new DemoMeshPreviewWindow();
+
+            stage = "assign demo window owner";
+            viewer.Owner = this;
+
+            stage = "show Helix demo window";
             viewer.ShowDialog();
+
             DemoStatusText.Text = LocalizationManager.GetText("DemoMeshClosed");
         }
         catch (Exception ex)
         {
-            DemoStatusText.Text = $"{LocalizationManager.GetText("DemoOpenError")} {ex.Message}";
+            DemoStatusText.Text = $"{LocalizationManager.GetText("DemoOpenError")} {stage}: {ex.GetType().Name}";
+            MessageBox.Show(this,
+                $"Could not open the sample model during: {stage}\n\n{ex}",
+                "Unbinder - Demo Mode error", MessageBoxButton.OK, MessageBoxImage.Warning);
         }
     }
 
