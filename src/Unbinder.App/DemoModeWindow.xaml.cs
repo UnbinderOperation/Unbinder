@@ -87,16 +87,7 @@ public partial class DemoModeWindow : Window
     {
         try
         {
-            var directory = Path.Combine(Path.GetTempPath(), "Unbinder", "Demo");
-            Directory.CreateDirectory(directory);
-            // Demo geometry is generated directly in HelixToolkit; no temporary OBJ or Assimp import is needed.
-            var modelPath = Path.Combine(directory, "DemoCube.demo");
-
-            var preview = new MeshPreviewExportResult(
-                modelPath,
-                [new MeshMaterialInfo("Demo Slot", "DemoMaterial", Array.Empty<string>())]);
-            var viewer = new MeshPreviewWindow(
-                preview, "SM_Demo_Cube", "DEMO/SM_Demo_Cube", new Services.UnrealArchiveService())
+            var viewer = new DemoMeshPreviewWindow
             {
                 Owner = this
             };
