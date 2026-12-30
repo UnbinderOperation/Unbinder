@@ -31,7 +31,7 @@ public sealed class UnrealArchiveService : IDisposable
     public EGame EngineVersion { get; private set; }
     public string EncryptionSummary { get; private set; } = "Encryption status: not scanned.";
     public string MappingSummary { get; private set; } = "Property mappings: not configured.";
-    public string CompatibilityProfileSummary { get; private set; } = "Compatibility profile: not selected."
+    public string CompatibilityProfileSummary { get; private set; } = "Compatibility profile: not selected.";
 
     public IReadOnlyList<AssetFileEntry> Initialize(string gameDirectory, EGame engineVersion, string? mappingFilePath = null, string? compatibilityProfileId = null)
     {
@@ -524,7 +524,7 @@ public sealed class UnrealArchiveService : IDisposable
         }
     }
 
-    private static IReadOnlyList<T> GetExports<T>(IPackage package) where T : UObject
+    private static T[] GetExports<T>(IPackage package) where T : UObject
     {
         try { return package.GetExports().OfType<T>().ToArray(); }
         catch (MappingException ex) { throw CreateMappingRequiredException(ex); }
