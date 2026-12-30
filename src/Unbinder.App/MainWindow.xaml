@@ -79,6 +79,7 @@
                 <Button Grid.Row="0" Grid.Column="4" Content="{DynamicResource ScanArchives}" Background="{StaticResource AccentBrush}" BorderBrush="{StaticResource AccentBrush}" VerticalAlignment="Bottom" Click="Scan_Click"/>
       
                 <DockPanel Grid.Row="1" Grid.ColumnSpan="5" Margin="4,8,4,0" LastChildFill="True">
+                    <Button DockPanel.Dock="Right" Content="Mapping Manager..." Margin="8,0,0,0" Click="MappingManager_Click"/>
                     <Button DockPanel.Dock="Right" Content="Browse .usmap..." Margin="8,0,0,0" Click="BrowseMappings_Click"/>
                     <TextBlock DockPanel.Dock="Left" Text="Property mappings:" Foreground="{StaticResource MutedText}" VerticalAlignment="Center" Margin="0,0,8,0"/>
                     <TextBox x:Name="MappingFileText" IsReadOnly="True" Text="No mapping file selected" VerticalContentAlignment="Center"/>
