@@ -59,6 +59,8 @@ public partial class MainWindow : Window
             catch (IOException) { }
             catch (UnauthorizedAccessException) { }
         }
+        CompatibilityProfileCombo.ItemsSource = UnrealCompatibilityProfileCatalog.All;
+        CompatibilityProfileCombo.SelectedValue = UnrealCompatibilityProfileCatalog.GenericId;
         ProfilesCombo.ItemsSource = _profileStore.LoadProfiles();
         RefreshRecentProjects();
         ThemeManager.TryApply(ThemeManager.Load(), out _);
@@ -217,7 +219,14 @@ public partial class MainWindow : Window
             return;
         }
 
-        var profile = new GameProfile(name, directory, engineTag, _mappingFilePath);
+        var compatibilityProfileId = CompatibilityProfileCombo.SelectedValue as string ?? UnrealCompatibilityProfileCatalog.GenericId;
+        if (!UnrealCompatibilityProfileCatalog.RequiresEngineVersion(compatibilityProfileId, engineTag))
+        {
+            MessageBox.Show(this, "The selected compatibility profile requires UE 4.26. Change the engine version before saving.", "Unbinder - Compatibility profile", MessageBoxButton.OK, MessageBoxImage.Warning);
+            return;
+        }
+
+        var profile = new GameProfile(name, directory, engineTag, _mappingFilePath, compatibilityProfileId);
         try
         {
             var profiles = _profileStore.SaveProfile(profile);
@@ -238,6 +247,9 @@ public partial class MainWindow : Window
         GameDirectoryText.Text = profile.GameDirectory;
         _mappingFilePath = profile.MappingFilePath;
         MappingFileText.Text = string.IsNullOrWhiteSpace(_mappingFilePath) ? "No mapping file selected" : _mappingFilePath;
+        CompatibilityProfileCombo.SelectedValue = string.IsNullOrWhiteSpace(profile.CompatibilityProfileId)
+            ? UnrealCompatibilityProfileCatalog.GenericId
+            : profile.CompatibilityProfileId;
         for (var index = 0; index < EngineVersionCombo.Items.Count; index++)
         {
             if (EngineVersionCombo.Items[index] is ComboBoxItem item && string.Equals(item.Tag?.ToString(), profile.EngineVersion, StringComparison.OrdinalIgnoreCase))
@@ -364,17 +376,31 @@ public partial class MainWindow : Window
             return;
         }
 
-        SetBusy(true, "Initializing CUE4Parse and scanning supported archives...");
+        var compatibilityProfileId = CompatibilityProfileCombo.SelectedValue as string ?? UnrealCompatibilityProfileCatalog.GenericId;
+        var compatibilityProfile = UnrealCompatibilityProfileCatalog.Get(compatibilityProfileId);
+        if (!UnrealCompatibilityProfileCatalog.RequiresEngineVersion(compatibilityProfileId, versionName))
+        {
+            MessageBox.Show(this, $"The {compatibilityProfile.Name} profile requires UE 4.26. Select UE 4.26 before scanning.", "Unbinder - Compatibility profile", MessageBoxButton.OK, MessageBoxImage.Warning);
+            return;
+        }
+        if (!string.IsNullOrWhiteSpace(_mappingFilePath) &&
+            (!File.Exists(_mappingFilePath) || !string.Equals(Path.GetExtension(_mappingFilePath), ".usmap", StringComparison.OrdinalIgnoreCase)))
+        {
+            MessageBox.Show(this, "The selected mapping file is missing or is not a .usmap file. Select a valid mapping or clear the mapping selection.", "Unbinder - Mapping file", MessageBoxButton.OK, MessageBoxImage.Warning);
+            return;
+        }
+
+        SetBusy(true, $"Initializing {compatibilityProfile.Name} compatibility profile and scanning archives...");
         var operationKey = $"scan:{directory}";
         StartOperationTimer(operationKey, "Scanning archives");
         try
         {
-            var files = await Task.Run(() => _archiveService.Initialize(directory, engineVersion, _mappingFilePath));
+            var files = await Task.Run(() => _archiveService.Initialize(directory, engineVersion, _mappingFilePath, compatibilityProfileId));
             if (_isClosing) return;
             _allFiles = files;
             ApplyFilter();
             ApplyCatalogFilter();
-            ArchiveSummary.Text = $"Directory: {directory}\nEngine profile: {selected.Content}\nIndexed paths: {files.Count:N0}\n{_archiveService.MappingSummary}";
+            ArchiveSummary.Text = $"Directory: {directory}\nCompatibility profile: {compatibilityProfile.Name}\nEngine profile: {selected.Content}\nIndexed paths: {files.Count:N0}\n{_archiveService.MappingSummary}";
             EncryptionSummaryText.Text = _archiveService.EncryptionSummary;
             StatusText.Text = $"Scan complete. CUE4Parse exposed {files.Count:N0} virtual file paths.";
             try
