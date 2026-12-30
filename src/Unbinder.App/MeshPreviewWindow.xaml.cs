@@ -30,7 +30,8 @@ public partial class MeshPreviewWindow : Window
         UnrealArchiveService archiveService)
     {
         InitializeComponent();
-        _modelPath = preview.ModelPath;
+        ArgumentNullException.ThrowIfNull(preview);
+        _modelPath = preview.ModelPath ?? string.Empty;
         _meshName = meshName;
         _virtualPath = virtualPath;
         _isDemoPreview = virtualPath.StartsWith("DEMO/", StringComparison.OrdinalIgnoreCase);
@@ -39,12 +40,13 @@ public partial class MeshPreviewWindow : Window
         Title = LocalizationManager.GetText("MeshViewerTitle");
         MeshViewport.EffectsManager = new DefaultEffectsManager();
 
-        MaterialList.ItemsSource = preview.Materials;
-        if (preview.Materials.Count > 0)
+        var materials = preview.Materials ?? Array.Empty<MeshMaterialInfo>();
+        MaterialList.ItemsSource = materials;
+        if (materials.Count > 0)
         {
             MaterialList.SelectedIndex = 0;
             MaterialInspectorStatus.Text =
-                $"{preview.Materials.Count:N0} {LocalizationManager.GetText("MaterialSlots").ToLowerInvariant()}.";
+                $"{materials.Count:N0} {LocalizationManager.GetText("MaterialSlots").ToLowerInvariant()}.";
         }
         else
         {
