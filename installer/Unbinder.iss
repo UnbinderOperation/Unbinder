@@ -31,10 +31,22 @@ VersionInfoDescription=Unreal Engine archive and package explorer
 
 [Languages]
 Name: "english"; MessagesFile: "compiler:Default.isl"
+Name: "german"; MessagesFile: "compiler:Languages\German.isl"
+Name: "french"; MessagesFile: "compiler:Languages\French.isl"
+Name: "spanish"; MessagesFile: "compiler:Languages\Spanish.isl"
+Name: "brazilianportuguese"; MessagesFile: "compiler:Languages\BrazilianPortuguese.isl"
+Name: "polish"; MessagesFile: "compiler:Languages\Polish.isl"
+Name: "japanese"; MessagesFile: "compiler:Languages\Japanese.isl"
+; Simplified Chinese is not bundled with every Inno Setup version.
+#if FileExists(CompilerPath + "Languages\ChineseSimplified.isl")
+Name: "chinesesimplified"; MessagesFile: "compiler:Languages\ChineseSimplified.isl"
+#else
+  #pragma message "ChineseSimplified.isl not found; installer built without Simplified Chinese."
+#endif
 
 [Tasks]
-Name: "desktopicon"; Description: "Create a &desktop shortcut"; GroupDescription: "Additional shortcuts:"; Flags: unchecked
-Name: "launchafterinstall"; Description: "Launch Unbinder after installation"; GroupDescription: "Additional options:"; Flags: unchecked
+Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{cm:AdditionalIcons}"; Flags: unchecked
+Name: "launchafterinstall"; Description: "{cm:LaunchProgram,Unbinder}"; GroupDescription: "{cm:AdditionalIcons}"; Flags: unchecked
 
 [Files]
 Source: "..\artifacts\Unbinder-win-x64\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
@@ -44,7 +56,36 @@ Name: "{autoprograms}\Unbinder"; Filename: "{app}\{#MyAppExeName}"
 Name: "{autodesktop}\Unbinder"; Filename: "{app}\{#MyAppExeName}"; Tasks: desktopicon
 
 [Run]
-Filename: "{app}\{#MyAppExeName}"; Description: "Launch Unbinder"; Flags: nowait postinstall skipifsilent; Tasks: launchafterinstall
+Filename: "{app}\{#MyAppExeName}"; Description: "{cm:LaunchProgram,Unbinder}"; Flags: nowait postinstall skipifsilent; Tasks: launchafterinstall
+
+[Code]
+// Hands the installer language to the app. A language already chosen in the app is kept.
+function AppLanguageCode(): String;
+begin
+  case ActiveLanguage() of
+    'german': Result := 'de';
+    'french': Result := 'fr';
+    'spanish': Result := 'es';
+    'brazilianportuguese': Result := 'pt-BR';
+    'polish': Result := 'pl';
+    'japanese': Result := 'ja';
+    'chinesesimplified': Result := 'zh-CN';
+  else
+    Result := 'en';
+  end;
+end;
+
+procedure CurStepChanged(CurStep: TSetupStep);
+var
+  Folder, Setting: String;
+begin
+  if CurStep <> ssPostInstall then
+    Exit;
+  Folder := ExpandConstant('{localappdata}\Unbinder');
+  Setting := Folder + '\language.txt';
+  if (not FileExists(Setting)) and ForceDirectories(Folder) then
+    SaveStringToFile(Setting, AppLanguageCode(), False);
+end;
 
 [UninstallDelete]
 Type: filesandordirs; Name: "{localappdata}\Unbinder\Temp"

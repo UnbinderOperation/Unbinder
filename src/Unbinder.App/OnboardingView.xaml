@@ -18,60 +18,57 @@
         </Style>
     </UserControl.Resources>
     <Grid>
-        <Grid x:Name="LoadingPanel">
-            <MediaElement x:Name="LoadingVideo" LoadedBehavior="Manual" UnloadedBehavior="Close"
-                          Stretch="Uniform" Visibility="Collapsed"
-                          MediaEnded="LoadingVideo_MediaEnded" MediaFailed="LoadingVideo_MediaFailed"/>
-            <StackPanel x:Name="LoadingFallback" HorizontalAlignment="Center" VerticalAlignment="Center">
-                <TextBlock Text="UNBINDER" FontSize="46" FontWeight="Bold" HorizontalAlignment="Center"/>
-                <TextBlock Text="Unbind the Impossible." FontSize="14" HorizontalAlignment="Center"
-                           Foreground="{DynamicResource MutedText}" Margin="0,4,0,28"/>
-                <ProgressBar IsIndeterminate="True" Width="260" Height="4" BorderThickness="0"
-                             Background="{DynamicResource ControlBackground}"
-                             Foreground="{DynamicResource AccentBrush}"/>
-            </StackPanel>
-        </Grid>
+        <StackPanel x:Name="LoadingPanel" HorizontalAlignment="Center" VerticalAlignment="Center">
+            <Image x:Name="LoadingImage" Width="240" Height="248" Stretch="Uniform"/>
+            <TextBlock Text="UNBINDER" FontSize="34" FontWeight="Bold" HorizontalAlignment="Center" Margin="0,16,0,0"/>
+            <TextBlock Text="Unbind the Impossible." FontSize="14" HorizontalAlignment="Center"
+                       Foreground="{DynamicResource MutedText}" Margin="0,4,0,0"/>
+        </StackPanel>
 
         <ScrollViewer x:Name="AccountPanel" Visibility="Collapsed" VerticalScrollBarVisibility="Auto">
             <Border Width="420" Margin="24" Padding="28" CornerRadius="12" VerticalAlignment="Center"
                     Background="{DynamicResource PanelBackground}">
                 <StackPanel>
+                    <ComboBox x:Name="LanguagePicker" HorizontalAlignment="Right" Width="170" SelectedValuePath="Tag"
+                              SelectionChanged="LanguagePicker_SelectionChanged">
+                        <ComboBoxItem Content="English" Tag="en"/><ComboBoxItem Content="Deutsch" Tag="de"/><ComboBoxItem Content="Français" Tag="fr"/><ComboBoxItem Content="Español" Tag="es"/><ComboBoxItem Content="Português (Brasil)" Tag="pt-BR"/><ComboBoxItem Content="Polski" Tag="pl"/><ComboBoxItem Content="日本語" Tag="ja"/><ComboBoxItem Content="简体中文" Tag="zh-CN"/>
+                    </ComboBox>
                     <TextBlock x:Name="HeadingText" FontSize="24" FontWeight="Bold" TextWrapping="Wrap"/>
                     <TextBlock x:Name="SubheadingText" Margin="0,6,0,14" TextWrapping="Wrap"
                                Foreground="{DynamicResource MutedText}"/>
 
                     <StackPanel x:Name="ChoicePanel">
-                        <Button Content="Log in" Padding="14,12" Margin="0,4" Click="ShowLogin_Click"
+                        <Button Content="{DynamicResource OnbLogIn}" Padding="14,12" Margin="0,4" Click="ShowLogin_Click"
                                 Background="{DynamicResource AccentBrush}" BorderBrush="{DynamicResource AccentBrush}"/>
-                        <Button Content="Sign up" Padding="14,12" Margin="0,4" Click="ShowSignUp_Click"/>
-                        <Button Content="Use as a guest" Padding="14,12" Margin="0,4" Click="Guest_Click"/>
-                        <TextBlock Text="Guests can use all local asset tools. An account is only needed to submit to the Community Catalog."
+                        <Button Content="{DynamicResource OnbSignUp}" Padding="14,12" Margin="0,4" Click="ShowSignUp_Click"/>
+                        <Button Content="{DynamicResource OnbGuest}" Padding="14,12" Margin="0,4" Click="Guest_Click"/>
+                        <TextBlock Text="{DynamicResource OnbGuestNote}"
                                    FontSize="11" Margin="0,12,0,0" TextWrapping="Wrap"
                                    Foreground="{DynamicResource MutedText}"/>
                     </StackPanel>
 
                     <StackPanel x:Name="FormPanel" Visibility="Collapsed">
                         <StackPanel x:Name="NameSection">
-                            <TextBlock Style="{StaticResource Label}" Text="Display name"/>
+                            <TextBlock Style="{StaticResource Label}" Text="{DynamicResource OnbDisplayName}"/>
                             <TextBox x:Name="NameBox" MaxLength="40"/>
                         </StackPanel>
-                        <TextBlock Style="{StaticResource Label}" Text="Email"/>
+                        <TextBlock Style="{StaticResource Label}" Text="{DynamicResource OnbEmail}"/>
                         <TextBox x:Name="EmailBox" MaxLength="254"/>
-                        <TextBlock Style="{StaticResource Label}" Text="Password"/>
+                        <TextBlock Style="{StaticResource Label}" Text="{DynamicResource OnbPassword}"/>
                         <PasswordBox x:Name="PasswordInput" PasswordChanged="PasswordInput_Changed"/>
                         <TextBox x:Name="PasswordPlain" Visibility="Collapsed" TextChanged="PasswordPlain_Changed"/>
                         <StackPanel x:Name="ConfirmSection">
                             <TextBlock x:Name="PasswordHint" Style="{StaticResource Label}" Margin="0,5,0,0"/>
-                            <TextBlock Style="{StaticResource Label}" Text="Confirm password"/>
+                            <TextBlock Style="{StaticResource Label}" Text="{DynamicResource OnbConfirmPassword}"/>
                             <PasswordBox x:Name="ConfirmInput"/>
                         </StackPanel>
-                        <CheckBox x:Name="ShowPasswordCheck" Content="Show password" Margin="0,10,0,0"
+                        <CheckBox x:Name="ShowPasswordCheck" Content="{DynamicResource OnbShowPassword}" Margin="0,10,0,0"
                                   Foreground="{DynamicResource MainText}" Click="ShowPassword_Click"/>
                         <Button x:Name="SubmitButton" IsDefault="True" Padding="14,12" Margin="0,16,0,4"
                                 Click="Submit_Click" Background="{DynamicResource AccentBrush}"
                                 BorderBrush="{DynamicResource AccentBrush}"/>
                         <Button x:Name="SwitchButton" Click="Switch_Click"/>
-                        <Button Content="Back" Click="Back_Click"/>
+                        <Button Content="{DynamicResource OnbBack}" Click="Back_Click"/>
                     </StackPanel>
 
                     <TextBlock x:Name="StatusText" Margin="0,12,0,0" TextWrapping="Wrap"/>

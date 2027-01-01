@@ -1,11 +1,12 @@
 using System;
-using System.IO;
+using System.Diagnostics;
 using System.Net.Http;
 using System.Net.Mail;
 using System.Threading;
 using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Media.Imaging;
 using System.Windows.Threading;
 using Unbinder.Services;
 
@@ -18,11 +19,17 @@ namespace Unbinder;
 public partial class OnboardingView : UserControl
 {
     private const int MinimumNewPasswordLength = 8;
+    private const int FrameCount = 53;
+    private const int FramesPerRow = 9;
+    private const int FrameWidth = 240;
+    private const int FrameHeight = 248;
+    private const int FramesPerSecond = 15;
 
     private readonly CommunityCatalogService _service = new();
     private readonly DispatcherTimer _loadingTimer = new();
     private bool _signingUp;
     private bool _started;
+    private bool _formOpen;
 
     /// <summary>Raised once. The session is null for guests.</summary>
     public event Action<SupabaseAuthResult?, string>? Completed;
@@ -32,7 +39,6 @@ public partial class OnboardingView : UserControl
     public OnboardingView()
     {
         InitializeComponent();
-        _loadingTimer.Tick += (_, _) => FinishLoading();
         Loaded += (_, _) => Start();
     }
 
@@ -47,43 +53,67 @@ public partial class OnboardingView : UserControl
             return;
         }
 
-        var videoPath = Path.Combine(AppContext.BaseDirectory, "Assets", "loading.mp4");
-        if (File.Exists(videoPath))
-        {
-            LoadingFallback.Visibility = Visibility.Collapsed;
-            LoadingVideo.Visibility = Visibility.Visible;
-            LoadingVideo.Source = new Uri(videoPath, UriKind.Absolute);
-            LoadingVideo.Play();
-            // Safety limit so a stalled video can never trap the user.
-            _loadingTimer.Interval = TimeSpan.FromSeconds(15);
-        }
-        else
-        {
-            _loadingTimer.Interval = TimeSpan.FromSeconds(2);
-        }
-
-        _loadingTimer.Start();
+        PlayLoadingAnimation();
     }
 
-    private void LoadingVideo_MediaEnded(object sender, RoutedEventArgs e) => FinishLoading();
+    // The animation is a sheet of transparent frames, because WPF video playback has no transparency.
+    private void PlayLoadingAnimation()
+    {
+        var sheet = new BitmapImage(new Uri("pack://application:,,,/Assets/loading-sprite.png", UriKind.Absolute));
+        var frames = new CroppedBitmap[FrameCount];
+        for (var i = 0; i < FrameCount; i++)
+            frames[i] = new CroppedBitmap(sheet, new Int32Rect(
+                i % FramesPerRow * FrameWidth, i / FramesPerRow * FrameHeight, FrameWidth, FrameHeight));
 
-    private void LoadingVideo_MediaFailed(object? sender, ExceptionRoutedEventArgs e) => FinishLoading();
+        var clock = Stopwatch.StartNew();
+        LoadingImage.Source = frames[0];
+        _loadingTimer.Interval = TimeSpan.FromSeconds(1.0 / FramesPerSecond);
+        _loadingTimer.Tick += (_, _) =>
+        {
+            var index = (int)(clock.Elapsed.TotalSeconds * FramesPerSecond);
+            if (index >= FrameCount) FinishLoading();
+            else LoadingImage.Source = frames[index];
+        };
+        _loadingTimer.Start();
+    }
 
     private void FinishLoading()
     {
         _loadingTimer.Stop();
         if (AccountPanel.Visibility == Visibility.Visible) return;
 
-        LoadingVideo.Close();
         LoadingPanel.Visibility = Visibility.Collapsed;
         AccountPanel.Visibility = Visibility.Visible;
+        LanguagePicker.SelectedValue = LocalizationManager.CurrentLanguage;
         ShowChoices();
+    }
+
+    private static string L(string key) => LocalizationManager.GetText("Onb" + key);
+
+    private static string L(string key, params object[] values) => string.Format(L(key), values);
+
+    private void LanguagePicker_SelectionChanged(object sender, SelectionChangedEventArgs e)
+    {
+        if (LanguagePicker.SelectedValue is not string code || code == LocalizationManager.CurrentLanguage) return;
+        LocalizationManager.SetLanguage(code);
+        StatusText.Text = string.Empty;
+        ApplyTexts();
+    }
+
+    // Texts set from code; everything else in the view follows DynamicResource.
+    private void ApplyTexts()
+    {
+        HeadingText.Text = !_formOpen ? L("Welcome") : _signingUp ? L("CreateTitle") : L("LogIn");
+        SubheadingText.Text = !_formOpen ? L("HowContinue") : _signingUp ? L("CreateSubtitle") : L("WelcomeBack");
+        SubmitButton.Content = _signingUp ? L("CreateAccount") : L("LogIn");
+        SwitchButton.Content = _signingUp ? L("HaveAccount") : L("NewAccount");
+        UpdatePasswordHint();
     }
 
     private void ShowChoices()
     {
-        HeadingText.Text = "Welcome to Unbinder";
-        SubheadingText.Text = "How would you like to continue?";
+        _formOpen = false;
+        ApplyTexts();
         StatusText.Text = string.Empty;
         FormPanel.Visibility = Visibility.Collapsed;
         ChoicePanel.Visibility = Visibility.Visible;
@@ -92,19 +122,14 @@ public partial class OnboardingView : UserControl
     private void ShowForm(bool signingUp)
     {
         _signingUp = signingUp;
-        HeadingText.Text = signingUp ? "Create your account" : "Log in";
-        SubheadingText.Text = signingUp
-            ? "Your display name is shown on anything you submit to the Community Catalog."
-            : "Welcome back.";
-        SubmitButton.Content = signingUp ? "Create account" : "Log in";
-        SwitchButton.Content = signingUp ? "I already have an account" : "Create a new account";
+        _formOpen = true;
         NameSection.Visibility = signingUp ? Visibility.Visible : Visibility.Collapsed;
         ConfirmSection.Visibility = signingUp ? Visibility.Visible : Visibility.Collapsed;
         ClearPasswords();
         StatusText.Text = string.Empty;
         ChoicePanel.Visibility = Visibility.Collapsed;
         FormPanel.Visibility = Visibility.Visible;
-        UpdatePasswordHint();
+        ApplyTexts();
         var first = signingUp ? NameBox : EmailBox;
         Dispatcher.BeginInvoke(new Action(() => first.Focus()), DispatcherPriority.Input);
     }
@@ -144,27 +169,27 @@ public partial class OnboardingView : UserControl
     {
         var length = Password.Length;
         PasswordHint.Text = length >= MinimumNewPasswordLength
-            ? "Password length is OK."
-            : $"At least {MinimumNewPasswordLength} characters ({length} so far).";
+            ? L("PasswordOk")
+            : L("PasswordCount", MinimumNewPasswordLength, length);
     }
 
     private string? Validate()
     {
         if (_signingUp && NameBox.Text.Trim().Length < 2)
-            return "Enter a display name with at least 2 characters.";
+            return L("ErrName");
 
         var email = EmailBox.Text.Trim();
         if (!MailAddress.TryCreate(email, out var address) || address.Address != email)
-            return "Enter a valid email address.";
+            return L("ErrEmail");
 
         if (Password.Length == 0)
-            return "Enter your password.";
+            return L("ErrNoPassword");
 
         if (_signingUp && Password.Length < MinimumNewPasswordLength)
-            return $"Use a password with at least {MinimumNewPasswordLength} characters.";
+            return L("ErrShort", MinimumNewPasswordLength);
 
         if (_signingUp && Password != ConfirmInput.Password)
-            return "The two passwords do not match.";
+            return L("ErrMismatch");
 
         return null;
     }
@@ -181,7 +206,8 @@ public partial class OnboardingView : UserControl
         var email = EmailBox.Text.Trim();
         var password = Password;
         FormPanel.IsEnabled = false;
-        StatusText.Text = _signingUp ? "Creating your account..." : "Logging in...";
+        LanguagePicker.IsEnabled = false;
+        StatusText.Text = _signingUp ? L("Creating") : L("LoggingIn");
         try
         {
             using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(20));
@@ -189,7 +215,7 @@ public partial class OnboardingView : UserControl
                 !await _service.SignUpAsync(email, password, NameBox.Text.Trim(), timeout.Token))
             {
                 ShowForm(false);
-                StatusText.Text = "Almost done: check your email for a confirmation link, then log in here.";
+                StatusText.Text = L("CheckEmail");
                 return;
             }
 
@@ -204,21 +230,22 @@ public partial class OnboardingView : UserControl
         finally
         {
             FormPanel.IsEnabled = true;
+            LanguagePicker.IsEnabled = true;
         }
     }
 
     private static string Describe(Exception ex)
     {
         if (ex is HttpRequestException)
-            return "Could not reach the account server. Check your connection, or use Back to continue as a guest.";
+            return L("ErrNetwork");
         if (ex is TaskCanceledException)
-            return "The account server took too long to answer. Please try again.";
+            return L("ErrTimeout");
         if (ex.Message.Contains("Invalid login credentials", StringComparison.OrdinalIgnoreCase))
-            return "That email and password do not match an account.";
+            return L("ErrCredentials");
         if (ex.Message.Contains("Email not confirmed", StringComparison.OrdinalIgnoreCase))
-            return "Confirm your email address first, using the link we sent you.";
+            return L("ErrUnconfirmed");
         if (ex.Message.Contains("already registered", StringComparison.OrdinalIgnoreCase))
-            return "An account with this email already exists. Log in instead.";
+            return L("ErrExists");
         return ex.Message;
     }
 }

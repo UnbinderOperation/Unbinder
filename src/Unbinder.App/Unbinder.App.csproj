@@ -14,8 +14,7 @@
     <Description>Unreal Engine archive and package explorer</Description>
   </PropertyGroup>
   <ItemGroup>
-    <!-- Optional loading-screen video; the built-in animation is used when it is absent. -->
-    <Content Include="Assets\loading.mp4" Condition="Exists('Assets\loading.mp4')" CopyToOutputDirectory="PreserveNewest" />
+    <Resource Include="Assets\loading-sprite.png" />
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="CUE4Parse" Version="1.2.2.202612" />

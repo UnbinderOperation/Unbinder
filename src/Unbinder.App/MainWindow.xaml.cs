@@ -71,6 +71,7 @@ public partial class MainWindow : Window
     private void CompleteOnboarding(SupabaseAuthResult? session, string name)
     {
         SetAccount(session, name);
+        LanguageCombo.SelectedValue = LocalizationManager.CurrentLanguage;
         ((Panel)Onboarding.Parent).Children.Remove(Onboarding);
         SidebarPanel.IsEnabled = true;
         ContentArea.IsEnabled = true;
@@ -80,8 +81,13 @@ public partial class MainWindow : Window
     {
         _authSession = session;
         _accountName = name;
-        AccountStatusText.Text = session is null ? "Guest mode" : $"Signed in as {name}";
+        UpdateAccountStatus();
     }
+
+    private void UpdateAccountStatus() =>
+        AccountStatusText.Text = _authSession is null
+            ? LocalizationManager.GetText("OnbGuestMode")
+            : string.Format(LocalizationManager.GetText("OnbSignedInAs"), _accountName);
 
     private void LanguageCombo_SelectionChanged(object sender, SelectionChangedEventArgs e)
     {
@@ -91,6 +97,7 @@ public partial class MainWindow : Window
             !string.Equals(code, LocalizationManager.CurrentLanguage, StringComparison.Ordinal))
         {
             LocalizationManager.SetLanguage(code);
+            UpdateAccountStatus();
         }
     }
 
@@ -149,6 +156,9 @@ public partial class MainWindow : Window
             SetAccount(access.AuthSession, access.CreatorName);
         }
 
+        // The language may have been changed on the access screen.
+        LanguageCombo.SelectedValue = LocalizationManager.CurrentLanguage;
+        UpdateAccountStatus();
         var window = new CommunityCatalogWindow(_authSession, _accountName) { Owner = this };
         window.ShowDialog();
     }
