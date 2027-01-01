@@ -41,6 +41,25 @@ public partial class App : System.Windows.Application
         WriteLog($"64-bit process: {Environment.Is64BitProcess}");
     }
 
+    protected override void OnStartup(StartupEventArgs e)
+    {
+        base.OnStartup(e);
+
+        var loading = new LoadingWindow();
+        loading.ShowDialog();
+
+        var welcome = new WelcomeWindow();
+        if (welcome.ShowDialog() != true)
+        {
+            Shutdown();
+            return;
+        }
+
+        var mainWindow = new MainWindow(welcome.AuthSession, welcome.CreatorName, accessChosen: true);
+        MainWindow = mainWindow;
+        mainWindow.Show();
+    }
+
     private static void ConfigureNativeLibraryDirectory()
     {
         var nativeDirectory = Path.Combine(AppContext.BaseDirectory, "dlls");
