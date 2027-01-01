@@ -37,12 +37,8 @@ Name: "spanish"; MessagesFile: "compiler:Languages\Spanish.isl"
 Name: "brazilianportuguese"; MessagesFile: "compiler:Languages\BrazilianPortuguese.isl"
 Name: "polish"; MessagesFile: "compiler:Languages\Polish.isl"
 Name: "japanese"; MessagesFile: "compiler:Languages\Japanese.isl"
-; Simplified Chinese is not bundled with every Inno Setup version.
-#if FileExists(CompilerPath + "Languages\ChineseSimplified.isl")
-Name: "chinesesimplified"; MessagesFile: "compiler:Languages\ChineseSimplified.isl"
-#else
-  #pragma message "ChineseSimplified.isl not found; installer built without Simplified Chinese."
-#endif
+; Unofficial translation, copied from the Inno Setup repository (tag is-6_7_1).
+Name: "chinesesimplified"; MessagesFile: "Languages\ChineseSimplified.isl"
 
 [Tasks]
 Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{cm:AdditionalIcons}"; Flags: unchecked
