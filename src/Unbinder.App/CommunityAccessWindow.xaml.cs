@@ -4,6 +4,13 @@ using Unbinder.Services;
 
 namespace Unbinder;
 
+public enum CommunityAccessMode
+{
+    Choose,
+    SignIn,
+    SignUp
+}
+
 public partial class CommunityAccessWindow : Window
 {
     private readonly CommunityCatalogService _service = new();
@@ -11,9 +18,31 @@ public partial class CommunityAccessWindow : Window
     public SupabaseAuthResult? AuthSession { get; private set; }
     public string CreatorName { get; private set; } = string.Empty;
 
-    public CommunityAccessWindow()
+    public CommunityAccessWindow(CommunityAccessMode mode = CommunityAccessMode.Choose)
     {
         InitializeComponent();
+
+        CreateAccountButton.Visibility = mode == CommunityAccessMode.SignIn
+            ? Visibility.Collapsed
+            : Visibility.Visible;
+        SignInButton.Visibility = mode == CommunityAccessMode.SignUp
+            ? Visibility.Collapsed
+            : Visibility.Visible;
+
+        if (mode == CommunityAccessMode.SignIn)
+        {
+            CreatorNameLabel.Visibility = Visibility.Collapsed;
+            CreatorNameBox.Visibility = Visibility.Collapsed;
+            Title = "Sign in to Unbinder";
+        }
+        else if (mode == CommunityAccessMode.SignUp)
+        {
+            Title = "Create your Unbinder account";
+        }
+        else
+        {
+            Title = "Unbinder account access";
+        }
     }
 
     private async void CreateAccountButton_Click(object sender, RoutedEventArgs e)
