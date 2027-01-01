@@ -36,9 +36,19 @@ public partial class MainWindow : Window
     private string? _mappingFilePath;
     private readonly GameProfileStore _profileStore = new();
     private readonly RecentProjectStore _recentProjectStore = new();
+    private SupabaseAuthResult? _authSession;
+    private string _creatorName;
+    private bool _accessChosen;
 
-    public MainWindow()
+    public MainWindow(
+        SupabaseAuthResult? authSession = null,
+        string creatorName = "Guest",
+        bool accessChosen = false)
     {
+        _authSession = authSession;
+        _creatorName = string.IsNullOrWhiteSpace(creatorName) ? "Guest" : creatorName;
+        _accessChosen = accessChosen;
+
         LocalizationManager.Initialize(Application.Current.Resources);
         InitializeComponent();
         LanguageCombo.SelectedValue = LocalizationManager.CurrentLanguage;
@@ -123,11 +133,18 @@ public partial class MainWindow : Window
 
     private void NavigateCommunityCatalog_Click(object sender, RoutedEventArgs e)
     {
-        var access = new CommunityAccessWindow { Owner = this };
-        if (access.ShowDialog() != true)
-            return;
+        if (!_accessChosen)
+        {
+            var access = new CommunityAccessWindow { Owner = this };
+            if (access.ShowDialog() != true)
+                return;
 
-        var window = new CommunityCatalogWindow(access.AuthSession, access.CreatorName) { Owner = this };
+            _authSession = access.AuthSession;
+            _creatorName = access.CreatorName;
+            _accessChosen = true;
+        }
+
+        var window = new CommunityCatalogWindow(_authSession, _creatorName) { Owner = this };
         window.ShowDialog();
     }
 
