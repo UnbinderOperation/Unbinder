@@ -337,6 +337,10 @@ public sealed class UnrealArchiveService : IDisposable
                 throw;
             }
         }
+        catch (MappingException ex)
+        {
+            throw CreateMappingError(ex);
+        }
         finally
         {
             _operationGate.Release();
@@ -426,9 +430,7 @@ public sealed class UnrealArchiveService : IDisposable
         }
         catch (MappingException ex)
         {
-            throw new InvalidOperationException(
-                "This cooked package uses unversioned properties and cannot be deserialized without a compatible .usmap mapping file. " +
-                "Select a mapping file in Unbinder's main window, then scan the archives again.", ex);
+            throw CreateMappingError(ex);
         }
         finally
         {
@@ -436,7 +438,7 @@ public sealed class UnrealArchiveService : IDisposable
         }
     }
 
-    private static IPackage LoadTexturePackage(DefaultFileProvider provider, string virtualPath)
+    private IPackage LoadTexturePackage(DefaultFileProvider provider, string virtualPath)
     {
         try
         {
@@ -444,12 +446,21 @@ public sealed class UnrealArchiveService : IDisposable
         }
         catch (MappingException ex)
         {
-            throw new InvalidOperationException(
-                "This cooked package uses unversioned properties and cannot be deserialized without a compatible .usmap mapping file. " +
-                "Export names alone are not enough to reconstruct the texture object or its image data. " +
-                "Select a mapping file in Unbinder's main window, then scan the archives again.",
-                ex);
+            throw CreateMappingError(ex);
         }
+    }
+
+    private InvalidOperationException CreateMappingError(MappingException ex)
+    {
+        var cause = _provider?.MappingsContainer is null
+            ? "No .usmap mapping file was loaded for this scan. Select the one made for this game and build " +
+              "with \"Browse .usmap...\" in the main window, then scan the archives again."
+            : "The loaded .usmap file does not match this package. Select a mapping file made for this exact game build, " +
+              "check the Unreal Engine version, then scan the archives again.";
+
+        return new InvalidOperationException(
+            $"This cooked package uses unversioned properties and cannot be read without compatible mappings. {cause}" +
+            $"\n\nCUE4Parse: {ex.Message}", ex);
     }
 
     public async Task<string?> PreviewMaterialTextureAsync(string virtualPath, string meshName, string textureName)
@@ -508,6 +519,10 @@ public sealed class UnrealArchiveService : IDisposable
             return result?.DiskFilePaths?.FirstOrDefault(File.Exists)
                 ?? Directory.EnumerateFiles(
                     _previewDirectory, "*.png", SearchOption.AllDirectories).FirstOrDefault();
+        }
+        catch (MappingException ex)
+        {
+            throw CreateMappingError(ex);
         }
         finally
         {
