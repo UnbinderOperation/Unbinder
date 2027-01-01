@@ -13,6 +13,36 @@ public partial class WelcomeWindow : Window
         InitializeComponent();
     }
 
+    private void LoadingVideo_Loaded(object sender, RoutedEventArgs e)
+    {
+        try
+        {
+            LoadingVideo.Play();
+        }
+        catch
+        {
+            ShowWelcomeContent();
+        }
+    }
+
+    private void LoadingVideo_MediaEnded(object sender, RoutedEventArgs e)
+    {
+        ShowWelcomeContent();
+    }
+
+    private void LoadingVideo_MediaFailed(object sender, ExceptionRoutedEventArgs e)
+    {
+        // Video playback is optional; never prevent the user from opening the app.
+        ShowWelcomeContent();
+    }
+
+    private void ShowWelcomeContent()
+    {
+        LoadingVideo.Stop();
+        LoadingScreen.Visibility = Visibility.Collapsed;
+        WelcomeContent.Visibility = Visibility.Visible;
+    }
+
     private void SignIn_Click(object sender, RoutedEventArgs e)
     {
         OpenAccountAccess(CommunityAccessMode.SignIn);
