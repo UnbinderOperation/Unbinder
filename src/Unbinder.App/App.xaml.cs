@@ -45,9 +45,8 @@ public partial class App : System.Windows.Application
     {
         base.OnStartup(e);
 
-        var loading = new LoadingWindow();
-        loading.ShowDialog();
-
+        // The loading animation now runs inside the welcome window. This avoids
+        // creating a separate modal splash window before the actual app UI.
         var welcome = new WelcomeWindow();
         if (welcome.ShowDialog() != true)
         {
@@ -205,7 +204,7 @@ public partial class App : System.Windows.Application
         }
         catch
         {
-            // Diagnostics must never cause or worsen an application startup failure.
+            // Diagnostics must never cause or worsen application startup failures.
         }
     }
 }
