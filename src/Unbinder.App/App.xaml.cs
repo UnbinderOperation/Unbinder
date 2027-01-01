@@ -41,6 +41,24 @@ public partial class App : System.Windows.Application
         WriteLog($"64-bit process: {Environment.Is64BitProcess}");
     }
 
+    protected override void OnStartup(StartupEventArgs e)
+    {
+        base.OnStartup(e);
+
+        // The loading animation now runs inside the welcome window. This avoids
+        // creating a separate modal splash window before the actual app UI.
+        var welcome = new WelcomeWindow();
+        if (welcome.ShowDialog() != true)
+        {
+            Shutdown();
+            return;
+        }
+
+        var mainWindow = new MainWindow(welcome.AuthSession, welcome.CreatorName, accessChosen: true);
+        MainWindow = mainWindow;
+        mainWindow.Show();
+    }
+
     private static void ConfigureNativeLibraryDirectory()
     {
         var nativeDirectory = Path.Combine(AppContext.BaseDirectory, "dlls");
@@ -186,7 +204,7 @@ public partial class App : System.Windows.Application
         }
         catch
         {
-            // Diagnostics must never cause or worsen an application startup failure.
+            // Diagnostics must never cause or worsen application startup failures.
         }
     }
 }

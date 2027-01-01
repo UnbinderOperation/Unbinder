@@ -5,6 +5,7 @@ using System.Threading;
 using CUE4Parse.FileProvider;
 using CUE4Parse.MappingsProvider;
 using CUE4Parse.UE4.Assets;
+using CUE4Parse.UE4.Assets.Exports;
 using CUE4Parse.UE4.Exceptions;
 using CUE4Parse.MappingsProvider.Usmap;
 using CUE4Parse.UE4.Assets.Exports.Texture;
@@ -31,8 +32,9 @@ public sealed class UnrealArchiveService : IDisposable
     public EGame EngineVersion { get; private set; }
     public string EncryptionSummary { get; private set; } = "Encryption status: not scanned.";
     public string MappingSummary { get; private set; } = "Property mappings: not configured.";
+    public string CompatibilityProfileSummary { get; private set; } = "Compatibility profile: not selected.";
 
-    public IReadOnlyList<AssetFileEntry> Initialize(string gameDirectory, EGame engineVersion, string? mappingFilePath = null)
+    public IReadOnlyList<AssetFileEntry> Initialize(string gameDirectory, EGame engineVersion, string? mappingFilePath = null, string? compatibilityProfileId = null)
     {
         if (string.IsNullOrWhiteSpace(gameDirectory))
             throw new ArgumentException("Choose a game directory first.", nameof(gameDirectory));
@@ -45,6 +47,12 @@ public sealed class UnrealArchiveService : IDisposable
             ThrowIfDisposed();
             DisposeProvider();
 
+            var compatibilityProfile = UnrealCompatibilityProfileCatalog.Get(compatibilityProfileId);
+            var engineVersionTag = engineVersion.ToString();
+            if (!UnrealCompatibilityProfileCatalog.RequiresEngineVersion(compatibilityProfile.Id, engineVersionTag))
+                throw new InvalidOperationException($"The {compatibilityProfile.Name} profile requires {compatibilityProfile.RequiredEngineVersionTag}, but {engineVersionTag} was selected.");
+
+            CompatibilityProfileSummary = $"Compatibility profile: {compatibilityProfile.Name}.";
             var provider = new DefaultFileProvider(
                 gameDirectory,
                 SearchOption.AllDirectories,
@@ -61,7 +69,7 @@ public sealed class UnrealArchiveService : IDisposable
                         throw new InvalidDataException("The selected mapping file must use the .usmap extension.");
 
                     provider.MappingsContainer = new FileUsmapTypeMappingsProvider(mappingFilePath, StringComparer.OrdinalIgnoreCase);
-                    MappingSummary = $"Property mappings: loaded {Path.GetFileName(mappingFilePath)}.";
+                    MappingSummary = $"Property mappings: loaded {Path.GetFileName(mappingFilePath)}. Compatibility will be confirmed when cooked package properties are deserialized.";
                 }
                 else
                 {
@@ -271,10 +279,16 @@ public sealed class UnrealArchiveService : IDisposable
             var provider = _provider ?? throw new InvalidOperationException(
                 "Scan a game directory before previewing meshes.");
 
-            var package = provider.LoadPackage(virtualPath);
-            var mesh = package.GetExports().OfType<UStaticMesh>()
-                .FirstOrDefault(item => string.Equals(
-                    item.Name.ToString(), meshName, StringComparison.OrdinalIgnoreCase));
+            IPackage package;
+            try
+            {
+                package = provider.LoadPackage(virtualPath);
+            }
+            catch (MappingException ex)
+            {
+                throw CreateMappingRequiredException(ex);
+            }
+            var mesh = FindExport<UStaticMesh>(package, item => string.Equals(item.Name.ToString(), meshName, StringComparison.OrdinalIgnoreCase));
             if (mesh is null)
                 return null;
 
@@ -357,7 +371,7 @@ public sealed class UnrealArchiveService : IDisposable
 
             Directory.CreateDirectory(outputDirectory);
             var package = LoadTexturePackage(provider, virtualPath);
-            var textures = package.GetExports().OfType<UTexture>().ToArray();
+            var textures = GetExports<UTexture>(package);
             if (textures.Length == 0)
                 throw new InvalidOperationException(
                     "The package loaded, but it contains no supported UTexture exports.");
@@ -395,9 +409,7 @@ public sealed class UnrealArchiveService : IDisposable
 
             DeletePreviewDirectory();
             var package = LoadTexturePackage(provider, virtualPath);
-            var texture = package.GetExports().OfType<UTexture>()
-                .FirstOrDefault(item => string.Equals(
-                    item.Name.ToString(), textureName, StringComparison.OrdinalIgnoreCase));
+            var texture = FindExport<UTexture>(package, item => string.Equals(item.Name.ToString(), textureName, StringComparison.OrdinalIgnoreCase));
             if (texture is null)
                 return null;
 
@@ -463,9 +475,7 @@ public sealed class UnrealArchiveService : IDisposable
 
             DeletePreviewDirectory();
             var package = provider.LoadPackage(virtualPath);
-            var mesh = package.GetExports().OfType<UStaticMesh>()
-                .FirstOrDefault(item => string.Equals(
-                    item.Name.ToString(), meshName, StringComparison.OrdinalIgnoreCase));
+            var mesh = FindExport<UStaticMesh>(package, item => string.Equals(item.Name.ToString(), meshName, StringComparison.OrdinalIgnoreCase));
             if (mesh is null)
                 return null;
 
@@ -514,6 +524,25 @@ public sealed class UnrealArchiveService : IDisposable
             _operationGate.Release();
         }
     }
+
+    private static T[] GetExports<T>(IPackage package) where T : UObject
+    {
+        try { return package.GetExports().OfType<T>().ToArray(); }
+        catch (MappingException ex) { throw CreateMappingRequiredException(ex); }
+    }
+
+    private static T? FindExport<T>(IPackage package, Func<T, bool> predicate) where T : UObject
+    {
+        try { return package.GetExports().OfType<T>().FirstOrDefault(predicate); }
+        catch (MappingException ex) { throw CreateMappingRequiredException(ex); }
+    }
+
+    private static InvalidOperationException CreateMappingRequiredException(MappingException innerException) =>
+        new(
+            "This cooked package uses unversioned properties and could not be decoded with the current mapping configuration. " +
+            "Select a .usmap generated for this exact game build, then scan the archives again. " +
+            "A mapping for the same Unreal Engine version may still be incompatible with a different game or release.",
+            innerException);
 
     private ExportOptions CreateTextureExportOptions() => new(
         texturePlatform: new VersionContainer(EngineVersion).Platform,

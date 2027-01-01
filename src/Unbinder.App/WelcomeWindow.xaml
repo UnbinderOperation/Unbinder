@@ -1,0 +1,60 @@
+<Window x:Class="Unbinder.WelcomeWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Welcome to Unbinder"
+        Width="620" Height="560"
+        MinWidth="560" MinHeight="500"
+        ResizeMode="NoResize"
+        Background="{DynamicResource WindowBackground}"
+        Foreground="{DynamicResource MainText}"
+        WindowStartupLocation="CenterScreen">
+    <Grid>
+        <!-- The loading animation is hosted in this same startup window. -->
+        <Grid x:Name="LoadingScreen" Background="Black">
+            <MediaElement x:Name="LoadingVideo"
+                          Source="pack://siteoforigin:,,,/Assets/unbinder-loading.mp4"
+                          Stretch="Uniform"
+                          LoadedBehavior="Manual"
+                          UnloadedBehavior="Stop"
+                          MediaEnded="LoadingVideo_MediaEnded"
+                          MediaFailed="LoadingVideo_MediaFailed"
+                          Loaded="LoadingVideo_Loaded"/>
+        </Grid>
+
+        <Grid x:Name="WelcomeContent" Margin="42" Visibility="Collapsed">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="*"/>
+                <RowDefinition Height="Auto"/>
+            </Grid.RowDefinitions>
+            <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" Width="420">
+                <TextBlock Text="UNBINDER" FontSize="34" FontWeight="Bold"
+                           Foreground="{DynamicResource MainText}" HorizontalAlignment="Center"/>
+                <TextBlock Text="ASSET EXPLORER" FontSize="11" FontWeight="Bold"
+                           Foreground="{DynamicResource MutedText}"
+                           HorizontalAlignment="Center" Margin="0,3,0,34"/>
+                <TextBlock Text="Welcome" FontSize="25" FontWeight="SemiBold"
+                           HorizontalAlignment="Center" Foreground="{DynamicResource MainText}"/>
+                <TextBlock Text="Choose how you want to continue."
+                           FontSize="13" Foreground="{DynamicResource MutedText}"
+                           HorizontalAlignment="Center" Margin="0,8,0,26"/>
+                <Button Content="Log in" Height="48" Margin="0,5"
+                        FontSize="14" FontWeight="SemiBold"
+                        Background="{StaticResource AccentBrush}"
+                        BorderBrush="{StaticResource AccentBrush}"
+                        Click="SignIn_Click"/>
+                <Button Content="Sign up" Height="48" Margin="0,5"
+                        FontSize="14" FontWeight="SemiBold"
+                        Click="SignUp_Click"/>
+                <Button Content="Continue as Guest" Height="48" Margin="0,5"
+                        FontSize="14" Click="Guest_Click"/>
+                <TextBlock Text="Guest access lets you use Unbinder without an account. An account is only needed for community features that require sign-in."
+                           TextWrapping="Wrap" TextAlignment="Center"
+                           FontSize="11" Foreground="{DynamicResource MutedText}"
+                           Margin="8,16,8,0"/>
+            </StackPanel>
+            <TextBlock Grid.Row="1" Text="UNBINDER • EARLY ACCESS"
+                       HorizontalAlignment="Center" FontSize="10"
+                       Foreground="{DynamicResource MutedText}"/>
+        </Grid>
+    </Grid>
+</Window>

@@ -21,7 +21,7 @@
         <Border Grid.Row="1" Background="{DynamicResource PanelBackground}" CornerRadius="9" Padding="18">
             <StackPanel>
                 <TextBlock Text="YOUR ACCOUNT" FontSize="12" FontWeight="Bold" Margin="0,0,0,12"/>
-                <TextBlock Text="Display name (needed for new accounts)" FontSize="11" Foreground="{DynamicResource MutedText}"/>
+                <TextBlock x:Name="CreatorNameLabel" Text="Display name (needed for new accounts)" FontSize="11" Foreground="{DynamicResource MutedText}"/>
                 <TextBox x:Name="CreatorNameBox" Margin="0,5,0,12" Padding="9"/>
                 <TextBlock Text="Email" FontSize="11" Foreground="{DynamicResource MutedText}"/>
                 <TextBox x:Name="EmailBox" Margin="0,5,0,12" Padding="9"/>
