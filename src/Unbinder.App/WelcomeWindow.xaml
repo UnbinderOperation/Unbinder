@@ -17,7 +17,7 @@
             <TextBlock Text="UNBINDER" FontSize="34" FontWeight="Bold"
                        Foreground="{DynamicResource MainText}" HorizontalAlignment="Center"/>
             <TextBlock Text="ASSET EXPLORER" FontSize="11" FontWeight="Bold"
-                       Foreground="{DynamicResource MutedText}" CharacterSpacing="180"
+                       Foreground="{DynamicResource MutedText}"
                        HorizontalAlignment="Center" Margin="0,3,0,34"/>
             <TextBlock Text="Welcome" FontSize="25" FontWeight="SemiBold"
                        HorizontalAlignment="Center" Foreground="{DynamicResource MainText}"/>
