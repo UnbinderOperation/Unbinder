@@ -36,6 +36,8 @@ public partial class MainWindow : Window
     private string? _mappingFilePath;
     private readonly GameProfileStore _profileStore = new();
     private readonly RecentProjectStore _recentProjectStore = new();
+    private SupabaseAuthResult? _authSession;
+    private string _accountName = "Guest";
 
     public MainWindow()
     {
@@ -63,6 +65,22 @@ public partial class MainWindow : Window
         RefreshRecentProjects();
         ThemeManager.TryApply(ThemeManager.Load(), out _);
         _operationTimer.Tick += (_, _) => UpdateOperationStatus();
+        Onboarding.Completed += CompleteOnboarding;
+    }
+
+    private void CompleteOnboarding(SupabaseAuthResult? session, string name)
+    {
+        SetAccount(session, name);
+        ((Panel)Onboarding.Parent).Children.Remove(Onboarding);
+        SidebarPanel.IsEnabled = true;
+        ContentArea.IsEnabled = true;
+    }
+
+    private void SetAccount(SupabaseAuthResult? session, string name)
+    {
+        _authSession = session;
+        _accountName = name;
+        AccountStatusText.Text = session is null ? "Guest mode" : $"Signed in as {name}";
     }
 
     private void LanguageCombo_SelectionChanged(object sender, SelectionChangedEventArgs e)
@@ -121,11 +139,17 @@ public partial class MainWindow : Window
 
     private void NavigateCommunityCatalog_Click(object sender, RoutedEventArgs e)
     {
-        var access = new CommunityAccessWindow { Owner = this };
-        if (access.ShowDialog() != true)
-            return;
+        // Guests and expired sessions get the account screens; a live session goes straight in.
+        if (_authSession is null || _authSession.ExpiresAt <= DateTimeOffset.UtcNow.AddMinutes(1))
+        {
+            var access = new CommunityAccessWindow { Owner = this };
+            if (access.ShowDialog() != true)
+                return;
 
-        var window = new CommunityCatalogWindow(access.AuthSession, access.CreatorName) { Owner = this };
+            SetAccount(access.AuthSession, access.CreatorName);
+        }
+
+        var window = new CommunityCatalogWindow(_authSession, _accountName) { Owner = this };
         window.ShowDialog();
     }
 

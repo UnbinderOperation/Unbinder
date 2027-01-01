@@ -7,6 +7,7 @@ using System.Net.Http.Headers;
 using System.Net.Http.Json;
 using System.Text;
 using System.Text.Json;
+using System.Text.Json.Serialization;
 using System.Threading;
 using System.Threading.Tasks;
 using Unbinder.Models;
@@ -65,7 +66,10 @@ public sealed class CommunityCatalogService
                       ?? throw new InvalidOperationException("Supabase returned an empty sign-in response.");
         if (string.IsNullOrWhiteSpace(session.AccessToken) || session.User?.Id is null)
             throw new InvalidOperationException("Supabase did not return an authenticated user session. Confirm your email if account confirmation is enabled, then sign in.");
-        return new SupabaseAuthResult(session.AccessToken, session.User.Id.Value);
+        var displayName = session.User.UserMetadata?.FullName;
+        return new SupabaseAuthResult(session.AccessToken, session.User.Id.Value,
+            string.IsNullOrWhiteSpace(displayName) ? null : displayName,
+            DateTimeOffset.UtcNow.AddSeconds(session.ExpiresIn > 0 ? session.ExpiresIn : 3600));
     }
 
     public async Task<bool> SignUpAsync(string email, string password, string creatorName,
@@ -190,14 +194,26 @@ public sealed class CommunityCatalogService
 
     private sealed class AuthResponse
     {
+        [JsonPropertyName("access_token")]
         public string? AccessToken { get; set; }
+        [JsonPropertyName("expires_in")]
+        public int ExpiresIn { get; set; }
         public AuthUser? User { get; set; }
     }
 
     private sealed class AuthUser
     {
         public Guid? Id { get; set; }
+        [JsonPropertyName("user_metadata")]
+        public AuthMetadata? UserMetadata { get; set; }
+    }
+
+    private sealed class AuthMetadata
+    {
+        [JsonPropertyName("full_name")]
+        public string? FullName { get; set; }
     }
 }
 
-public sealed record SupabaseAuthResult(string AccessToken, Guid UserId);
+public sealed record SupabaseAuthResult(string AccessToken, Guid UserId,
+    string? DisplayName = null, DateTimeOffset ExpiresAt = default);
